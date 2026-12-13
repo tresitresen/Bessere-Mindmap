@@ -134,8 +134,19 @@ path.tmp{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:6 5}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* math (built-in renderer) */
-.mt{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","Times New Roman",Times,serif;font-size:1.1em;white-space:nowrap;display:inline-block;line-height:1.25;vertical-align:middle}
-.mt.display{display:block;text-align:center;margin:.25em 0;font-size:1.22em}
+.mt{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","Times New Roman",Times,serif;font-size:1.1em;white-space:nowrap;display:inline-block;line-height:1.25;vertical-align:middle;padding:.06em .22em .06em .1em}
+.mt.display{display:block;text-align:center;margin:.25em 0;font-size:1.22em;padding:.18em .4em .22em .3em}
+.nf,.view-f,.prev,.tf{padding-bottom:4px;padding-right:6px}
+/* keine Textauswahl beim Pannen/Ziehen im Graphen */
+#stage,#world,#legend,#zoom,#bar{-webkit-user-select:none;user-select:none}
+#insp,#tableView,#modal .box,#layoutPanel{-webkit-user-select:text;user-select:text}
+#stage input,#stage textarea,#bar input,#modal input,#modal textarea{-webkit-user-select:text;user-select:text}
+#stage.panning *{-webkit-user-select:none!important;user-select:none!important}
+.lg-sep{font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px dotted var(--line)}
+#legend .lg-rel{cursor:default}
+#legend .lg-rel i{height:0;width:16px;border-radius:0;border-top:3px solid var(--c);background:none}
+.lbl.rc{color:var(--rc);font-weight:600}
+input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius:4px;padding:1px;background:#fff;cursor:pointer}
 .mt i{font-style:italic}
 .mt .rm i,.mt .fn{font-style:normal}
 .mt b i{font-style:normal}
@@ -174,6 +185,44 @@ path.tmp{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:6 5}
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
+/* Mini-Karte der Nachbarn */
+.cvseg{margin-left:6px;text-transform:none;letter-spacing:0}
+.cvseg button{font:600 11px var(--sans);padding:2px 8px}
+.mmap{position:relative;width:100%;background:#faf7ee;background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:5px;margin:4px 0 8px;overflow:hidden;height:290px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.mmap.grabbing{cursor:grabbing}
+.mm-w{position:absolute;left:0;top:0;transform-origin:0 0}
+.mm-tools{position:absolute;right:6px;bottom:6px;display:flex;gap:2px;background:rgba(255,253,248,.92);border:1px solid var(--line);border-radius:5px;padding:2px;z-index:3}
+.mm-tools button{padding:1px 8px;font-size:13px}
+.mmap.empty{padding:18px;text-align:center;aspect-ratio:auto}
+.mmap svg.mm-s{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.mm-n{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:170px;white-space:normal;background:var(--card);border:1.3px solid var(--ink);border-top:4px solid var(--c);border-radius:3px;padding:3px 7px;font:600 11.5px/1.25 var(--serif);text-align:center;cursor:pointer;box-shadow:2px 2px 0 rgba(27,35,64,.13);overflow:hidden;text-overflow:ellipsis;transition:transform .12s,box-shadow .12s}
+.mm-n:hover{transform:translate(-50%,-50%) scale(1.07);box-shadow:3px 3px 0 rgba(27,35,64,.2);z-index:2}
+.mm-n .mt{font-size:1em;padding:0 .1em}
+.mm-c{font-size:13.5px;padding:5px 10px;max-width:210px;border-width:1.8px;border-top-width:5px;box-shadow:0 0 0 3px rgba(217,72,28,.35),3px 3px 0 rgba(27,35,64,.15);z-index:1}
+.mm-l{position:absolute;transform:translate(-50%,-50%);width:max-content;font:italic 11.5px/1.3 var(--serif);color:#3a4466;background:var(--paper);border:1px solid var(--line);padding:1px 7px;border-radius:12px;z-index:1;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.mm-l .mt{font-size:1em;padding:0}
+/* layout panel */
+.pseg{display:flex;flex-wrap:wrap;width:100%;margin-left:0}.pseg button{flex:1;white-space:nowrap;padding:6px 8px}
+#modal .seg button.on{background:var(--ink);color:var(--card)}
+.dirbtn{font-size:16px;padding:1px 10px;min-width:42px}
+.dirbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.dirseg{display:flex;width:100%;margin-left:0}.dirseg button{flex:1}
+#layoutBtn.on{background:var(--ink);color:var(--card)}
+#layoutPanel{position:absolute;left:14px;top:14px;width:320px;max-height:calc(100% - 90px);overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 rgba(27,35,64,.15);padding:12px 14px 14px;z-index:4;font-size:13px}
+body.table-mode #layoutPanel{display:none}
+.lp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lp-h b{font-family:var(--serif);font-size:19px}
+.algos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.algos button{padding:5px 4px;font-size:12px}
+.algos button.on{background:var(--red);border-color:var(--red);color:#fff}
+.lf{margin:10px 0}
+.lf>label{display:flex;justify-content:space-between;font:600 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.lf>label b{color:var(--ink)}
+.lf input[type=range]{width:100%;accent-color:var(--red)}
+.lf select{width:100%;border:1.5px solid var(--line);border-radius:4px;padding:5px 7px;background:#fff}
+.lseg{display:flex;width:100%;margin-left:0}.lseg button{flex:1}
+.lc{display:flex;gap:7px;align-items:flex-start;margin:8px 0;cursor:pointer;line-height:1.35}
+.lc input{accent-color:var(--red);margin-top:2px}
 /* table view */
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden;box-shadow:2px 2px 0 rgba(27,35,64,.15);margin-left:4px}
 .seg button{border:none;border-radius:0;box-shadow:none;padding:5px 13px}
@@ -282,7 +331,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
       <input id="search" type="search" placeholder="Suchen… (Enter springt)">
       <button id="typesBtn">Typen</button>
       <button id="exportBtn">Export</button>
-      <button id="dlAppBtn" class="primary" title="Diese App als HTML-Datei herunterladen">⬇ HTML</button>
+      <button id="pdfBtn" class="primary" title="Aktuellen Graphen als PDF speichern">⬇ PDF</button>
       <button id="importBtn">Import</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button id="helpBtn" class="ghost" title="Hilfe">?</button>
@@ -471,8 +520,8 @@ const stage=$('#stage'),world=$('#world'),nodesEl=$('#nodes'),edgeG=$('#edgeG'),
 let P=null, projects=[], sel=null, inspMode='view', hist=[], fut=[], hiddenTypes=new Set();
 const sizes=new Map();
 const DEFAULT_TYPES=()=>[
-  {id:'t1',name:'Begriff',color:'#1d3a8a'},{id:'t2',name:'Gesetz',color:'#d9481c'},
-  {id:'t3',name:'Zustandsgröße',color:'#2f7d5b'},{id:'t4',name:'Prozess',color:'#b8860b'},{id:'t5',name:'Beispiel',color:'#7a4a9c'}];
+  {id:'t1',name:'Begriff',color:'#1d3a8a'},{id:'t2',name:'Definition',color:'#2f7d5b'},
+  {id:'t3',name:'Formel',color:'#d9481c'},{id:'t4',name:'Methode',color:'#b8860b'},{id:'t5',name:'Beispiel',color:'#7a4a9c'}];
 const newProject=name=>({id:'p_'+uid(),name:name||'Neuer Graph',nodes:[],edges:[],types:DEFAULT_TYPES(),images:{},view:{x:400,y:300,k:1},opts:{formula:true,image:true,desc:false},updated:Date.now()});
 
 const DB={db:null,mem:null,
@@ -484,10 +533,13 @@ const DB={db:null,mem:null,
 };
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{P.updated=Date.now();DB.put(P).catch(e=>toast('Speichern fehlgeschlagen: '+e.message))},350)}
-const snap=()=>JSON.stringify({nodes:P.nodes,edges:P.edges,types:P.types});
+const snap=()=>JSON.stringify({nodes:P.nodes,edges:P.edges,types:P.types,relColors:P.relColors||{}});
+const REL_DEFAULT='#3a4466';
+const relColor=l=>(P.relColors||{})[l||'']||REL_DEFAULT;
+function setRelColor(l,c){P.relColors=P.relColors||{};if(!c||c===REL_DEFAULT)delete P.relColors[l||''];else P.relColors[l||'']=c}
 function pushHist(before){if(before===snap())return;hist.push(before);if(hist.length>80)hist.shift();fut=[]}
 function change(fn,keepInsp){const b=snap();fn();pushHist(b);save();render(keepInsp)}
-function applySnap(s){const o=JSON.parse(s);P.nodes=o.nodes;P.edges=o.edges;P.types=o.types;if(sel&&!(sel.kind==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;save();render()}
+function applySnap(s){const o=JSON.parse(s);P.nodes=o.nodes;P.edges=o.edges;P.types=o.types;P.relColors=o.relColors||{};if(sel&&!(sel.kind==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;save();render()}
 function undo(){if(!hist.length)return toast('Nichts rückgängig zu machen');fut.push(snap());applySnap(hist.pop())}
 function redo(){if(!fut.length)return;hist.push(snap());applySnap(fut.pop())}
 
@@ -550,7 +602,7 @@ function rerenderNode(n){const el=nodesEl.querySelector(`.node[data-id="${n.id}"
 function clip(C,S,tx,ty){const dx=tx-C.x,dy=ty-C.y;if(!dx&&!dy)return C;const hw=S.w/2+6,hh=S.h/2+6;
   const t=Math.min(1,Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9));return{x:C.x+dx*t,y:C.y+dy*t}}
 function renderEdges(){
-  let svg='',lab='';
+  let svg='',lab='';const usedCols=new Set();
   for(const e of P.edges){
     const a=nodeById(e.from),b=nodeById(e.to);if(!a||!b||hiddenTypes.has(a.type)||hiddenTypes.has(b.type))continue;
     const A=center(a),B=center(b);
@@ -560,15 +612,20 @@ function renderEdges(){
     const p1=clip(A,sizeOf(a),cx,cy),p2=clip(B,sizeOf(b),cx,cy);
     const d=rev?`M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}`:`M${p1.x},${p1.y} L${p2.x},${p2.y}`;
     const s=sel&&sel.kind==='edge'&&sel.id===e.id;
-    svg+=`<path class="eh" data-id="${e.id}" d="${d}"/><path class="e${s?' sel':''}" d="${d}" marker-end="url(#${s?'arS':'ar'})"/>`;
+    const col=relColor(e.label),mk=s?'arS':'ar_'+col.slice(1);if(!s)usedCols.add(col);
+    svg+=`<path class="eh" data-id="${e.id}" d="${d}"/><path class="e${s?' sel':''}" d="${d}"${s?'':` style="stroke:${col}"`} marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
     if(e.label){const lx=rev?(p1.x+2*cx+p2.x)/4:(p1.x+p2.x)/2,ly=rev?(p1.y+2*cy+p2.y)/4:(p1.y+p2.y)/2;
-      lab+=`<div class="el${s?' sel':''}" data-id="${e.id}" style="left:${lx}px;top:${ly}px">${rich(e.label,true)}</div>`}
+      const lc=relColor(e.label),cst=!s&&lc!==REL_DEFAULT?`;color:${lc};border-color:${lc}55`:'';
+      lab+=`<div class="el${s?' sel':''}" data-id="${e.id}" style="left:${lx}px;top:${ly}px${cst}">${rich(e.label,true)}</div>`}
   }
-  edgeG.innerHTML=svg;labelsEl.innerHTML=lab;
+  const defs=[...usedCols].map(c=>`<marker id="ar_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('');
+  edgeG.innerHTML=`<defs>${defs}</defs>`+svg;labelsEl.innerHTML=lab;
 }
 function renderLegend(){
   const used=new Set(P.nodes.map(n=>n.type));
-  $('#legend').innerHTML=P.types.filter(t=>used.has(t.id)).map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('');
+  $('#legend').innerHTML=P.types.filter(t=>used.has(t.id)).map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('')
+    +(()=>{const ls=[...new Set(P.edges.map(e=>e.label||''))].filter(l=>relColor(l)!==REL_DEFAULT);
+      return ls.length?`<div class="lg-sep">Beziehungen</div>`+ls.map(l=>`<div class="lg lg-rel" style="--c:${relColor(l)}"><i></i>${l?rich(l,true):'<span class="muted">ohne Beschriftung</span>'}</div>`).join(''):''})();
 }
 $('#legend').addEventListener('click',e=>{const l=e.target.closest('.lg');if(!l)return;const t=l.dataset.t;hiddenTypes.has(t)?hiddenTypes.delete(t):hiddenTypes.add(t);render(true)});
 function applySearch(){
@@ -588,14 +645,16 @@ function select(kind,id,mode){sel=kind?{kind,id}:null;if(mode)inspMode=mode;else
 /* ============ pointer interaction ============ */
 let drag=null;
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#insp,#legend,#zoom'))return;
+  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
   if(e.button!==0&&e.button!==1)return;
   const h=e.target.closest('.handle'),nEl=e.target.closest('.node'),eEl=e.target.closest('.eh,.el');
   if(h&&e.button===0){const n=nodeById(h.closest('.node').dataset.id);drag={type:'link',from:n.id};e.preventDefault();return}
   if(nEl&&e.button===0){const n=nodeById(nEl.dataset.id);const w=toWorld(e.clientX,e.clientY);
     drag={type:'node',n,el:nEl,ox:w.x-n.x,oy:w.y-n.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY};e.preventDefault();return}
   if(eEl&&e.button===0){select('edge',eEl.dataset.id);return}
-  drag={type:'pan',sx:e.clientX,sy:e.clientY,vx:P.view.x,vy:P.view.y,moved:false};stage.classList.add('panning');
+  drag={type:'pan',sx:e.clientX,sy:e.clientY,vx:P.view.x,vy:P.view.y,moved:false};stage.classList.add('panning');e.preventDefault();
+  if(document.activeElement&&document.activeElement.blur&&!e.target.closest('input,textarea,select'))document.activeElement.blur();
+  try{window.getSelection().removeAllRanges()}catch(_){}
 });
 window.addEventListener('pointermove',e=>{
   if(!drag)return;
@@ -617,13 +676,13 @@ window.addEventListener('pointerup',e=>{
       change(()=>P.edges.push({id:'e_'+uid(),from:d.from,to:n.id,label:''}));select('node',n.id,'edit');focusTitle()}}
 });
 stage.addEventListener('dblclick',e=>{
-  if(e.target.closest('#insp,#legend,#zoom'))return;
+  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
   const nEl=e.target.closest('.node');if(nEl){select('node',nEl.dataset.id,'edit');focusTitle();return}
   if(e.target.closest('.el,.eh'))return;
   const w=toWorld(e.clientX,e.clientY);const n=addNode(w.x-80,w.y-25);select('node',n.id,'edit');focusTitle();
 });
 stage.addEventListener('wheel',e=>{
-  if(e.target.closest('#insp,#tableView')||tableOn)return;e.preventDefault();
+  if(e.target.closest('#insp,#tableView,#layoutPanel')||tableOn)return;e.preventDefault();
   if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);
   else if(e.altKey)zoomAt(Math.exp(-e.deltaY*.002),e.clientX,e.clientY);
   else{P.view.x-=e.deltaX;P.view.y-=e.deltaY;applyView();save()}
@@ -659,28 +718,216 @@ stage.addEventListener('dragover',e=>{e.preventDefault()});
 stage.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>/^image\//.test(f.type));if(!f)return;
   const nEl=e.target.closest('.node');attachImage(f,nEl?nodeById(nEl.dataset.id):null,toWorld(e.clientX,e.clientY))});
 
-/* ============ auto layout (force) ============ */
-function autoLayout(){
-  const N=P.nodes.filter(n=>!hiddenTypes.has(n.type));if(N.length<2)return;
-  const pos=N.map(n=>{const s=sizeOf(n);return{n,x:n.x+s.w/2,y:n.y+s.h/2,w:s.w,h:s.h,vx:0,vy:0,x0:n.x,y0:n.y}});
-  const idx=new Map(pos.map((p,i)=>[p.n.id,i]));let gx=0,gy=0;pos.forEach(p=>{gx+=p.x;gy+=p.y});gx/=pos.length;gy/=pos.length;
-  const IT=500;
+/* ============ Anordnen: Algorithmen + Panel ============ */
+const LAYOUT_DEF={algo:'hier',
+  hier:{dir:'TB',invert:true,layerGap:110,nodeGap:40,compact:true},
+  force:{edgeLen:170,repulse:1,gap:40,group:false,fresh:false},
+  radial:{center:'auto',ring:240,gap:30},
+  type:{orient:'cols',colGap:80,rowGap:30,sort:'deg'},
+  circle:{gap:40,order:'conn'}};
+function lopts(){P.opts.layout=P.opts.layout||{};const L=P.opts.layout;for(const k in LAYOUT_DEF){if(typeof LAYOUT_DEF[k]==='object')L[k]=Object.assign({},LAYOUT_DEF[k],L[k]||{});else if(L[k]===undefined)L[k]=LAYOUT_DEF[k]}return L}
+function layoutNodes(){return P.nodes.filter(n=>!hiddenTypes.has(n.type))}
+function layoutEdges(N){const s=new Set(N.map(n=>n.id));return P.edges.filter(e=>s.has(e.from)&&s.has(e.to)&&e.from!==e.to)}
+function deOverlap(B,gap){
+  for(let it=0;it<200;it++){let moved=false;
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];const dx=b.x-a.x,dy=b.y-a.y;
+      const ox=(a.w+b.w)/2+gap-Math.abs(dx),oy=(a.h+b.h)/2+gap-Math.abs(dy);
+      if(ox>0&&oy>0){moved=true;if(ox<oy){const s=(dx>=0?1:-1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy>=0?1:-1)*oy/2;a.y-=s;b.y+=s}}}
+    if(!moved)break}
+}
+const boxes=N=>N.map(n=>{const s=sizeOf(n);return{id:n.id,n,w:s.w,h:s.h,x:n.x+s.w/2,y:n.y+s.h/2}});
+
+/* --- hierarchisch (Sugiyama-artig) --- */
+function layHier(N,E,o){
+  const B=boxes(N),byId=new Map(B.map(b=>[b.id,b]));
+  let ed=E.map(e=>o.invert?[e.to,e.from]:[e.from,e.to]);
+  const key=new Set();ed=ed.filter(([a,b])=>{const k=a+'>'+b;if(key.has(k))return false;key.add(k);return true});
+  // Zyklen brechen
+  const out=new Map(B.map(b=>[b.id,[]]));ed.forEach(([a,b])=>out.get(a).push(b));
+  const st=new Map(),rev=new Set();
+  const dfs=u=>{st.set(u,1);for(const v of out.get(u)){if(st.get(v)===1)rev.add(u+'>'+v);else if(!st.get(v))dfs(v)}st.set(u,2)};
+  const indeg=new Map(B.map(b=>[b.id,0]));ed.forEach(([,b])=>indeg.set(b,indeg.get(b)+1));
+  [...B].sort((a,b)=>indeg.get(a.id)-indeg.get(b.id)).forEach(b=>{if(!st.get(b.id))dfs(b.id)});
+  ed=ed.map(([a,b])=>rev.has(a+'>'+b)?[b,a]:[a,b]);
+  const succ=new Map(B.map(b=>[b.id,[]])),pred=new Map(B.map(b=>[b.id,[]]));
+  ed.forEach(([a,b])=>{succ.get(a).push(b);pred.get(b).push(a)});
+  // Ebenen: längster Pfad
+  const layer=new Map(),deg=new Map(B.map(b=>[b.id,pred.get(b.id).length])),q=B.filter(b=>!deg.get(b.id)).map(b=>b.id),topo=[];
+  while(q.length){const u=q.shift();topo.push(u);for(const v of succ.get(u)){deg.set(v,deg.get(v)-1);if(!deg.get(v))q.push(v)}}
+  B.forEach(b=>{if(!topo.includes(b.id))topo.push(b.id)});
+  topo.forEach(u=>layer.set(u,Math.max(0,...pred.get(u).map(p=>(layer.get(p)??0)+1))));
+  if(o.compact)for(const u of [...topo].reverse()){const s=succ.get(u);if(s.length&&!pred.get(u).length)layer.set(u,Math.min(...s.map(v=>layer.get(v)))-1)}
+  const isolated=B.filter(b=>!succ.get(b.id).length&&!pred.get(b.id).length);
+  let minL=Math.min(...[...layer.values()]);layer.forEach((v,k)=>layer.set(k,v-minL));
+  let maxL=Math.max(0,...B.filter(b=>!isolated.includes(b)).map(b=>layer.get(b.id)));
+  isolated.forEach(b=>layer.set(b.id,isolated.length===B.length?0:maxL+1));
+  // Dummy-Knoten für lange Kanten
+  const horiz=o.dir==='LR'||o.dir==='RL',cs=b=>horiz?b.h:b.w,ms=b=>horiz?b.w:b.h;
+  const V=new Map(B.map(b=>[b.id,{id:b.id,b,L:layer.get(b.id),up:[],down:[],c:cs(b)}]));
+  let dn=0;
+  for(const [a,b] of ed){let prev=a;const La=layer.get(a),Lb=layer.get(b);
+    for(let l=La+1;l<Lb;l++){const id='~'+(dn++);V.set(id,{id,L:l,up:[],down:[],c:12,dummy:true});V.get(prev).down.push(id);V.get(id).up.push(prev);prev=id}
+    V.get(prev).down.push(b);V.get(b).up.push(prev)}
+  const nL=Math.max(...[...V.values()].map(v=>v.L))+1,layers=Array.from({length:nL},()=>[]);
+  // Startreihenfolge per DFS
+  const seen=new Set();const visit=id=>{if(seen.has(id))return;seen.add(id);const v=V.get(id);layers[v.L].push(id);v.down.forEach(visit)};
+  [...V.values()].filter(v=>!v.up.length).sort((a,b)=>(a.b?typeOf(a.b.n.type).name:'').localeCompare(b.b?typeOf(b.b.n.type).name:'')).forEach(v=>visit(v.id));
+  [...V.keys()].forEach(visit);
+  const ord=()=>{layers.forEach(l=>l.forEach((id,i)=>V.get(id).o=i))};ord();
+  const bary=(id,dir)=>{const ns=V.get(id)[dir];return ns.length?ns.reduce((s,x)=>s+V.get(x).o,0)/ns.length:V.get(id).o};
+  const cross=()=>{let c=0;for(let l=0;l<nL-1;l++){const es=[];layers[l].forEach(id=>V.get(id).down.forEach(d=>es.push([V.get(id).o,V.get(d).o])));
+    for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)if((es[i][0]-es[j][0])*(es[i][1]-es[j][1])<0)c++}return c};
+  let best=layers.map(l=>[...l]),bestC=cross();
+  for(let it=0;it<28;it++){
+    const down=it%2===0,rng=down?[...Array(nL).keys()].slice(1):[...Array(nL).keys()].reverse().slice(1);
+    for(const l of rng){layers[l].sort((a,b)=>bary(a,down?'up':'down')-bary(b,down?'up':'down'));layers[l].forEach((id,i)=>V.get(id).o=i)}
+    if(V.size<140)
+    for(let l=0;l<nL;l++)for(let i=0;i<layers[l].length-1;i++){const c0=cross();[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord();if(cross()>=c0){[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord()}}
+    const c=cross();if(c<bestC){bestC=c;best=layers.map(l=>[...l])}if(!bestC)break}
+  best.forEach((l,i)=>layers[i]=l);ord();
+  // Koordinaten quer zur Ebene
+  const g=o.nodeGap;
+  layers.forEach(l=>{let x=0;l.forEach(id=>{const v=V.get(id);v.x=x+v.c/2;x+=v.c+g});const off=x/2;l.forEach(id=>V.get(id).x-=off)});
+  const place=(l,want)=>{const vs=l.map(id=>V.get(id));vs.forEach((v,i)=>v.x=want[i]);
+    for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}
+    for(let i=vs.length-2;i>=0;i--){const m=vs[i+1].x-(vs[i+1].c+vs[i].c)/2-g;if(vs[i].x>m)vs[i].x=m}
+    for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}};
+  for(let it=0;it<16;it++){const down=it%2===0;const rng=down?[...Array(nL).keys()]:[...Array(nL).keys()].reverse();
+    for(const l of rng){const want=layers[l].map(id=>{const v=V.get(id);const ns=[...v.up,...v.down];return ns.length?ns.reduce((s,x)=>s+V.get(x).x,0)/ns.length:v.x});place(layers[l],want)}}
+  // Ebenen-Positionen
+  let m=0;const lpos=layers.map(l=>{const th=Math.max(12,...l.map(id=>V.get(id).b?ms(V.get(id).b):0));const p={s:m,th};m+=th+o.layerGap;return p});
+  const res=new Map();
+  V.forEach(v=>{if(!v.b)return;const b=v.b,lp=lpos[v.L],main=lp.s+lp.th/2;
+    let cx,cy;if(o.dir==='TB'){cx=v.x;cy=main}else if(o.dir==='BT'){cx=v.x;cy=-main}else if(o.dir==='LR'){cx=main;cy=v.x}else{cx=-main;cy=v.x}
+    res.set(b.id,{x:cx-b.w/2,y:cy-b.h/2})});
+  return res;
+}
+/* --- Kräfte --- */
+function layForce(N,E,o){
+  const B=boxes(N),idx=new Map(B.map((b,i)=>[b.id,i]));
+  if(o.fresh){const R=Math.sqrt(B.length)*150;B.forEach((b,i)=>{const a=i*2.39996;b.x=Math.cos(a)*R*Math.sqrt(i/B.length);b.y=Math.sin(a)*R*Math.sqrt(i/B.length)})}
+  let gx=0,gy=0;B.forEach(b=>{gx+=b.x;gy+=b.y});gx/=B.length;gy/=B.length;
+  const IT=700,rep=90000*o.repulse;B.forEach(b=>{b.vx=0;b.vy=0});
   for(let it=0;it<IT;it++){const cool=1-it/IT;
-    for(let i=0;i<pos.length;i++)for(let j=i+1;j<pos.length;j++){const a=pos[i],b=pos[j];let dx=b.x-a.x,dy=b.y-a.y;const d=Math.hypot(dx,dy)||.01;
-      const ox=(a.w+b.w)/2+50-Math.abs(dx),oy=(a.h+b.h)/2+40-Math.abs(dy);
-      let f=90000/(d*d);if(ox>0&&oy>0)f+=Math.min(ox,oy)*.6;const fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy}
-    for(const e of P.edges){const a=pos[idx.get(e.from)],b=pos[idx.get(e.to)];if(!a||!b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
-      const f=(d-((a.w+b.w)/2+110))*.05;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
-    for(const p of pos){p.vx+=(gx-p.x)*.004;p.vy+=(gy-p.y)*.004;const lim=50*cool+1,sp=Math.hypot(p.vx,p.vy);if(sp>lim){p.vx*=lim/sp;p.vy*=lim/sp}
-      p.x+=p.vx;p.y+=p.vy;p.vx*=.55;p.vy*=.55}
-  }
-  const before=snap(),t0=performance.now();
-  const step=now=>{const k=Math.min(1,(now-t0)/450),e=1-Math.pow(1-k,3);
-    for(const p of pos){p.n.x=Math.round(p.x0+(p.x-p.w/2-p.x0)*e);p.n.y=Math.round(p.y0+(p.y-p.h/2-p.y0)*e);
-      const el=nodesEl.querySelector(`.node[data-id="${p.n.id}"]`);if(el){el.style.left=p.n.x+'px';el.style.top=p.n.y+'px'}}
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
+      const ra=Math.hypot(a.w,a.h)/2,rb=Math.hypot(b.w,b.h)/2,dd=Math.max(20,d-ra-rb);let f=rep/(dd*dd+400)*10;
+      const ox=(a.w+b.w)/2+o.gap-Math.abs(dx),oy=(a.h+b.h)/2+o.gap-Math.abs(dy);if(ox>0&&oy>0)f+=Math.min(ox,oy)*.8;
+      f=Math.min(f,200);a.vx-=dx/d*f;a.vy-=dy/d*f;b.vx+=dx/d*f;b.vy+=dy/d*f}
+    for(const e of E){const a=B[idx.get(e.from)],b=B[idx.get(e.to)];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
+      const L=o.edgeLen+(Math.hypot(a.w,a.h)+Math.hypot(b.w,b.h))/2*.75,f=(d-L)*.06;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
+    if(o.group){const cen=new Map();B.forEach(b=>{const t=b.n.type,c=cen.get(t)||{x:0,y:0,k:0};c.x+=b.x;c.y+=b.y;c.k++;cen.set(t,c)});
+      B.forEach(b=>{const c=cen.get(b.n.type);b.vx+=(c.x/c.k-b.x)*.02;b.vy+=(c.y/c.k-b.y)*.02})}
+    for(const b of B){b.vx+=(gx-b.x)*.003;b.vy+=(gy-b.y)*.003;const lim=60*cool+1,sp=Math.hypot(b.vx,b.vy);if(sp>lim){b.vx*=lim/sp;b.vy*=lim/sp}
+      b.x+=b.vx;b.y+=b.vy;b.vx*=.5;b.vy*=.5}}
+  deOverlap(B,o.gap);
+  return new Map(B.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
+}
+/* --- radial --- */
+function layRadial(N,E,o){
+  const B=boxes(N),by=new Map(B.map(b=>[b.id,b])),nb=new Map(B.map(b=>[b.id,[]]));
+  E.forEach(e=>{nb.get(e.from).push(e.to);nb.get(e.to).push(e.from)});
+  const sorted=[...B].sort((a,b)=>nb.get(b.id).length-nb.get(a.id).length);
+  let root=o.center!=='auto'&&by.has(o.center)?o.center:sorted[0].id;
+  const parent=new Map([[root,null]]),depth=new Map([[root,0]]),kids=new Map(B.map(b=>[b.id,[]]));const q=[root];
+  while(q.length){const u=q.shift();for(const v of nb.get(u))if(!depth.has(v)){depth.set(v,depth.get(u)+1);parent.set(v,u);kids.get(u).push(v);q.push(v)}}
+  const maxD=Math.max(...depth.values());
+  const rest=B.filter(b=>!depth.has(b.id));rest.forEach(b=>{depth.set(b.id,maxD+1);parent.set(b.id,root);kids.get(root).push(b.id)});
+  const leaves=new Map();const cnt=u=>{const k=kids.get(u);const c=k.length?k.reduce((s,v)=>s+cnt(v),0):1;leaves.set(u,c);return c};cnt(root);
+  const ang=new Map();const assign=(u,a0,a1)=>{ang.set(u,(a0+a1)/2);let a=a0;const tot=leaves.get(u);for(const v of kids.get(u)){const span=(a1-a0)*leaves.get(v)/tot;assign(v,a,a+span);a+=span}};
+  assign(root,-Math.PI/2,Math.PI*1.5);
+  const D=Math.max(...depth.values()),rad=[0];
+  for(let d=1;d<=D;d++){const ring=B.filter(b=>depth.get(b.id)===d);const need=ring.reduce((s,b)=>s+Math.hypot(b.w,b.h)+o.gap,0)/(2*Math.PI);
+    const prevMax=Math.max(0,...B.filter(b=>depth.get(b.id)===d-1).map(b=>Math.hypot(b.w,b.h)/2)),curMax=Math.max(0,...ring.map(b=>Math.hypot(b.w,b.h)/2));
+    rad[d]=Math.max(rad[d-1]+o.ring*(d===1?.8:1),rad[d-1]+prevMax+curMax+o.gap,need)}
+  B.forEach(b=>{const d=depth.get(b.id),a=ang.get(b.id);b.x=Math.cos(a)*rad[d];b.y=Math.sin(a)*rad[d]});
+  deOverlap(B,o.gap);
+  return new Map(B.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
+}
+/* --- nach Typ --- */
+function layType(N,E,o){
+  const B=boxes(N),deg=new Map(B.map(b=>[b.id,0]));E.forEach(e=>{deg.set(e.from,deg.get(e.from)+1);deg.set(e.to,deg.get(e.to)+1)});
+  const groups=P.types.map(t=>({t,items:B.filter(b=>b.n.type===t.id)})).filter(g=>g.items.length);
+  const orphan=B.filter(b=>!P.types.some(t=>t.id===b.n.type));if(orphan.length)groups.push({items:orphan});
+  groups.forEach(g=>g.items.sort((a,b)=>o.sort==='title'?plain(a.n.title).localeCompare(plain(b.n.title),'de'):deg.get(b.id)-deg.get(a.id)||plain(a.n.title).localeCompare(plain(b.n.title),'de')));
+  const res=new Map();let off=0;
+  for(const g of groups){
+    if(o.orient==='cols'){const W=Math.max(...g.items.map(b=>b.w));let y=0;g.items.forEach(b=>{res.set(b.id,{x:off+(W-b.w)/2,y});y+=b.h+o.rowGap});off+=W+o.colGap}
+    else{const H=Math.max(...g.items.map(b=>b.h));let x=0;g.items.forEach(b=>{res.set(b.id,{x,y:off+(H-b.h)/2});x+=b.w+o.rowGap});off+=H+o.colGap}}
+  return res;
+}
+/* --- Kreis --- */
+function layCircle(N,E,o){
+  const B=boxes(N);let order;
+  if(o.order==='type')order=[...B].sort((a,b)=>P.types.findIndex(t=>t.id===a.n.type)-P.types.findIndex(t=>t.id===b.n.type));
+  else{const nb=new Map(B.map(b=>[b.id,[]]));E.forEach(e=>{nb.get(e.from).push(e.to);nb.get(e.to).push(e.from)});
+    const seen=new Set();order=[];const byD=[...B].sort((a,b)=>nb.get(b.id).length-nb.get(a.id).length),by=new Map(B.map(b=>[b.id,b]));
+    const dfs=id=>{if(seen.has(id))return;seen.add(id);order.push(by.get(id));nb.get(id).sort((a,b)=>nb.get(b).length-nb.get(a).length).forEach(dfs)};byD.forEach(b=>dfs(b.id))}
+  const C=order.reduce((s,b)=>s+Math.hypot(b.w,b.h)+o.gap,0),R=Math.max(150,C/(2*Math.PI));let a=-Math.PI/2;
+  order.forEach(b=>{const step=(Math.hypot(b.w,b.h)+o.gap)/R;a+=step/2;b.x=Math.cos(a)*R;b.y=Math.sin(a)*R;a+=step/2});
+  return new Map(order.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
+}
+let layAnim=0;
+function runLayout(){
+  const L=lopts(),N=layoutNodes();if(N.length<2)return toast('Zu wenige Knoten');
+  measure();const E=layoutEdges(N);
+  const fn={hier:layHier,force:layForce,radial:layRadial,type:layType,circle:layCircle}[L.algo];
+  const res=fn(N,E,L[L.algo]);
+  const before=snap(),id=++layAnim,t0=performance.now(),from=new Map(N.map(n=>[n.id,{x:n.x,y:n.y}]));
+  const step=now=>{if(id!==layAnim)return;const k=Math.min(1,(now-t0)/500),e=1-Math.pow(1-k,3);
+    for(const n of N){const a=from.get(n.id),b=res.get(n.id);if(!b)continue;n.x=Math.round(a.x+(b.x-a.x)*e);n.y=Math.round(a.y+(b.y-a.y)*e);
+      const el=nodesEl.querySelector(`.node[data-id="${n.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}}
     renderEdges();if(k<1)requestAnimationFrame(step);else{pushHist(before);save();fit()}};
   requestAnimationFrame(step);
 }
+function autoLayout(){layoutPanel(!document.getElementById('layoutPanel'))}
+function layoutPanel(open){
+  let p=document.getElementById('layoutPanel');
+  if(!open){if(p)p.remove();$('#layoutBtn').classList.remove('on');return}
+  if(!p){p=document.createElement('div');p.id='layoutPanel';stage.appendChild(p);
+    p.addEventListener('click',onLayoutClick);p.addEventListener('input',onLayoutInput);p.addEventListener('change',onLayoutChange)}
+  $('#layoutBtn').classList.add('on');drawLayoutPanel();
+}
+const ALGOS=[['hier','Hierarchisch','Ebenen entlang der Pfeile – gut für „ist ein“, „folgt aus“'],['force','Kräfte','Organisch, verbundene Knoten ziehen sich an'],
+  ['radial','Radial','Ein zentraler Begriff, Rest in Ringen'],['type','Nach Typ','Spalten bzw. Zeilen je Knotentyp'],['circle','Kreis','Alle Knoten auf einem Kreis']];
+function slider(k,label,min,max,step,v,unit){return `<div class="lf"><label>${label}<b data-v="${k}">${v}${unit||''}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`}
+function segs(k,opts,v){return `<div class="seg sm lseg">${opts.map(([val,l])=>`<button data-k="${k}" data-val="${val}" class="${String(v)===String(val)?'on':''}">${l}</button>`).join('')}</div>`}
+function check(k,label,v){return `<label class="lc"><input type="checkbox" data-k="${k}"${v?' checked':''}>${label}</label>`}
+function drawLayoutPanel(){
+  const p=document.getElementById('layoutPanel');if(!p)return;const L=lopts(),o=L[L.algo];
+  let f='';
+  if(L.algo==='hier')f=`<div class="lf"><label>Richtung</label>${segs('dir',[['TB','↓ oben→unten'],['LR','→ links→rechts'],['BT','↑'],['RL','←']],o.dir)}</div>
+    ${check('invert','Pfeilziele oben/vorne <span class="muted">(Oberbegriffe zuerst)</span>',o.invert)}
+    ${check('compact','Startknoten nah an ihre Ziele ziehen',o.compact)}
+    ${slider('layerGap','Abstand zwischen Ebenen',30,400,10,o.layerGap,' px')}${slider('nodeGap','Abstand innerhalb einer Ebene',10,200,5,o.nodeGap,' px')}`;
+  if(L.algo==='force')f=`${slider('edgeLen','Kantenlänge',30,500,10,o.edgeLen,' px')}${slider('repulse','Abstoßung',.2,3,.1,o.repulse,'×')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}
+    ${check('group','Knoten gleichen Typs gruppieren',o.group)}${check('fresh','Neu starten statt von aktueller Anordnung',o.fresh)}`;
+  if(L.algo==='radial')f=`<div class="lf"><label>Zentrum</label><select data-k="center"><option value="auto">Automatisch (meiste Verbindungen)</option>${[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(n=>`<option value="${n.id}"${o.center===n.id?' selected':''}>${esc(plain(n.title))}</option>`).join('')}</select></div>
+    ${slider('ring','Ringabstand',60,500,10,o.ring,' px')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}`;
+  if(L.algo==='type')f=`<div class="lf"><label>Anordnung</label>${segs('orient',[['cols','Spalten'],['rows','Zeilen']],o.orient)}</div>
+    <div class="lf"><label>Sortierung innerhalb</label>${segs('sort',[['deg','Meiste Verbindungen'],['title','Alphabetisch']],o.sort)}</div>
+    ${slider('colGap','Abstand zwischen Gruppen',20,400,10,o.colGap,' px')}${slider('rowGap','Abstand innerhalb',5,200,5,o.rowGap,' px')}`;
+  if(L.algo==='circle')f=`<div class="lf"><label>Reihenfolge</label>${segs('order',[['conn','Nach Verbindungen'],['type','Nach Typ']],o.order)}</div>${slider('gap','Abstand',5,200,5,o.gap,' px')}`;
+  const a=ALGOS.find(x=>x[0]===L.algo);
+  p.innerHTML=`<div class="lp-h"><b>Anordnen</b><button class="ghost" data-la="close" title="Schließen">✕</button></div>
+    <div class="algos">${ALGOS.map(([k,l])=>`<button data-algo="${k}" class="${L.algo===k?'on':''}">${l}</button>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 10px">${a[2]}</p>${f}
+    ${check('live','Live: bei jeder Änderung sofort anordnen',L.live)}
+    <div class="btns"><button class="primary" data-la="run">Anordnen</button><button class="ghost" data-la="undo" title="⌘Z">↶ Rückgängig</button><button class="ghost" data-la="reset">Standard</button></div>
+    ${hiddenTypes.size?'<p class="muted">Ausgeblendete Typen werden nicht verschoben.</p>':''}`;
+}
+function setOpt(k,v){const L=lopts();if(k==='live'){L.live=v;save();return}L[L.algo][k]=v;save();drawLayoutPanel();if(L.live)runLayout()}
+function onLayoutClick(e){
+  const al=e.target.closest('[data-algo]');if(al){lopts().algo=al.dataset.algo;save();drawLayoutPanel();if(lopts().live)runLayout();return}
+  const sg=e.target.closest('button[data-k]');if(sg){setOpt(sg.dataset.k,sg.dataset.val);return}
+  const a=e.target.closest('[data-la]');if(!a)return;
+  if(a.dataset.la==='close')layoutPanel(false);
+  if(a.dataset.la==='run')runLayout();
+  if(a.dataset.la==='undo')undo();
+  if(a.dataset.la==='reset'){const L=lopts();L[L.algo]=Object.assign({},LAYOUT_DEF[L.algo]);save();drawLayoutPanel()}
+}
+function onLayoutInput(e){const el=e.target;if(el.type==='range'){const b=e.currentTarget.querySelector(`[data-v="${el.dataset.k}"]`);if(b)b.textContent=el.value+(b.textContent.replace(/^[\d.]+/,''))}}
+function onLayoutChange(e){const el=e.target;if(!el.dataset.k)return;
+  const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;setOpt(el.dataset.k,v)}
 </script>
 <script>
 /* ============ inspector ============ */
@@ -695,7 +942,7 @@ function renderInsp(){
 function labelList(){return [...new Set(P.edges.map(e=>e.label).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('')}
 function nodeInsp(n){
   const t=typeOf(n.type),out=P.edges.filter(e=>e.from===n.id),inc=P.edges.filter(e=>e.to===n.id);
-  const li=(e,o,arrow)=>o?`<li>${arrow} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`:'';
+  const li=(e,o,arrow)=>o?`<li>${e.both?'↔':arrow} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`:'';
   const conns=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
   let h=`<button class="ghost x" data-act="close" title="Schließen (Esc)">✕</button>
     <div class="tabs"><button data-mode="view" class="${inspMode==='view'?'on':''}">Ansicht</button><button data-mode="edit" class="${inspMode==='edit'?'on':''}">Bearbeiten</button></div>`;
@@ -704,21 +951,23 @@ function nodeInsp(n){
     if(n.formula&&n.formula.trim())h+=`<div class="view-f">${formulaBlock(n.formula)}</div>`;
     if(n.img&&P.images[n.img])h+=`<div class="view-img"><img src="${P.images[n.img]}" alt=""></div>`;
     h+=n.desc?`<div class="view-d">${rich(n.desc)}</div>`:`<p class="muted">Noch keine Beschreibung. Doppelklick auf den Knoten oder „Bearbeiten“.</p>`;
-    h+=`<div class="fld"><label>Verbindungen (${out.length+inc.length})</label><ul class="conns">${conns||'<li class="muted">Keine – ziehe am roten + eines Knotens.</li>'}</ul></div>
+    const cv=P.opts.connView||'both';
+    h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center">Verbindungen (${out.length+inc.length})<span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></label>
+      ${cv!=='list'?miniMap(n):''}${cv!=='map'?`<ul class="conns">${conns||'<li class="muted">Keine – ziehe am roten + eines Knotens.</li>'}</ul>`:''}</div>
       <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Löschen</button></div>`;
   }else{
     const others=P.nodes.filter(o=>o.id!==n.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
     h+=`<div class="fld"><label>Titel <span style="text-transform:none">($…$ für Formeln)</span></label><input type="text" data-f="title" value="${esc(n.title)}"></div>
     <div class="fld"><label>Typ</label><div class="row"><select data-f="type">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="types" title="Typen verwalten">⚙</button></div></div>
-    <div class="fld"><label>Formeln · LaTeX, eine pro Zeile</label><textarea class="code" data-f="formula" rows="3" placeholder="pV = nRT&#10;\Delta U = Q + W">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
+    <div class="fld"><label>Formeln · LaTeX, eine pro Zeile</label><textarea class="code" data-f="formula" rows="3" placeholder="E = mc^2&#10;\int_a^b f(x)\,\mathrm{d}x">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
     <div class="fld"><label>Bild</label>${n.img&&P.images[n.img]?`<div class="imgbox"><img src="${P.images[n.img]}" alt=""><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">Ersetzen</button><button class="ghost" data-act="rmimg">Entfernen</button></div></div>`
       :`<div class="drop" data-act="pickimg">Bild hierher ziehen, <b>⌘V</b> zum Einfügen<br>oder klicken zum Auswählen</div>`}</div>
-    <div class="fld"><label>Beschreibung · Markdown + $inline$ / $$Block$$</label><textarea data-f="desc" rows="6" placeholder="**Fett**, *kursiv*, - Liste, $\eta = 1 - T_k/T_w$">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
-    <div class="fld"><label>Verbindung hinzufügen</label><div class="row"><input type="text" id="newLbl" list="lblList" placeholder="Beziehung, z.B. folgt aus" style="flex:1.2"><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Beschreibung · Markdown + $inline$ / $$Block$$</label><textarea data-f="desc" rows="6" placeholder="**Fett**, *kursiv*, - Liste, Formel inline: $a^2 + b^2 = c^2$">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
+    <div class="fld"><label>Verbindung hinzufügen</label><div class="row"><input type="text" id="newLbl" list="lblList" placeholder="Beziehung, z.B. gehört zu" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
     <div class="fld"><label>Bestehende Verbindungen</label><ul class="conns">${conns||'<li class="muted">Keine</li>'}</ul></div>
     <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Knoten löschen</button></div>`;
   }
-  insp.innerHTML=h;
+  insp.innerHTML=h;if(inspMode==="view")initMiniMap();
   let pending=null;
   insp.querySelectorAll('[data-f]').forEach(el=>{
     const f=el.dataset.f;
@@ -736,16 +985,95 @@ function nodeInsp(n){
 function edgeInsp(e){
   const a=nodeById(e.from),b=nodeById(e.to);
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:#3a4466">Verbindung</span>
-    <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> → <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
-    <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" list="lblList" value="${esc(e.label||'')}" placeholder="z.B. ist ein, folgt aus, Spezialfall von"><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="btns"><button data-act="rev">Richtung umkehren</button><button class="danger" data-act="dele">Löschen</button></div>`;
+    <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
+    <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" list="lblList" value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Farbe dieses Beziehungstyps <span style="text-transform:none">(gilt für alle „${esc(e.label||'ohne Beschriftung')}“)</span></label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
+    <div class="fld"><label>Richtung</label><div class="seg dirseg"><button data-act="one" class="${e.both?'':'on'}">→ Eine Richtung</button><button data-act="both" class="${e.both?'on':''}">↔ Beide Richtungen</button></div></div>
+    <div class="btns">${e.both?'':'<button data-act="rev">Richtung umkehren</button>'}<button class="danger" data-act="dele">Löschen</button></div>`;
+  const ci=insp.querySelector('[data-ec]');let cpend=null;
+  ci.addEventListener('input',()=>{if(!cpend)cpend=snap();setRelColor(e.label,ci.value);renderEdges();renderLegend();save()});
+  ci.addEventListener('change',()=>{if(cpend){pushHist(cpend);cpend=null}if(tableOn)renderTable()});
   const i=insp.querySelector('[data-ef=label]');let pending=null;
   i.addEventListener('focus',()=>pending=snap());
   i.addEventListener('input',()=>{e.label=i.value;renderEdges();save()});
   i.addEventListener('change',()=>{if(pending){pushHist(pending);pending=null}});
   i.addEventListener('keydown',ev=>{if(ev.key==='Enter')i.blur()});
 }
+let _mm=null;
+function miniMap(n){
+  const nb=new Map();
+  for(const e of P.edges){let m=null,dir=null;if(e.from===n.id&&e.to!==n.id){m=e.to;dir='out'}else if(e.to===n.id&&e.from!==n.id){m=e.from;dir='in'}
+    if(!m||!nodeById(m))continue;const r=nb.get(m)||{id:m,out:false,inc:false,labels:[],col:null};
+    if(e.both){r.out=r.inc=true}else if(dir==='out')r.out=true;else r.inc=true;
+    if(e.label&&!r.labels.includes(e.label))r.labels.push(e.label);if(!r.col)r.col=relColor(e.label);nb.set(m,r)}
+  const list=[...nb.values()];_mm=null;
+  if(!list.length)return `<div class="mmap empty muted">Noch keine direkten Nachbarn.</div>`;
+  list.sort((a,b)=>(a.out===b.out?0:a.out?-1:1)||typeOf(nodeById(a.id).type).name.localeCompare(typeOf(nodeById(b.id).type).name));
+  const k=list.length,R=Math.max(140,k*34),rx=R*1.3,ry=R*.9,a0=k===1?0:-Math.PI/2;
+  list.forEach((r,i)=>{const a=a0+i*2*Math.PI/k;r.x=Math.cos(a)*rx;r.y=Math.sin(a)*ry});
+  let html='';
+  for(const r of list){const o=nodeById(r.id),t=typeOf(o.type);
+    html+=`<div class="mm-n" data-mgo="${o.id}" data-mid="${o.id}" style="left:${r.x}px;top:${r.y}px;--c:${t.color}" title="${esc(plain(o.title))} öffnen">${rich(o.title,true)}</div>`}
+  const t=typeOf(n.type);
+  html+=`<div class="mm-n mm-c" data-mcenter="${n.id}" data-mid="${n.id}" style="left:0px;top:0px;--c:${t.color}" title="Im Graph zeigen">${rich(n.title,true)}</div>`;
+  _mm={center:n.id,list};
+  return `<div class="mmap"><div class="mm-w"><svg class="mm-s" xmlns="http://www.w3.org/2000/svg"></svg>${html}</div>
+    <div class="mm-tools"><button class="ghost" data-mmz="1.25" title="Vergrößern">+</button><button class="ghost" data-mmz="0.8" title="Verkleinern">−</button><button class="ghost" data-mmfit title="Einpassen">⤢</button></div></div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">Ziehen verschiebt · ⌘/Pinch + Scrollen zoomt · Klick auf Nachbar öffnet ihn · Klick auf die Mitte zeigt ihn im Graphen</div>`;
+}
+function initMiniMap(){
+  const mm=insp.querySelector('.mmap:not(.empty)');if(!mm||!_mm)return;
+  const w=mm.querySelector('.mm-w'),svg=mm.querySelector('.mm-s'),data=_mm;
+  const box=id=>{const el=w.querySelector(`[data-mid="${id}"]`);return{x:parseFloat(el.style.left),y:parseFloat(el.style.top),w:el.offsetWidth,h:el.offsetHeight}};
+  const C=box(data.center),cols=[...new Set(data.list.map(r=>r.col))];
+  let s=`<defs>${cols.map(c=>`<marker id="mm_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('')}</defs>`,lab='';
+  const showLbl=data.list.length<=12;
+  // 1) Beschriftungen zuerst einfügen (über den Linien), um ihre Größe zu messen
+  let labHtml='';
+  for(const r of data.list)if(showLbl&&r.labels.length)labHtml+=`<div class="mm-l" data-lfor="${r.id}" style="left:0;top:0;${r.col!==REL_DEFAULT?`color:${r.col};border-color:${r.col}55`:''}">${r.labels.map(l=>rich(l,true)).join(' · ')}</div>`;
+  svg.insertAdjacentHTML('afterend',labHtml);
+  const setPos=(id,x,y)=>{const el=w.querySelector(`.mm-n[data-mid="${id}"]`);el.style.left=x+'px';el.style.top=y+'px'};
+  const lsz=id=>{const el=w.querySelector(`.mm-l[data-lfor="${id}"]`);return el?{w:el.offsetWidth,h:el.offsetHeight}:{w:0,h:0}};
+  // 2) Nachbarn so weit nach außen schieben, dass die Beschriftung frei zwischen die Karten passt
+  for(const r of data.list){const L=lsz(r.id);
+    for(let it=0;it<8;it++){const B=box(r.id),dx=B.x-C.x,dy=B.y-C.y,D=Math.hypot(dx,dy)||1,ux=dx/D,uy=dy/D;
+      const p1=clip({x:C.x,y:C.y},C,B.x,B.y),p2=clip({x:B.x,y:B.y},B,C.x,C.y),gap=Math.hypot(p2.x-p1.x,p2.y-p1.y);
+      const need=(L.w?Math.abs(ux)*L.w+Math.abs(uy)*L.h+30:0)+40;
+      if(gap>=need)break;const push=need-gap+2;setPos(r.id,B.x+ux*push,B.y+uy*push)}}
+  // 3) Überlappende Nachbarkarten auseinanderschieben (Mitte bleibt fest)
+  for(let it=0;it<60;it++){let moved=false;const bs=data.list.map(r=>({r,...box(r.id)}));
+    for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],b=bs[j],dx=b.x-a.x,dy=b.y-a.y;
+      const ox=(a.w+b.w)/2+16-Math.abs(dx),oy=(a.h+b.h)/2+12-Math.abs(dy);
+      if(ox>0&&oy>0){moved=true;if(ox<oy){const s=(dx>=0?1:-1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy>=0?1:-1)*oy/2;a.y-=s;b.y+=s}setPos(a.r.id,a.x,a.y);setPos(b.r.id,b.x,b.y)}}
+    if(!moved)break}
+  // 4) Linien zeichnen und Beschriftungen in die Mitte setzen
+  for(const r of data.list){const B=box(r.id);
+    const p1=clip({x:C.x,y:C.y},C,B.x,B.y),p2=clip({x:B.x,y:B.y},B,C.x,C.y),mk=`url(#mm_${r.col.slice(1)})`;
+    s+=`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${r.col}" stroke-width="1.7"${r.out?` marker-end="${mk}"`:''}${r.inc?` marker-start="${mk}"`:''}/>`;
+    const le=w.querySelector(`.mm-l[data-lfor="${r.id}"]`);if(le){le.style.left=(p1.x+p2.x)/2+'px';le.style.top=(p1.y+p2.y)/2+'px'}}
+  svg.innerHTML=s;
+  const v={x:0,y:0,k:1},apply=()=>{w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`};
+  const fitMM=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;w.querySelectorAll('.mm-n,.mm-l').forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top),hw=el.offsetWidth/2,hh=el.offsetHeight/2;
+      x0=Math.min(x0,x-hw);x1=Math.max(x1,x+hw);y0=Math.min(y0,y-hh);y1=Math.max(y1,y+hh)});
+    const W=mm.clientWidth,H=mm.clientHeight;v.k=Math.min(1.15,(W-28)/(x1-x0),(H-40)/(y1-y0));v.x=W/2-(x0+x1)/2*v.k;v.y=H/2-(y0+y1)/2*v.k+4;apply()};
+  const zoom=(f,px,py)=>{const k=Math.min(3,Math.max(.2,v.k*f));v.x=px-(px-v.x)*(k/v.k);v.y=py-(py-v.y)*(k/v.k);v.k=k;apply()};
+  fitMM();
+  let d=null;
+  mm.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.mm-n,.mm-tools'))return;d={sx:e.clientX,sy:e.clientY,x:v.x,y:v.y};mm.classList.add('grabbing');mm.setPointerCapture(e.pointerId);e.preventDefault()});
+  mm.addEventListener('pointermove',e=>{if(!d)return;v.x=d.x+e.clientX-d.sx;v.y=d.y+e.clientY-d.sy;apply()});
+  const end=()=>{d=null;mm.classList.remove('grabbing')};mm.addEventListener('pointerup',end);mm.addEventListener('pointercancel',end);
+  mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const r=mm.getBoundingClientRect();
+    if(e.ctrlKey||e.metaKey)zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);
+    else if(e.altKey)zoom(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);
+    else{v.x-=e.deltaX;v.y-=e.deltaY;apply()}},{passive:false});
+  mm.addEventListener('dblclick',e=>{if(!e.target.closest('.mm-n,.mm-tools'))fitMM()});
+  mm.querySelector('[data-mmfit]').onclick=fitMM;
+  mm.querySelectorAll('[data-mmz]').forEach(b=>b.onclick=()=>zoom(+b.dataset.mmz,mm.clientWidth/2,mm.clientHeight/2));
+}
 insp.addEventListener('click',ev=>{
+  const cvb=ev.target.closest('[data-cv]');if(cvb){P.opts.connView=cvb.dataset.cv;save();renderInsp();return}
+  const mg=ev.target.closest('[data-mgo]');if(mg){select('node',mg.dataset.mgo);return}
+  const mc=ev.target.closest('[data-mcenter]');if(mc){if(tableOn)setView(false);focusSearch(nodeById(mc.dataset.mcenter));return}
   const go=ev.target.closest('[data-go]');if(go){focusSearch(nodeById(go.dataset.go));return}
   const de=ev.target.closest('[data-dele]');if(de){const id=de.dataset.dele;change(()=>P.edges=P.edges.filter(x=>x.id!==id));return}
   const m=ev.target.closest('[data-mode]');if(m){inspMode=m.dataset.mode;renderInsp();return}
@@ -758,7 +1086,10 @@ insp.addEventListener('click',ev=>{
     case 'types':typesModal();break;
     case 'pickimg':{const f=$('#imgFile');f.onchange=()=>{attachImage(f.files[0],n);f.value=''};f.click();break}
     case 'rmimg':change(()=>{n.img=null});break;
-    case 'addconn':{const to=$('#newTo').value,l=$('#newLbl').value.trim();if(!to)return;change(()=>P.edges.push({id:'e_'+uid(),from:n.id,to,label:l}));break}
+    case 'addconn':{const to=$('#newTo').value,l=$('#newLbl').value.trim(),both=$('#newDir').value==='both';if(!to)return;change(()=>P.edges.push({id:'e_'+uid(),from:n.id,to,label:l,both}));break}
+    case 'one':change(()=>{e.both=false});break;
+    case 'rcreset':change(()=>setRelColor(e.label,null));break;
+    case 'both':change(()=>{e.both=true});break;
     case 'rev':change(()=>{const f=e.from;e.from=e.to;e.to=f});break;
   }
 });
@@ -805,32 +1136,103 @@ function projModal(){
   b.querySelector('[data-new]').onclick=()=>{const nm=prompt('Name des neuen Graphen','Neuer Graph');if(nm===null)return;closeModal();addProject(newProject(nm||'Neuer Graph'))};
   b.querySelector('[data-sample]').onclick=()=>{closeModal();addProject(sampleProject())};
 }
-async function downloadApp(){
-  let src=null;
-  try{const r=await fetch(location.href,{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('MiniTeX')&&t.includes('sampleProject'))src=t}}catch(e){}
-  if(!src){const d=document.documentElement.cloneNode(true);
-    ['#nodes','#labels','#edgeG','#insp','#legend','#projSel'].forEach(s=>{const x=d.querySelector(s);if(x)x.innerHTML=''});
-    const ins=d.querySelector('#insp');if(ins)ins.className='hidden';
-    const md=d.querySelector('#modal');if(md){md.className='hidden';md.querySelector('.box').innerHTML=''}
-    const tp=d.querySelector('#tmpPath');if(tp)tp.setAttribute('d','');
-    ['#world','#stage'].forEach(s=>{const x=d.querySelector(s);if(x)x.removeAttribute('style')});
-    const ht=d.querySelector('#hint');if(ht)ht.setAttribute('hidden','');
-    d.querySelectorAll('script[src],link[href*="katex"],style[data-injected]').forEach(x=>x.remove());
-    [...d.querySelectorAll('body > *')].forEach(x=>{if(!['app','modal','toast','imgFile'].includes(x.id)&&x.tagName!=='SCRIPT')x.remove()});
-    src='<!DOCTYPE html>\n'+d.outerHTML}
-  download('wissensgraph.html',src,'text/html');toast('App wird heruntergeladen – Datei: wissensgraph.html');
+/* ============ PDF-Export (ohne Druckdialog) ============ */
+function pdfModal(){
+  const o=Object.assign({fmt:'a4l',area:'all',grid:true,title:true,quality:'hi'},P.opts.pdf||{});
+  const opt=(k,v,l)=>`<button data-pk="${k}" data-pv="${v}" class="${o[k]===v?'on':''}">${l}</button>`;
+  openModal(`<h3>Als PDF speichern</h3>
+    <div class="fld"><label>Seitenformat</label><div class="seg pseg">${opt('fmt','fit','An Graph anpassen')}${opt('fmt','a4l','A4 quer')}${opt('fmt','a4p','A4 hoch')}${opt('fmt','a3l','A3 quer')}</div></div>
+    <div class="fld"><label>Bereich</label><div class="seg pseg">${opt('area','all','Ganzer Graph')}${opt('area','view','Aktuelle Ansicht')}</div></div>
+    <div class="fld"><label>Qualität</label><div class="seg pseg">${opt('quality','std','Standard')}${opt('quality','hi','Hoch')}${opt('quality','max','Maximal')}</div></div>
+    <label class="lc"><input type="checkbox" data-pc="title"${o.title?' checked':''}>Titel und Datum oben anzeigen</label>
+    <label class="lc"><input type="checkbox" data-pc="grid"${o.grid?' checked':''}>Karopapier-Hintergrund</label>
+    <p class="muted">Es wird genau das exportiert, was gerade sichtbar ist: eingeblendete Formeln, Bilder, Texte und Typen.</p>
+    <div class="btns"><button class="primary" data-pgo>⬇ PDF erstellen</button><button class="ghost" data-mx>Abbrechen</button></div>`);
+  const b=mbox();
+  b.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{o[x.dataset.pk]=x.dataset.pv;x.parentElement.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))});
+  b.querySelectorAll('[data-pc]').forEach(x=>x.onchange=()=>{o[x.dataset.pc]=x.checked});
+  b.querySelector('[data-pgo]').onclick=async()=>{P.opts.pdf=o;save();const btn=b.querySelector('[data-pgo]');btn.disabled=true;btn.textContent='Erstelle PDF…';
+    try{await exportPDF(o);closeModal();toast('PDF gespeichert')}catch(err){console.error(err);btn.disabled=false;btn.textContent='⬇ PDF erstellen';toast('PDF fehlgeschlagen: '+(err.message||err))}};
+}
+function graphBounds(area){
+  if(area==='view'){const r=stage.getBoundingClientRect();const a=toWorld(r.left,r.top),z=toWorld(r.right-(insp.classList.contains('hidden')?0:430),r.bottom);return{x0:a.x,y0:a.y,x1:z.x,y1:z.y}}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  P.nodes.filter(n=>!hiddenTypes.has(n.type)).forEach(n=>{const s=sizeOf(n);x0=Math.min(x0,n.x-14);y0=Math.min(y0,n.y-18);x1=Math.max(x1,n.x+s.w+14);y1=Math.max(y1,n.y+s.h+8)});
+  labelsEl.querySelectorAll('.el').forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top),w=el.offsetWidth/2,h=el.offsetHeight/2;x0=Math.min(x0,x-w);x1=Math.max(x1,x+w);y0=Math.min(y0,y-h);y1=Math.max(y1,y+h)});
+  const pad=40;return{x0:x0-pad,y0:y0-pad,x1:x1+pad,y1:y1+pad};
+}
+async function exportPDF(o){
+  if(tableOn)setView(false);
+  if(!P.nodes.length)throw new Error('Der Graph ist leer');
+  const prevSel=sel;select(null);
+  // eingebauten Renderer erzwingen, damit keine externen Schriften fehlen
+  const K=window.katex;if(K){window.katex=undefined;mathCache.clear();render(true)}
+  try{
+    measure();renderEdges();
+    const B=graphBounds(o.area),W=Math.ceil(B.x1-B.x0),head=o.title?64:0,H=Math.ceil(B.y1-B.y0)+head;
+    const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/:root\s*\{/g,'.pdfroot{').replace(/@media print\s*\{[\s\S]*$/,'');
+    const root=document.createElement('div');root.className='pdfroot';
+    root.setAttribute('style',`position:relative;width:${W}px;height:${H}px;overflow:hidden;background-color:#f4f0e4;font-family:var(--sans);color:#1b2340;`+
+      (o.grid?`background-image:linear-gradient(rgba(29,58,138,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,138,.12) 1px,transparent 1px),linear-gradient(rgba(29,58,138,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,138,.055) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:${-B.x0}px ${-B.y0+head}px;`:''));
+    const st=document.createElement('style');st.textContent=css;root.appendChild(st);
+    if(o.title){const h=document.createElement('div');h.setAttribute('style','position:absolute;left:0;right:0;top:0;height:'+head+'px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:3px double #1b2340;background:#f4f0e4;z-index:2');
+      const d=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+      h.innerHTML=`<span style="font-family:var(--serif);font-size:26px;font-weight:700"><span style="color:#d9481c">◈</span> ${esc(P.name)}</span><span style="font:13px var(--mono);color:#6b7286">${P.nodes.length} Knoten · ${P.edges.length} Relationen · ${d}</span>`;root.appendChild(h)}
+    const w=world.cloneNode(true);w.removeAttribute('id');w.setAttribute('style',`position:absolute;left:0;top:${head}px;transform:translate(${-B.x0}px,${-B.y0}px);transform-origin:0 0`);
+    w.querySelectorAll('.handle,#tmpPath').forEach(x=>x.remove());
+    w.querySelectorAll('.node').forEach(x=>x.classList.remove('sel','hit','dim','dragging'));
+    w.querySelectorAll('.el.sel').forEach(x=>x.classList.remove('sel'));
+
+    root.appendChild(w);
+    const xml=new XMLSerializer().serializeToString(root);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+    const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Grafik konnte nicht erzeugt werden'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const want={std:1.5,hi:2.5,max:4}[o.quality]||2.5;
+    const s=Math.max(.5,Math.min(want,12000/Math.max(W,H),Math.sqrt(60e6/(W*H))));
+    const cv=document.createElement('canvas');cv.width=Math.round(W*s);cv.height=Math.round(H*s);
+    const ctx=cv.getContext('2d');ctx.fillStyle='#f4f0e4';ctx.fillRect(0,0,cv.width,cv.height);ctx.scale(s,s);ctx.drawImage(img,0,0,W,H);
+    await new Promise(r=>setTimeout(r,30));
+    let url;try{url=cv.toDataURL('image/jpeg',.93)}catch(e){throw new Error('Der Browser hat den Export blockiert')}
+    const jpg=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+    const pages={a4l:[841.89,595.28],a4p:[595.28,841.89],a3l:[1190.55,841.89]};
+    let pw,ph,m;if(o.fmt==='fit'){pw=W*.75;ph=H*.75;m=0}else{[pw,ph]=pages[o.fmt];m=22}
+    const pdf=buildPDF(jpg,cv.width,cv.height,pw,ph,m,P.name);
+    download(fname(P.name)+'.pdf',pdf,'application/pdf');
+  }finally{
+    if(K){window.katex=K;mathCache.clear();render(true)}
+    if(prevSel)select(prevSel.kind,prevSel.id);
+  }
+}
+function buildPDF(jpg,iw,ih,pw,ph,m,title){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const sc=Math.min((pw-2*m)/iw,(ph-2*m)/ih),dw=iw*sc,dh=ih*sc,x=(pw-dw)/2,y=(ph-dh)/2;
+  const f=v=>v.toFixed(2);
+  const content=`q 0.957 0.941 0.894 rg 0 0 ${f(pw)} ${f(ph)} re f Q q ${f(dw)} 0 0 ${f(dh)} ${f(x)} ${f(y)} cm /Im0 Do Q`;
+  const t=String(title||'Graph').replace(/[^\x20-\x7e]/g,'?').replace(/([()\\])/g,'\\$1');
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n${body}\nendobj\n`)};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+  obj(4,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  offs[5]=len;put(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
+  obj(6,`<< /Title (${t}) /Producer (Wissensgraph) >>`);
+  const xref=len;let xr=`xref\n0 7\n0000000000 65535 f \n`;for(let i=1;i<=6;i++)xr+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(xr+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out;
 }
 function download(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function cleanCopy(p){const c=JSON.parse(JSON.stringify(p));const used=new Set(c.nodes.map(n=>n.img).filter(Boolean));for(const k of Object.keys(c.images))if(!used.has(k))delete c.images[k];return c}
 const fname=s=>s.replace(/[^\wäöüÄÖÜß-]+/g,'_');
 function exportModal(){
   openModal(`<h3>Export</h3><p class="muted">Deine Graphen liegen im Browser‑Speicher dieser Seite. Sichere sie regelmäßig als Datei, besonders bevor du die HTML‑Datei woanders öffnest.</p>
-    <div class="btns" style="flex-direction:column;align-items:stretch"><button class="primary" data-x="app">⬇ Diese App als HTML‑Datei herunterladen</button><button data-x="one">Diesen Graphen als JSON (inkl. Bilder)</button><button data-x="all">Alle Graphen als JSON sichern</button><button data-x="print">Drucken / als PDF speichern</button></div>`);
+    <div class="btns" style="flex-direction:column;align-items:stretch"><button data-x="one">Diesen Graphen als JSON (inkl. Bilder)</button><button data-x="all">Alle Graphen als JSON sichern</button><button class="primary" data-x="pdf">Graph als PDF speichern…</button></div>`);
   const b=mbox();
-  b.querySelector('[data-x=app]').onclick=()=>{closeModal();downloadApp()};
+
   b.querySelector('[data-x=one]').onclick=()=>{download(fname(P.name)+'.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,project:cleanCopy(P)},null,1));closeModal()};
   b.querySelector('[data-x=all]').onclick=()=>{download('alle_graphen.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,projects:projects.map(cleanCopy)}));closeModal()};
-  b.querySelector('[data-x=print]').onclick=()=>{closeModal();select(null);fit();setTimeout(()=>window.print(),250)};
+  b.querySelector('[data-x=pdf]').onclick=()=>{closeModal();pdfModal()};
 }
 $('#importFile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -860,7 +1262,7 @@ $('#fitBtn').onclick=fit;
 $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
 $('#projBtn').onclick=projModal;$('#typesBtn').onclick=typesModal;$('#exportBtn').onclick=exportModal;$('#helpBtn').onclick=helpModal;
 $('#importBtn').onclick=()=>$('#importFile').click();
-$('#dlAppBtn').onclick=downloadApp;
+$('#pdfBtn').onclick=()=>pdfModal();
 $('#projSel').onchange=e=>switchTo(projects.find(p=>p.id===e.target.value),true);
 [['tFormula','formula'],['tImage','image'],['tDesc','desc']].forEach(([id,k])=>$('#'+id).onchange=e=>{P.opts[k]=e.target.checked;save();render(true)});
 document.addEventListener('keydown',e=>{
@@ -906,7 +1308,7 @@ const ecText=(attr,val,view,ph)=>`<div class="ec"><div class="ev" title="Klicken
 const ecSel=(attr,opts,view)=>`<div class="ec"><div class="ev" title="Klicken zum Ändern">${view}</div><select ${attr}>${opts}</select></div>`;
 const chip=n=>`<span class="chipmini" style="--c:${typeOf(n.type).color}">${rich(n.title,true)}</span>`;
 const typeTag=n=>{const t=typeOf(n.type);return `<span class="typetag" style="--c:${t.color}">${esc(t.name)}</span>`};
-const relLine=(e,o,ar)=>o?`<div class="rl">${ar} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-tgo="${o.id}">${rich(o.title,true)}</a></div>`:'';
+const relLine=(e,o,ar)=>o?`<div class="rl">${e.both?'↔':ar} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-tgo="${o.id}">${rich(o.title,true)}</a></div>`:'';
 function nodeOpts(selId){return [...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(o=>`<option value="${o.id}"${o.id===selId?' selected':''}>${esc(plain(o.title))}</option>`).join('')}
 
 const COLS={
@@ -922,14 +1324,16 @@ const COLS={
   },
   rels:{
     from:{l:'Von',sort:r=>plain(r.a.title),cell:r=>ecSel('data-ef2="from"',nodeOpts(r.e.from),chip(r.a))},
+    dir:{l:'Richtung',sort:r=>r.e.both?1:0,cell:r=>`<button class="dirbtn${r.e.both?' on':''}" data-tdir="${r.e.id}" title="Klicken: zwischen → und ↔ umschalten">${r.e.both?'↔':'→'}</button>`},
     label:{l:'Beziehung',sort:r=>r.e.label||'',cell:r=>ecText('data-ef2="label" list="tvLbl"',r.e.label,r.e.label?`<span class="lbl">${rich(r.e.label,true)}</span>`:'','—')},
     to:{l:'Nach',sort:r=>plain(r.b.title),cell:r=>ecSel('data-ef2="to"',nodeOpts(r.e.to),chip(r.b))},
     ftype:{l:'Typ (Von)',on:false,sort:r=>typeOf(r.a.type).name,cell:r=>typeTag(r.a)},
     ttype:{l:'Typ (Nach)',on:false,sort:r=>typeOf(r.b.type).name,cell:r=>typeTag(r.b)},
-    read:{l:'Lesart',on:false,cell:r=>`<span class="tpv">${chip(r.a)} <span class="lbl">${rich(r.e.label||'—',true)}</span> → ${chip(r.b)}</span>`}
+    read:{l:'Lesart',on:false,cell:r=>`<span class="tpv">${chip(r.a)} <span class="lbl">${rich(r.e.label||'—',true)}</span> ${r.e.both?'↔':'→'} ${chip(r.b)}</span>`}
   },
   types:{
-    label:{l:'Beziehung',sort:r=>r.l,cell:r=>ecText(`data-lren="${esc(r.l)}"`,r.l,r.l?`<span class="lbl">${rich(r.l,true)}</span>`:'','(ohne Beschriftung)')},
+    color:{l:'Farbe',sort:r=>relColor(r.l),cell:r=>`<input type="color" class="rcpick" data-rc="${esc(r.l)}" value="${relColor(r.l)}" title="Farbe wählen">`},
+    label:{l:'Beziehung',sort:r=>r.l,cell:r=>ecText(`data-lren="${esc(r.l)}"`,r.l,`<span class="lbl rc" style="--rc:${relColor(r.l)}">${r.l?rich(r.l,true):'<span class="muted">(ohne Beschriftung)</span>'}</span>`,'(ohne Beschriftung)')},
     count:{l:'Anzahl',sort:r=>r.es.length,cell:r=>`<span class="cnt">${r.es.length}</span>`},
     used:{l:'Verwendet in',cell:r=>r.es.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<div class="rl"><a data-tgo="${a.id}">${rich(a.title,true)}</a> → <a data-tgo="${b.id}">${rich(b.title,true)}</a></div>`:''}).join('')}
   }
@@ -969,7 +1373,7 @@ function renderTable(){
     ${colMenu?`<div class="colmenu"><div class="muted" style="margin-bottom:6px">Ein-/ausblenden und anordnen. Spaltenköpfe lassen sich auch per Drag & Drop verschieben.</div>
       ${cfg.map((c,i)=>`<div class="ci"><label><input type="checkbox" data-colon="${c.k}"${c.on?' checked':''}>${def[c.k].l}</label><button class="ghost" data-colmv="${c.k}" data-dir="-1"${i===0?' disabled':''}>↑</button><button class="ghost" data-colmv="${c.k}" data-dir="1"${i===cfg.length-1?' disabled':''}>↓</button></div>`).join('')}
       <div class="btns" style="margin-top:8px"><button class="ghost" data-tact="colreset">Zurücksetzen</button><button class="primary" data-tact="cols">Fertig</button></div></div>`:''}</div>`;
-  if(tTab==='rels')h+=`<div class="relbar"><b style="font-family:var(--serif)">Neue Relation</b><select id="nrFrom">${nodeOpts()}</select><input type="text" id="nrLbl" list="tvLbl" placeholder="Beziehung, z.B. folgt aus"><select id="nrTo">${nodeOpts()}</select><button data-tact="addrel">+ Hinzufügen</button></div>`;
+  if(tTab==='rels')h+=`<div class="relbar"><b style="font-family:var(--serif)">Neue Relation</b><select id="nrFrom">${nodeOpts()}</select><select id="nrDir" title="Richtung" style="min-width:56px"><option value="one">→</option><option value="both">↔</option></select><input type="text" id="nrLbl" list="tvLbl" placeholder="Beziehung, z.B. gehört zu"><select id="nrTo">${nodeOpts()}</select><button data-tact="addrel">+ Hinzufügen</button></div>`;
   if(tTab==='types')h+=`<p class="muted" style="margin:0 0 10px">Umbenennen ändert die Beschriftung bei <b>allen</b> zugehörigen Verbindungen.</p>`;
   const acts=r=>tTab==='nodes'?`<button class="ghost" data-show="${r.n.id}" title="Im Graph zeigen">◎</button><button class="ghost" data-open="${r.n.id}" title="Bearbeiten">✎</button>`
     :tTab==='rels'?`<button class="ghost" data-rev="${r.e.id}" title="Richtung umkehren">⇄</button><button class="ghost" data-rme="${r.e.id}" title="Löschen">×</button>`:'';
@@ -983,8 +1387,8 @@ function renderTable(){
 function tableCSV(){
   const Q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',Tn=id=>(nodeById(id)||{}).title||'';let rows,suf;
   if(tTab==='nodes'){suf='begriffe';rows=[['Begriff','Typ','Formeln','Beschreibung','Ausgehend','Eingehend']].concat(P.nodes.map(n=>[n.title,typeOf(n.type).name,n.formula,n.desc,
-    P.edges.filter(e=>e.from===n.id).map(e=>`${e.label||'—'} → ${Tn(e.to)}`).join('; '),P.edges.filter(e=>e.to===n.id).map(e=>`${Tn(e.from)} ${e.label||'—'} →`).join('; ')]))}
-  else{suf='relationen';rows=[['Von','Beziehung','Nach']].concat(P.edges.map(e=>[Tn(e.from),e.label,Tn(e.to)]))}
+    P.edges.filter(e=>e.from===n.id).map(e=>`${e.label||'—'} ${e.both?'↔':'→'} ${Tn(e.to)}`).join('; '),P.edges.filter(e=>e.to===n.id).map(e=>`${Tn(e.from)} ${e.label||'—'} ${e.both?'↔':'→'}`).join('; ')]))}
+  else{suf='relationen';rows=[['Von','Richtung','Beziehung','Nach']].concat(P.edges.map(e=>[Tn(e.from),e.both?'↔':'→',e.label,Tn(e.to)]))}
   download(fname(P.name)+'_'+suf+'.csv','﻿'+rows.map(r=>r.map(Q).join(';')).join('\n'),'text/csv');
 }
 function moveCol(k,toIdx){const c=tOpts().cols[tTab],i=c.findIndex(x=>x.k===k);if(i<0)return;const [x]=c.splice(i,1);c.splice(Math.max(0,Math.min(c.length,toIdx)),0,x);save();renderTable()}
@@ -1003,6 +1407,7 @@ tv.addEventListener('click',ev=>{
   const sh=t.closest('[data-show]');if(sh){setView(false);focusSearch(nodeById(sh.dataset.show));return}
   const op=t.closest('[data-open]');if(op){select('node',op.dataset.open,'edit');return}
   const rv=t.closest('[data-rev]');if(rv){const e=edgeById(rv.dataset.rev);change(()=>{const f=e.from;e.from=e.to;e.to=f});return}
+  const dr=t.closest('[data-tdir]');if(dr){const e=edgeById(dr.dataset.tdir);change(()=>{e.both=!e.both});return}
   const rm=t.closest('[data-rme]');if(rm){const id=rm.dataset.rme;if(sel&&sel.id===id)sel=null;change(()=>P.edges=P.edges.filter(x=>x.id!==id));return}
   const a=t.closest('[data-tact]');
   if(a){const act=a.dataset.tact;
@@ -1012,7 +1417,7 @@ tv.addEventListener('click',ev=>{
     if(act==='addnode'){const c=viewCenter();const n=addNode(c.x-80,c.y-25);select('node',n.id,'edit');focusTitle()}
     if(act==='addrel'){const from=$('#nrFrom').value,to=$('#nrTo').value,l=$('#nrLbl').value.trim();
       if(!from||!to)return;if(from===to)return toast('Von und Nach sind gleich');
-      change(()=>P.edges.push({id:'e_'+uid(),from,to,label:l}));toast('Relation angelegt')}
+      change(()=>P.edges.push({id:'e_'+uid(),from,to,label:l,both:$('#nrDir').value==='both'}));toast('Relation angelegt')}
     return}
   if(t.closest('input,select,button,a,.colmenu'))return;
   const tr=t.closest('tr[data-nid],tr[data-eid]');if(tr){tr.dataset.nid?select('node',tr.dataset.nid):select('edge',tr.dataset.eid)}
@@ -1023,14 +1428,16 @@ tv.addEventListener('input',ev=>{
   const el=ev.target,tr=el.closest('tr'),evw=el.closest('.ec')&&el.closest('.ec').querySelector('.ev');
   if(el.dataset.nf==='title'){const n=nodeById(tr.dataset.nid);n.title=el.value;if(evw)evw.innerHTML=`<span class="tt-title">${rich(n.title,true)}</span>`;rerenderNode(n);save()}
   else if(el.dataset.ef2==='label'){const e=edgeById(tr.dataset.eid);e.label=el.value;if(evw)evw.innerHTML=e.label?`<span class="lbl">${rich(e.label,true)}</span>`:'<span class="muted">—</span>';renderEdges();save()}
+  else if(el.dataset.rc!==undefined){if(!tvPending)tvPending=snap();setRelColor(el.dataset.rc,el.value);const lv=tr.querySelector('.lbl.rc');if(lv)lv.style.setProperty('--rc',el.value);renderEdges();renderLegend();save()}
 });
 tv.addEventListener('change',ev=>{
   const el=ev.target,tr=el.closest('tr');
   if(el.dataset.colon){const c=tOpts().cols[tTab].find(x=>x.k===el.dataset.colon);c.on=el.checked;save();renderTable();return}
+  if(el.dataset.rc!==undefined){if(tvPending){pushHist(tvPending);tvPending=null}save();return}
   if(el.matches('input[type=text]')&&tvPending&&(el.dataset.nf||el.dataset.ef2)){pushHist(tvPending);tvPending=null;save();return}
   if(el.dataset.nf==='type'){const n=nodeById(tr.dataset.nid);change(()=>{n.type=el.value},true)}
   else if(el.dataset.ef2==='from'||el.dataset.ef2==='to'){const e=edgeById(tr.dataset.eid);el.blur();change(()=>{e[el.dataset.ef2]=el.value},true)}
-  else if(el.dataset.lren!==undefined){const old=el.dataset.lren,nw=el.value.trim();tvPending=null;change(()=>P.edges.forEach(e=>{if((e.label||'')===old)e.label=nw}),true);el.blur();renderTable();toast('Beziehung umbenannt')}
+  else if(el.dataset.lren!==undefined){const old=el.dataset.lren,nw=el.value.trim();tvPending=null;change(()=>{const c=(P.relColors||{})[old];P.edges.forEach(e=>{if((e.label||'')===old)e.label=nw});if(c){setRelColor(old,null);setRelColor(nw,c)}},true);el.blur();renderTable();toast('Beziehung umbenannt')}
 });
 tv.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[type=text]')){if(ev.target.id==='nrLbl')tv.querySelector('[data-tact=addrel]').click();else ev.target.blur()}});
 /* Spalten per Drag & Drop */
@@ -1044,7 +1451,9 @@ tv.addEventListener('dragend',()=>{dragCol=null;tv.querySelectorAll('th.dragover
 
 /* ============ Beispiel: Thermodynamik ============ */
 function sampleProject(){
-  const p=newProject('Thermodynamik');
+  const p=newProject('Thermodynamik (Beispiel)');
+  p.types=[{id:'t1',name:'Begriff',color:'#1d3a8a'},{id:'t2',name:'Gesetz',color:'#d9481c'},
+    {id:'t3',name:'Zustandsgröße',color:'#2f7d5b'},{id:'t4',name:'Prozess',color:'#b8860b'},{id:'t5',name:'Beispiel',color:'#7a4a9c'}];
   const carnot=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 180'><rect width='260' height='180' fill='#fffdf8'/>
   <path d='M34 12V150H248' fill='none' stroke='#1b2340' stroke-width='1.6'/><path d='M34 12l-4 8h8zM248 150l-8-4v8z' fill='#1b2340'/>
   <text x='14' y='22' font-family='Georgia' font-style='italic' font-size='15'>p</text><text x='238' y='170' font-family='Georgia' font-style='italic' font-size='15'>V</text>
@@ -1100,10 +1509,10 @@ S = k_B \ln \Omega`,R`Maß für die Zahl der Mikrozustände $\Omega$.`);
   await DB.open();
   projects=(await DB.all()).sort((a,b)=>b.updated-a.updated);
   let fresh=false;
-  if(!projects.length){const p=sampleProject();await DB.put(p).catch(()=>{});projects=[p];fresh=true}
+  if(!projects.length){const p=newProject('Mein Graph');await DB.put(p).catch(()=>{});projects=[p];fresh=true}
   let last=null;try{last=localStorage.getItem('wg_last')}catch(e){}
   switchTo(projects.find(p=>p.id===last)||projects[0],true);
-  if(fresh)setTimeout(()=>toast('Beispielgraph geladen – Doppelklick auf einen Knoten zum Bearbeiten'),600);
+  if(fresh)setTimeout(()=>toast('Neuer leerer Graph – Doppelklick auf die Fläche legt einen Knoten an. Beispiel unter „Graphen ▾“'),600);
   tryKatex();
 })();
 </script>
