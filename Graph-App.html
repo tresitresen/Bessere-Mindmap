@@ -186,6 +186,7 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .katex-display{margin:.3em 0!important}
 
 /* Mini-Karte der Nachbarn */
+.lbl.inv{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line)}
 .cvseg{margin-left:6px;text-transform:none;letter-spacing:0}
 .cvseg button{font:600 11px var(--sans);padding:2px 8px}
 .mmap{position:relative;width:100%;background:#faf7ee;background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:5px;margin:4px 0 8px;overflow:hidden;height:290px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -533,13 +534,17 @@ const DB={db:null,mem:null,
 };
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{P.updated=Date.now();DB.put(P).catch(e=>toast('Speichern fehlgeschlagen: '+e.message))},350)}
-const snap=()=>JSON.stringify({nodes:P.nodes,edges:P.edges,types:P.types,relColors:P.relColors||{}});
+const snap=()=>JSON.stringify({nodes:P.nodes,edges:P.edges,types:P.types,relColors:P.relColors||{},relInv:P.relInv||{}});
+const relInv=l=>((P.relInv||{})[l||'']||'').trim();
+function setRelInv(l,v){P.relInv=P.relInv||{};v=(v||'').trim();if(!v)delete P.relInv[l||''];else P.relInv[l||'']=v}
+/* Eingehende Kante aus Sicht des Ziels: mit Rückwärts-Beschriftung "→ inv", sonst "← label" */
+function incView(e){if(e.both)return{ar:'↔',lbl:relInv(e.label)||e.label||'—',inv:false};const v=relInv(e.label);return v?{ar:'→',lbl:v,inv:true}:{ar:'←',lbl:e.label||'—',inv:false}}
 const REL_DEFAULT='#3a4466';
 const relColor=l=>(P.relColors||{})[l||'']||REL_DEFAULT;
 function setRelColor(l,c){P.relColors=P.relColors||{};if(!c||c===REL_DEFAULT)delete P.relColors[l||''];else P.relColors[l||'']=c}
 function pushHist(before){if(before===snap())return;hist.push(before);if(hist.length>80)hist.shift();fut=[]}
 function change(fn,keepInsp){const b=snap();fn();pushHist(b);save();render(keepInsp)}
-function applySnap(s){const o=JSON.parse(s);P.nodes=o.nodes;P.edges=o.edges;P.types=o.types;P.relColors=o.relColors||{};if(sel&&!(sel.kind==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;save();render()}
+function applySnap(s){const o=JSON.parse(s);P.nodes=o.nodes;P.edges=o.edges;P.types=o.types;P.relColors=o.relColors||{};P.relInv=o.relInv||{};if(sel&&!(sel.kind==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;save();render()}
 function undo(){if(!hist.length)return toast('Nichts rückgängig zu machen');fut.push(snap());applySnap(hist.pop())}
 function redo(){if(!fut.length)return;hist.push(snap());applySnap(fut.pop())}
 
@@ -942,7 +947,8 @@ function renderInsp(){
 function labelList(){return [...new Set(P.edges.map(e=>e.label).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('')}
 function nodeInsp(n){
   const t=typeOf(n.type),out=P.edges.filter(e=>e.from===n.id),inc=P.edges.filter(e=>e.to===n.id);
-  const li=(e,o,arrow)=>o?`<li>${e.both?'↔':arrow} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`:'';
+  const li=(e,o,arrow)=>{if(!o)return'';const v=arrow==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
+    return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`};
   const conns=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
   let h=`<button class="ghost x" data-act="close" title="Schließen (Esc)">✕</button>
     <div class="tabs"><button data-mode="view" class="${inspMode==='view'?'on':''}">Ansicht</button><button data-mode="edit" class="${inspMode==='edit'?'on':''}">Bearbeiten</button></div>`;
@@ -987,9 +993,14 @@ function edgeInsp(e){
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:#3a4466">Verbindung</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
     <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" list="lblList" value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Rückwärts-Beschriftung <span style="text-transform:none">(so liest es sich bei „${esc(plain(b.title))}“)</span></label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
+      <div class="muted" style="margin-top:5px;font-size:12px">Bei ${rich(a.title,true)}: → <i>${rich(e.label||'—',true)}</i> ${rich(b.title,true)}<br>Bei ${rich(b.title,true)}: ${relInv(e.label)?`→ <i>${rich(relInv(e.label),true)}</i>`:`← <i>${rich(e.label||'—',true)}</i>`} ${rich(a.title,true)}<br>Gilt für alle Verbindungen „${esc(e.label||'')}“.</div></div>
     <div class="fld"><label>Farbe dieses Beziehungstyps <span style="text-transform:none">(gilt für alle „${esc(e.label||'ohne Beschriftung')}“)</span></label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
     <div class="fld"><label>Richtung</label><div class="seg dirseg"><button data-act="one" class="${e.both?'':'on'}">→ Eine Richtung</button><button data-act="both" class="${e.both?'on':''}">↔ Beide Richtungen</button></div></div>
     <div class="btns">${e.both?'':'<button data-act="rev">Richtung umkehren</button>'}<button class="danger" data-act="dele">Löschen</button></div>`;
+  const iv=insp.querySelector('[data-einv]');
+  iv.addEventListener('change',()=>{change(()=>setRelInv(e.label,iv.value))});
+  iv.addEventListener('keydown',ev=>{if(ev.key==='Enter')iv.blur()});
   const ci=insp.querySelector('[data-ec]');let cpend=null;
   ci.addEventListener('input',()=>{if(!cpend)cpend=snap();setRelColor(e.label,ci.value);renderEdges();renderLegend();save()});
   ci.addEventListener('change',()=>{if(cpend){pushHist(cpend);cpend=null}if(tableOn)renderTable()});
@@ -1308,7 +1319,8 @@ const ecText=(attr,val,view,ph)=>`<div class="ec"><div class="ev" title="Klicken
 const ecSel=(attr,opts,view)=>`<div class="ec"><div class="ev" title="Klicken zum Ändern">${view}</div><select ${attr}>${opts}</select></div>`;
 const chip=n=>`<span class="chipmini" style="--c:${typeOf(n.type).color}">${rich(n.title,true)}</span>`;
 const typeTag=n=>{const t=typeOf(n.type);return `<span class="typetag" style="--c:${t.color}">${esc(t.name)}</span>`};
-const relLine=(e,o,ar)=>o?`<div class="rl">${e.both?'↔':ar} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-tgo="${o.id}">${rich(o.title,true)}</a></div>`:'';
+const relLine=(e,o,ar)=>{if(!o)return'';const v=ar==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
+  return `<div class="rl">${v.ar} <span class="lbl${v.inv?' inv':''}">${rich(v.lbl,true)}</span> <a data-tgo="${o.id}">${rich(o.title,true)}</a></div>`};
 function nodeOpts(selId){return [...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(o=>`<option value="${o.id}"${o.id===selId?' selected':''}>${esc(plain(o.title))}</option>`).join('')}
 
 const COLS={
@@ -1333,6 +1345,7 @@ const COLS={
   },
   types:{
     color:{l:'Farbe',sort:r=>relColor(r.l),cell:r=>`<input type="color" class="rcpick" data-rc="${esc(r.l)}" value="${relColor(r.l)}" title="Farbe wählen">`},
+    inv:{l:'Rückwärts',sort:r=>relInv(r.l),cell:r=>ecText(`data-rinv="${esc(r.l)}"`,relInv(r.l),relInv(r.l)?`<span class="lbl inv">${rich(relInv(r.l),true)}</span>`:'','z.B. hat Instanz')},
     label:{l:'Beziehung',sort:r=>r.l,cell:r=>ecText(`data-lren="${esc(r.l)}"`,r.l,`<span class="lbl rc" style="--rc:${relColor(r.l)}">${r.l?rich(r.l,true):'<span class="muted">(ohne Beschriftung)</span>'}</span>`,'(ohne Beschriftung)')},
     count:{l:'Anzahl',sort:r=>r.es.length,cell:r=>`<span class="cnt">${r.es.length}</span>`},
     used:{l:'Verwendet in',cell:r=>r.es.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<div class="rl"><a data-tgo="${a.id}">${rich(a.title,true)}</a> → <a data-tgo="${b.id}">${rich(b.title,true)}</a></div>`:''}).join('')}
@@ -1387,7 +1400,7 @@ function renderTable(){
 function tableCSV(){
   const Q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',Tn=id=>(nodeById(id)||{}).title||'';let rows,suf;
   if(tTab==='nodes'){suf='begriffe';rows=[['Begriff','Typ','Formeln','Beschreibung','Ausgehend','Eingehend']].concat(P.nodes.map(n=>[n.title,typeOf(n.type).name,n.formula,n.desc,
-    P.edges.filter(e=>e.from===n.id).map(e=>`${e.label||'—'} ${e.both?'↔':'→'} ${Tn(e.to)}`).join('; '),P.edges.filter(e=>e.to===n.id).map(e=>`${Tn(e.from)} ${e.label||'—'} ${e.both?'↔':'→'}`).join('; ')]))}
+    P.edges.filter(e=>e.from===n.id).map(e=>`${e.label||'—'} ${e.both?'↔':'→'} ${Tn(e.to)}`).join('; '),P.edges.filter(e=>e.to===n.id).map(e=>{const v=incView(e);return `${v.lbl} ${v.ar} ${Tn(e.from)}`}).join('; ')]))}
   else{suf='relationen';rows=[['Von','Richtung','Beziehung','Nach']].concat(P.edges.map(e=>[Tn(e.from),e.both?'↔':'→',e.label,Tn(e.to)]))}
   download(fname(P.name)+'_'+suf+'.csv','﻿'+rows.map(r=>r.map(Q).join(';')).join('\n'),'text/csv');
 }
@@ -1434,10 +1447,11 @@ tv.addEventListener('change',ev=>{
   const el=ev.target,tr=el.closest('tr');
   if(el.dataset.colon){const c=tOpts().cols[tTab].find(x=>x.k===el.dataset.colon);c.on=el.checked;save();renderTable();return}
   if(el.dataset.rc!==undefined){if(tvPending){pushHist(tvPending);tvPending=null}save();return}
+  if(el.dataset.rinv!==undefined){const l=el.dataset.rinv,v=el.value;tvPending=null;change(()=>setRelInv(l,v),true);el.blur();renderTable();return}
   if(el.matches('input[type=text]')&&tvPending&&(el.dataset.nf||el.dataset.ef2)){pushHist(tvPending);tvPending=null;save();return}
   if(el.dataset.nf==='type'){const n=nodeById(tr.dataset.nid);change(()=>{n.type=el.value},true)}
   else if(el.dataset.ef2==='from'||el.dataset.ef2==='to'){const e=edgeById(tr.dataset.eid);el.blur();change(()=>{e[el.dataset.ef2]=el.value},true)}
-  else if(el.dataset.lren!==undefined){const old=el.dataset.lren,nw=el.value.trim();tvPending=null;change(()=>{const c=(P.relColors||{})[old];P.edges.forEach(e=>{if((e.label||'')===old)e.label=nw});if(c){setRelColor(old,null);setRelColor(nw,c)}},true);el.blur();renderTable();toast('Beziehung umbenannt')}
+  else if(el.dataset.lren!==undefined){const old=el.dataset.lren,nw=el.value.trim();tvPending=null;change(()=>{const c=(P.relColors||{})[old],iv=relInv(old);P.edges.forEach(e=>{if((e.label||'')===old)e.label=nw});if(c){setRelColor(old,null);setRelColor(nw,c)}if(iv){setRelInv(old,'');setRelInv(nw,iv)}},true);el.blur();renderTable();toast('Beziehung umbenannt')}
 });
 tv.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[type=text]')){if(ev.target.id==='nrLbl')tv.querySelector('[data-tact=addrel]').click();else ev.target.blur()}});
 /* Spalten per Drag & Drop */
