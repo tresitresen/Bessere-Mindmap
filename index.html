@@ -1579,7 +1579,7 @@ function pdfModal(){
   b.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{o[x.dataset.pk]=x.dataset.pv;x.parentElement.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))});
   b.querySelectorAll('[data-pc]').forEach(x=>x.onchange=()=>{o[x.dataset.pc]=x.checked});
   b.querySelector('[data-pgo]').onclick=async()=>{P.opts.pdf=o;save();const btn=b.querySelector('[data-pgo]');btn.disabled=true;btn.textContent='Erstelle PDF…';
-    try{await exportPDF(o);closeModal();toast('PDF gespeichert')}catch(err){console.error(err);btn.disabled=false;btn.textContent='⬇ PDF erstellen';toast('PDF fehlgeschlagen: '+(err.message||err))}};
+    try{const r=await exportPDF(o);closeModal();download(r.name,r.pdf,'application/pdf')}catch(err){console.error(err);btn.disabled=false;btn.textContent='⬇ PDF erstellen';toast('PDF fehlgeschlagen: '+(err.message||err))}};
 }
 function graphBounds(area){
   if(area==='view'){const r=stage.getBoundingClientRect();const a=toWorld(r.left,r.top),z=toWorld(r.right-(insp.classList.contains('hidden')?0:430),r.bottom);return{x0:a.x,y0:a.y,x1:z.x,y1:z.y}}
@@ -1624,7 +1624,7 @@ async function exportPDF(o){
     const pages={a4l:[841.89,595.28],a4p:[595.28,841.89],a3l:[1190.55,841.89]};
     let pw,ph,m;if(o.fmt==='fit'){pw=W*.75;ph=H*.75;m=0}else{[pw,ph]=pages[o.fmt];m=22}
     const pdf=buildPDF(jpg,cv.width,cv.height,pw,ph,m,P.name);
-    download(fname(P.name)+'.pdf',pdf,'application/pdf');
+    return{name:fname(P.name)+'.pdf',pdf};
   }finally{
     if(K){window.katex=K;mathCache.clear();render(true)}
     if(prevSel)select(prevSel.kind,prevSel.id);
@@ -1649,7 +1649,25 @@ function buildPDF(jpg,iw,ih,pw,ph,m,title){
   put(xr+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`);
   const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out;
 }
-function download(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+let _dlUrl=null;
+async function download(name,text,mime){
+  mime=mime||'application/json';const blob=new Blob([text],{type:mime}),ext=name.slice(name.lastIndexOf('.'));
+  // 1) echter Speichern-Dialog (Chrome/Edge/Dia), falls erlaubt
+  if(window.showSaveFilePicker){try{
+      const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext.slice(1).toUpperCase(),accept:{[mime]:[ext]}}]});
+      const w=await h.createWritable();await w.write(blob);await w.close();toast('Gespeichert: '+h.name);return}
+    catch(e){if(e&&e.name==='AbortError')return}}
+  // 2) klassischer Download + Ausweich-Dialog, falls die Umgebung Downloads blockiert
+  if(_dlUrl)URL.revokeObjectURL(_dlUrl);_dlUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=_dlUrl;a.download=name;document.body.appendChild(a);try{a.click()}catch(e){}a.remove();
+  const isText=typeof text==='string';
+  openModal(`<h3 style="margin:0 0 6px">Datei bereit</h3><div class="muted" style="margin-bottom:14px">${esc(name)} · ${(blob.size/1024).toFixed(0)} KB<br>Wurde nichts heruntergeladen? Manche Vorschau-Fenster blockieren Downloads – dann hier:</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="${_dlUrl}" download="${esc(name)}" data-dl style="text-decoration:none"><button class="primary">⤓ Speichern</button></a><button data-dltab>In neuem Tab öffnen</button>${isText?'<button data-dlcopy>In Zwischenablage kopieren</button>':''}</div>`);
+  const b=$('#modal .box');
+  b.querySelector('[data-dl]').onclick=()=>setTimeout(closeModal,300);
+  b.querySelector('[data-dltab]').onclick=()=>{const w=window.open(_dlUrl,'_blank');if(!w)toast('Pop-up blockiert – bitte erlauben');};
+  const c=b.querySelector('[data-dlcopy]');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(text.replace(/^﻿/,''));toast('Kopiert – z.B. in Excel/Numbers einfügen')}catch(e){toast('Kopieren nicht erlaubt')}};
+}
 function cleanCopy(p){const c=JSON.parse(JSON.stringify(p));const used=new Set(c.nodes.map(n=>n.img).filter(Boolean));for(const k of Object.keys(c.images))if(!used.has(k))delete c.images[k];return c}
 const fname=s=>s.replace(/[^\wäöüÄÖÜß-]+/g,'_');
 function exportModal(){
@@ -1657,8 +1675,8 @@ function exportModal(){
     <div class="btns" style="flex-direction:column;align-items:stretch"><button data-x="one">Diesen Graphen als JSON (inkl. Bilder)</button><button data-x="all">Alle Graphen als JSON sichern</button><button class="primary" data-x="pdf">Graph als PDF speichern…</button></div>`);
   const b=mbox();
 
-  b.querySelector('[data-x=one]').onclick=()=>{download(fname(P.name)+'.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,project:cleanCopy(P)},null,1));closeModal()};
-  b.querySelector('[data-x=all]').onclick=()=>{download('alle_graphen.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,projects:projects.map(cleanCopy)}));closeModal()};
+  b.querySelector('[data-x=one]').onclick=()=>{closeModal();download(fname(P.name)+'.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,project:cleanCopy(P)},null,1))};
+  b.querySelector('[data-x=all]').onclick=()=>{closeModal();download('alle_graphen.wissensgraph.json',JSON.stringify({format:'wissensgraph',version:1,projects:projects.map(cleanCopy)}))};
   b.querySelector('[data-x=pdf]').onclick=()=>{closeModal();pdfModal()};
 }
 $('#importFile').addEventListener('change',async e=>{
