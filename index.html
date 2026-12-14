@@ -1148,7 +1148,7 @@ function drawLayoutPanel(){
   const p=document.getElementById('layoutPanel');if(!p)return;const L=lopts(),o=L[L.algo];
   let f='';
   if(L.algo==='hier')f=`<div class="lf"><label>Richtung</label>${segs('dir',[['TB','↓ oben→unten'],['LR','→ links→rechts'],['BT','↑'],['RL','←']],o.dir)}</div>
-    ${check('invert','Pfeilziele zuerst ${hint('Oberbegriffe wie „Zustandsgrößen“ stehen oben bzw. vorne')}',o.invert)}
+    ${check('invert','Pfeilziele zuerst '+hint('Oberbegriffe wie „Zustandsgrößen“ stehen oben bzw. vorne'),o.invert)}
     ${check('compact','Startknoten nah an ihre Ziele ziehen',o.compact)}
     ${slider('layerGap','Abstand zwischen Ebenen',30,400,10,o.layerGap,' px')}${slider('nodeGap','Abstand innerhalb einer Ebene',10,200,5,o.nodeGap,' px')}`;
   if(L.algo==='force')f=`${slider('edgeLen','Kantenlänge',30,500,10,o.edgeLen,' px')}${slider('repulse','Abstoßung',.2,3,.1,o.repulse,'×')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}
