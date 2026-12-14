@@ -185,6 +185,56 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
+/* Tooltips (?) */
+#bar{gap:10px;padding:8px 16px}
+#bar .tools>button:not(.on),#bar .right>button:not(.primary){border-color:transparent;box-shadow:none;background:transparent;font-weight:600}
+#bar .tools>button:not(.on):hover,#bar .right>button:not(.primary):hover{background:rgba(27,35,64,.07);color:var(--ink)}
+#bar .tog{font-weight:500;color:var(--mut)}
+#bar .tog:has(input:checked){color:var(--ink)}
+#search{border-width:1px;width:190px}
+.hint{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font:700 9.5px/1 var(--sans);text-transform:none;letter-spacing:0;cursor:help;position:relative;vertical-align:1px;margin-left:4px;background:#fff}
+.hint:hover,.hint:focus{border-color:var(--ink);color:var(--ink);outline:none}
+.hint:hover::after,.hint:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);width:max-content;max-width:240px;background:var(--ink);color:var(--card);font:500 11.5px/1.4 var(--sans);padding:6px 9px;border-radius:5px;white-space:normal;z-index:60;box-shadow:2px 2px 0 rgba(27,35,64,.2);text-align:left}
+#insp .hint:hover::after{left:auto;right:-8px;transform:none}
+.cnt-pill{font:600 10px var(--mono);background:var(--line);color:var(--ink);border-radius:9px;padding:1px 6px;margin-left:4px;letter-spacing:0}
+/* Aufgeräumte Aktionsleiste */
+.actbar{display:flex;gap:6px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.actbar button{box-shadow:none;font-size:12.5px}
+.icon-danger{color:var(--red)!important}.icon-danger:hover{background:#fff0ea!important}
+.mwrap{position:relative}
+.mwrap .menu{position:absolute;left:0;bottom:calc(100% + 6px);background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 rgba(27,35,64,.15);padding:4px;z-index:10;min-width:230px;display:flex;flex-direction:column}
+.mwrap .menu[hidden]{display:none}
+.mwrap .menu button{border:none;box-shadow:none;text-align:left;font-weight:500;padding:7px 10px;background:transparent}
+.mwrap .menu button:hover{background:#f3efe3;color:var(--ink)}
+.mwrap .menu hr{border:none;border-top:1px solid var(--line);margin:3px 0}
+#insp .tabs{margin-bottom:14px}
+#insp .fld>label{display:flex;align-items:center;gap:2px}
+/* Detail-Ansicht */
+#detailView{position:absolute;inset:0;z-index:3;background:var(--paper);display:grid;grid-template-columns:270px minmax(0,1fr)}
+#detailView[hidden]{display:none}
+body.detail-mode #layoutPanel{display:none}
+#dvList{border-right:3px double var(--ink);overflow:auto;padding:12px 10px 70px;background:#f7f3e8}
+.dv-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.dv-head b{font-family:var(--serif);font-size:17px}
+.dv-grp{display:flex;align-items:center;gap:7px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 6px 4px}
+.dv-grp i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.dv-grp span{margin-left:auto}
+.dv-it{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:4px;cursor:pointer;border-left:3px solid transparent;font-family:var(--serif);font-size:14.5px}
+.dv-it:hover{background:rgba(27,35,64,.06)}
+.dv-it.on{background:var(--card);border-left-color:var(--c);box-shadow:2px 2px 0 rgba(27,35,64,.1);font-weight:700}
+.dv-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-b{font:600 10px var(--mono);color:var(--mut)}
+.dv-d{font:600 10px var(--mono);background:var(--line);border-radius:8px;padding:1px 6px;color:var(--ink)}
+.dv-empty{color:var(--mut);padding:20px;text-align:center}
+#dvMain{overflow:auto;padding:22px 28px 80px}
+#insp.docked{position:relative;right:auto;top:auto;bottom:auto;width:auto;max-width:860px;margin:0 auto;overflow:visible;padding:24px 30px 26px;box-shadow:5px 5px 0 rgba(27,35,64,.12)}
+#insp.docked .x{display:none}
+#insp.docked h2{font-size:32px}
+#insp.docked .view-d{font-size:15.5px;max-width:68ch}
+#insp.docked .view-f{font-size:1.15em;padding:12px 16px}
+#insp.docked .mmap{height:400px}
+#insp.docked .view-img img{max-height:480px;width:auto;max-width:100%}
+.dv-ph{color:var(--mut);font-family:var(--serif);font-size:20px;text-align:center;padding:80px 20px}
 /* Legende einklappbar + Vorschlagsliste */
 .lg-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;margin:-2px -3px 0;padding:1px 3px;border-radius:3px}
 .lg-head:hover{background:rgba(27,35,64,.06)}
@@ -272,7 +322,7 @@ body.table-mode #layoutPanel{display:none}
 .seg button{border:none;border-radius:0;box-shadow:none;padding:5px 13px}
 .seg button+button{border-left:1.5px solid var(--ink)}
 .seg button.on{background:var(--ink);color:var(--card)}
-body.table-mode .gonly{display:none!important}
+body.table-mode .gonly,body.detail-mode .gonly{display:none!important}
 #tableView{position:absolute;inset:0;overflow:auto;background:var(--paper);z-index:3;padding:18px 26px 80px}
 #tableView[hidden]{display:none}
 #tableView.withInsp{padding-right:445px}
@@ -359,7 +409,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 <div id="app">
   <header id="bar">
     <div class="brand"><span class="logo">◈</span><select id="projSel" title="Graph wechseln"></select><button id="projBtn" class="ghost" title="Graphen verwalten">Graphen ▾</button>
-      <div class="seg" title="Ansicht wechseln (T)"><button id="vGraph" class="on">◈ Graph</button><button id="vTable">☰ Tabelle</button></div></div>
+      <div class="seg" title="Ansicht wechseln"><button id="vGraph" class="on" title="Graph (G)">◈ Graph</button><button id="vTable" title="Tabelle (T)">☰ Tabelle</button><button id="vDetail" title="Detail (D)">▤ Detail</button></div></div>
     <div class="tools">
       <button id="addNode" title="Neuer Knoten (N)">+ Knoten</button>
       <button id="rectBtn" title="Auswahlrechteck (R) · alternativ ⇧ + Ziehen auf der Fläche">⬚ Auswählen</button>
@@ -398,6 +448,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
     <div id="legend"></div>
     <div id="zoom"><button id="zOut" class="ghost">−</button><span id="zVal">100%</span><button id="zIn" class="ghost">+</button></div>
     <section id="tableView" hidden></section>
+    <section id="detailView" hidden><aside id="dvList"></aside><div id="dvMain"></div></section>
     <aside id="insp" class="hidden"></aside>
   </main>
 </div>
@@ -407,6 +458,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 <script>
 /* ============ Mini LaTeX renderer (fallback, offline) ============ */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hint=t=>`<span class="hint" tabindex="0" data-tip="${esc(t)}">?</span>`;
 const MiniTeX=(()=>{
   const SYM={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ϵ',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',varpi:'ϖ',rho:'ρ',varrho:'ϱ',sigma:'σ',varsigma:'ς',tau:'τ',upsilon:'υ',phi:'ϕ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',
   Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω',
@@ -658,7 +710,7 @@ function render(keepInsp){
   nodesEl.innerHTML='';
   for(const n of P.nodes){const el=document.createElement('div');paintNode(el,n);nodesEl.appendChild(el);
     for(const i of n.inst||[]){const c=document.createElement('div');paintNode(c,n,i);nodesEl.appendChild(c)}}
-  measure();renderEdges();renderLegend();applySearch();
+  measure();renderEdges();renderLegend();applySearch();if(window.detailOn)renderDetailList();
   $('#hint').hidden=P.nodes.length>0;
   $('#tFormula').checked=P.opts.formula;$('#tImage').checked=P.opts.image;$('#tDesc').checked=P.opts.desc;
   if(!keepInsp)renderInsp();
@@ -719,7 +771,7 @@ $('#search').addEventListener('input',applySearch);
 $('#search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.target.value.trim().toLowerCase();if(!q)return;
   const hits=P.nodes.filter(n=>[n.title,n.desc,n.formula].join(' ').toLowerCase().includes(q));if(!hits.length)return toast('Keine Treffer');
   focusSearch.i=((focusSearch.i||0)+1)%hits.length;focusSearch(hits[focusSearch.i])});
-function focusSearch(n){const c=center(n),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();select('node',n.id)}
+function focusSearch(n){if(window.detailOn){select('node',n.id);return}const c=center(n),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();select('node',n.id)}
 
 /* ============ Auswahl (einzeln + mehrfach) ============ */
 let msel={n:new Set(),e:new Set()},rectMode=false;
@@ -728,7 +780,7 @@ const isNSel=id=>(sel&&sel.kind==='node'&&sel.id===id)||msel.n.has(id);
 const isESel=id=>(sel&&sel.kind==='edge'&&sel.id===id)||msel.e.has(id);
 function refreshSel(){
   nodesEl.querySelectorAll('.node').forEach(el=>el.classList.toggle('sel',isNSel(el.dataset.id)));
-  renderEdges();renderInsp();if(window.tableOn)markTableSel();
+  renderEdges();renderInsp();if(window.tableOn)markTableSel();if(window.detailOn)renderDetailList();
 }
 function select(kind,id,mode){msel={n:new Set(),e:new Set()};sel=kind?{kind,id}:null;if(mode)inspMode=mode;else if(kind)inspMode='view';refreshSel()}
 function setMulti(nodes,edges,add){
@@ -754,7 +806,7 @@ function setRectMode(on){rectMode=on;$('#rectBtn').classList.toggle('on',on);sta
 let drag=null;
 const selRect=document.createElement('div');selRect.id='selRect';selRect.hidden=true;stage.appendChild(selRect);
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
+  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel,#detailView'))return;
   if(e.button!==0&&e.button!==1)return;
   const h=e.target.closest('.handle'),nEl=e.target.closest('.node'),eEl=e.target.closest('.eh,.el'),addKey=e.shiftKey||e.metaKey||e.ctrlKey;
   if(h&&e.button===0){const hn=h.closest('.node'),n=nodeById(hn.dataset.id);drag={type:'link',from:n.id,fi:hn.dataset.inst||null};e.preventDefault();return}
@@ -834,7 +886,7 @@ function bulkInsp(){
     <div class="fld"><label>Richtung</label><div class="row"><button data-bact="one">→ Eine Richtung</button><button data-bact="both">↔ Beide</button><button data-bact="rev" title="Bei allen umkehren">⇄ Umkehren</button></div></div>`}
   h+=`<div class="fld"><label>Ausgewählt</label><div class="bsel">${N.map(n=>`<a data-bgo="n:${n.id}" style="--c:${typeOf(n.type).color}" class="chipmini">${rich(n.title,true)}</a>`).join('')}
       ${E.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<a data-bgo="e:${e.id}" class="bedge">${rich(plain(a.title),true)} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${rich(plain(b.title),true)}</a>`:''}).join('')}</div>
-    <div class="muted" style="font-size:11.5px;margin-top:6px">Klick entfernt ein Element aus der Auswahl · ⇧/⌘-Klick im Graph fügt hinzu oder entfernt</div></div>
+    </div></div>
     <div class="btns">${N.length?`<button data-bact="dup">Knoten duplizieren</button>`:''}<button class="danger" data-bact="del">Auswahl löschen</button><button class="ghost" data-act="close">Aufheben</button></div>`;
   insp.innerHTML=h;
   const ts=insp.querySelector('[data-bk=type]');if(ts)ts.onchange=()=>{if(!ts.value)return;const v=ts.value;change(()=>N.forEach(n=>n.type=v))};
@@ -873,13 +925,13 @@ insp.addEventListener('click',ev=>{
   }
 });
 stage.addEventListener('dblclick',e=>{
-  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
+  if(e.target.closest('#insp,#legend,#zoom,#layoutPanel,#detailView'))return;
   const nEl=e.target.closest('.node');if(nEl){select('node',nEl.dataset.id,'edit');focusTitle();return}
   if(e.target.closest('.el,.eh'))return;
   const w=toWorld(e.clientX,e.clientY);const n=addNode(w.x-80,w.y-25);select('node',n.id,'edit');focusTitle();
 });
 stage.addEventListener('wheel',e=>{
-  if(e.target.closest('#insp,#tableView,#layoutPanel')||tableOn)return;e.preventDefault();
+  if(e.target.closest('#insp,#tableView,#layoutPanel,#detailView')||tableOn||window.detailOn)return;e.preventDefault();
   if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);
   else if(e.altKey)zoomAt(Math.exp(-e.deltaY*.002),e.clientX,e.clientY);
   else{P.view.x-=e.deltaX;P.view.y-=e.deltaY;applyView();save()}
@@ -1096,7 +1148,7 @@ function drawLayoutPanel(){
   const p=document.getElementById('layoutPanel');if(!p)return;const L=lopts(),o=L[L.algo];
   let f='';
   if(L.algo==='hier')f=`<div class="lf"><label>Richtung</label>${segs('dir',[['TB','↓ oben→unten'],['LR','→ links→rechts'],['BT','↑'],['RL','←']],o.dir)}</div>
-    ${check('invert','Pfeilziele oben/vorne <span class="muted">(Oberbegriffe zuerst)</span>',o.invert)}
+    ${check('invert','Pfeilziele zuerst ${hint('Oberbegriffe wie „Zustandsgrößen“ stehen oben bzw. vorne')}',o.invert)}
     ${check('compact','Startknoten nah an ihre Ziele ziehen',o.compact)}
     ${slider('layerGap','Abstand zwischen Ebenen',30,400,10,o.layerGap,' px')}${slider('nodeGap','Abstand innerhalb einer Ebene',10,200,5,o.nodeGap,' px')}`;
   if(L.algo==='force')f=`${slider('edgeLen','Kantenlänge',30,500,10,o.edgeLen,' px')}${slider('repulse','Abstoßung',.2,3,.1,o.repulse,'×')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}
@@ -1109,11 +1161,11 @@ function drawLayoutPanel(){
   if(L.algo==='circle')f=`<div class="lf"><label>Reihenfolge</label>${segs('order',[['conn','Nach Verbindungen'],['type','Nach Typ']],o.order)}</div>${slider('gap','Abstand',5,200,5,o.gap,' px')}`;
   const a=ALGOS.find(x=>x[0]===L.algo);
   p.innerHTML=`<div class="lp-h"><b>Anordnen</b><button class="ghost" data-la="close" title="Schließen">✕</button></div>
-    <div class="algos">${ALGOS.map(([k,l])=>`<button data-algo="${k}" class="${L.algo===k?'on':''}">${l}</button>`).join('')}</div>
-    <p class="muted" style="margin:6px 0 10px">${a[2]}</p>${f}
+    <div class="algos">${ALGOS.map(([k,l,d])=>`<button data-algo="${k}" title="${esc(d)}" class="${L.algo===k?'on':''}">${l}</button>`).join('')}</div>
+    ${f}
     ${check('live','Live: bei jeder Änderung sofort anordnen',L.live)}
     <div class="btns"><button class="primary" data-la="run">Anordnen</button><button class="ghost" data-la="undo" title="⌘Z">↶ Rückgängig</button><button class="ghost" data-la="reset">Standard</button></div>
-    ${hiddenTypes.size?'<p class="muted">Ausgeblendete Typen werden nicht verschoben.</p>':''}`;
+    `;
 }
 function setOpt(k,v){const L=lopts();if(k==='live'){L.live=v;save();return}L[L.algo][k]=v;save();drawLayoutPanel();if(L.live)runLayout()}
 function onLayoutClick(e){
@@ -1133,6 +1185,7 @@ function onLayoutChange(e){const el=e.target;if(!el.dataset.k)return;
 /* ============ inspector ============ */
 const R=String.raw;
 function renderInsp(){
+  if(window.detailOn&&!sel&&!multiOn()){insp.classList.remove('hidden');insp.innerHTML=`<div class="dv-ph">${P.nodes.length?'Wähle links einen Begriff':'Noch keine Begriffe – leg mit + den ersten an'}</div>`;return}
   if(multiOn()){msel.n.forEach(id=>{if(!nodeById(id))msel.n.delete(id)});msel.e.forEach(id=>{if(!edgeById(id))msel.e.delete(id)})}
   if(multiOn()){insp.classList.remove('hidden');bulkInsp();if(window.tableOn)markTableSel();return}
   if(!sel){insp.classList.add('hidden');return}
@@ -1163,25 +1216,24 @@ function nodeInsp(n){
     h+=`<span class="chip" style="--c:${t.color}">${esc(t.name)}</span><h2>${rich(n.title,true)}</h2>`;
     if(n.formula&&n.formula.trim())h+=`<div class="view-f">${formulaBlock(n.formula)}</div>`;
     if(n.img&&P.images[n.img])h+=`<div class="view-img"><img src="${P.images[n.img]}" alt=""></div>`;
-    h+=n.desc?`<div class="view-d">${rich(n.desc)}</div>`:`<p class="muted">Noch keine Beschreibung. Doppelklick auf den Knoten oder „Bearbeiten“.</p>`;
+    h+=n.desc?`<div class="view-d">${rich(n.desc)}</div>`:'';
     const cv=P.opts.connView||'both';
-    h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center">Verbindungen (${out.length+inc.length})<span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></label>
+    h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center"><span>Verbindungen <span class="cnt-pill">${out.length+inc.length}</span></span><span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></label>
       ${cv!=='list'?miniMap(n):''}${cv!=='map'?`<ul class="conns">${conns||'<li class="muted">Keine – ziehe am roten + eines Knotens.</li>'}</ul>`:''}</div>
-      <div class="fld"><label>Aufteilen ${hasInst?`· ${n.inst.length+1} Karten`:''}</label>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">Verteilt den Begriff auf mehrere gleichwertige Karten an verschiedenen Stellen. Inhalt bleibt gemeinsam, jede Karte hat eigene Verbindungen.</div>
-        <div class="row" style="flex-wrap:wrap"><button data-act="addinst">⧉ Weitere Karte</button><button data-act="splitlbl" title="Je Beziehungstyp eine Karte">Aufteilen nach Beziehung</button><button data-act="splittype" title="Je Typ der Nachbarn eine Karte">nach Nachbar‑Typ</button>
-        ${hasInst?'<button class="ghost" data-act="mergeinst">Alle zusammenführen</button>':''}</div></div>
-      <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Löschen</button></div>`;
+      <div class="actbar"><button data-act="dup" title="Begriff duplizieren">Duplizieren</button>
+        <div class="mwrap"><button data-act="splitmenu" title="Denselben Begriff auf mehrere gleichwertige Karten verteilen – Inhalt bleibt gemeinsam, jede Karte hat eigene Verbindungen">⧉ Aufteilen${hasInst?` · ${n.inst.length+1}`:''} ▾</button>
+          <div class="menu" hidden><button data-act="addinst">Weitere Karte hinzufügen</button><button data-act="splitlbl">Automatisch nach Beziehung</button><button data-act="splittype">Automatisch nach Nachbar‑Typ</button>${hasInst?'<hr><button data-act="mergeinst">Alle Karten zusammenführen</button>':''}</div></div>
+        <span style="flex:1"></span><button class="ghost icon-danger" data-act="del" title="Begriff löschen (⌫)">Löschen</button></div>`;
   }else{
     const others=P.nodes.filter(o=>o.id!==n.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
-    h+=`<div class="fld"><label>Titel <span style="text-transform:none">($…$ für Formeln)</span></label><input type="text" data-f="title" value="${esc(n.title)}"></div>
+    h+=`<div class="fld"><label>Titel ${hint('$…$ für Formeln im Titel')}</label><input type="text" data-f="title" value="${esc(n.title)}"></div>
     <div class="fld"><label>Typ</label><div class="row"><select data-f="type">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="types" title="Typen & Beziehungen verwalten">⚙</button></div></div>
-    <div class="fld"><label>Formeln · LaTeX, eine pro Zeile</label><textarea class="code" data-f="formula" rows="3" placeholder="E = mc^2&#10;\int_a^b f(x)\,\mathrm{d}x">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
-    <div class="fld"><label>Bild</label>${n.img&&P.images[n.img]?`<div class="imgbox"><img src="${P.images[n.img]}" alt=""><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">Ersetzen</button><button class="ghost" data-act="rmimg">Entfernen</button></div></div>`
+    <div class="fld"><label>Formeln ${hint('LaTeX, eine Formel pro Zeile – ohne $-Zeichen')}</label><textarea class="code" data-f="formula" rows="3" placeholder="E = mc^2&#10;\int_a^b f(x)\,\mathrm{d}x">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
+    <div class="fld"><label>Bild ${hint('Bild hierher ziehen, ⌘V zum Einfügen oder klicken')}</label>${n.img&&P.images[n.img]?`<div class="imgbox"><img src="${P.images[n.img]}" alt=""><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">Ersetzen</button><button class="ghost" data-act="rmimg">Entfernen</button></div></div>`
       :`<div class="drop" data-act="pickimg">Bild hierher ziehen, <b>⌘V</b> zum Einfügen<br>oder klicken zum Auswählen</div>`}</div>
-    <div class="fld"><label>Beschreibung · Markdown + $inline$ / $$Block$$</label><textarea data-f="desc" rows="6" placeholder="**Fett**, *kursiv*, - Liste, Formel inline: $a^2 + b^2 = c^2$">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
-    <div class="fld"><label>Verbindung hinzufügen</label><div class="row"><input type="text" id="newLbl" data-sugg placeholder="Beziehung, z.B. gehört zu" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="fld"><label>Bestehende Verbindungen</label><ul class="conns">${conns||'<li class="muted">Keine</li>'}</ul></div>
+    <div class="fld"><label>Beschreibung ${hint('Markdown: **fett**, *kursiv*, - Liste, # Überschrift · Formeln: $inline$ oder $$abgesetzt$$ · Zeilenumbrüche bleiben erhalten')}</label><textarea data-f="desc" rows="6" placeholder="Beschreibung…">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
+    <div class="fld"><label>Neue Verbindung</label><div class="row"><input type="text" id="newLbl" data-sugg placeholder="Beziehung" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Verbindungen</label><ul class="conns">${conns||'<li class="muted">Keine</li>'}</ul></div>
     <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Knoten löschen</button></div>`;
   }
   insp.innerHTML=h;if(inspMode==="view")initMiniMap();
@@ -1202,15 +1254,15 @@ function nodeInsp(n){
 function edgeInsp(e){
   const a=nodeById(e.from),b=nodeById(e.to);
   const dockSel=(n,attr,cur)=>`<select data-dock="${attr}" style="flex:1">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===(cur||'')?' selected':''}>⧉ ${esc(c.name)}</option>`).join('')}</select>`;
-  const dock=(a.inst||[]).length||(b.inst||[]).length?`<div class="fld"><label>Andocken an Karte</label>
+  const dock=(a.inst||[]).length||(b.inst||[]).length?`<div class="fld"><label>Karte ${hint('An welcher Karte eines aufgeteilten Begriffs diese Verbindung andockt')}</label>
     ${(a.inst||[]).length?`<div class="row" style="margin-bottom:5px"><span class="muted" style="flex:0 0 auto">${rich(a.title,true)}:</span>${dockSel(a,'fi',e.fi)}</div>`:''}
     ${(b.inst||[]).length?`<div class="row"><span class="muted" style="flex:0 0 auto">${rich(b.title,true)}:</span>${dockSel(b,'ti',e.ti)}</div>`:''}</div>`:'';
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:#3a4466">Verbindung</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
-    <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" data-sugg value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
-    ${dock}<div class="fld"><label>Rückwärts-Beschriftung <span style="text-transform:none">(so liest es sich bei „${esc(plain(b.title))}“)</span></label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
-      <div class="muted" style="margin-top:5px;font-size:12px">Bei ${rich(a.title,true)}: → <i>${rich(e.label||'—',true)}</i> ${rich(b.title,true)}<br>Bei ${rich(b.title,true)}: ${relInv(e.label)?`→ <i>${rich(relInv(e.label),true)}</i>`:`← <i>${rich(e.label||'—',true)}</i>`} ${rich(a.title,true)}<br>Gilt für alle Verbindungen „${esc(e.label||'')}“.</div></div>
-    <div class="fld"><label>Farbe dieses Beziehungstyps <span style="text-transform:none">(gilt für alle „${esc(e.label||'ohne Beschriftung')}“)</span></label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
+    <div class="fld"><label>Beziehung ${hint('Text, $LaTeX$ möglich · Klick zeigt vorhandene Beziehungen')}</label><input type="text" data-ef="label" data-sugg value="${esc(e.label||'')}" placeholder="z.B. ist ein"><datalist id="lblList">${labelList()}</datalist></div>
+    ${dock}<div class="fld"><label>Rückwärts ${hint(`So liest es sich bei „${plain(b.title)}“. Gilt für alle Verbindungen „${e.label||''}“.`)}</label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
+      </div>
+    <div class="fld"><label>Farbe ${hint(`Gilt für alle Verbindungen „${e.label||'ohne Beschriftung'}“`)}</label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
     <div class="fld"><label>Richtung</label><div class="seg dirseg"><button data-act="one" class="${e.both?'':'on'}">→ Eine Richtung</button><button data-act="both" class="${e.both?'on':''}">↔ Beide Richtungen</button></div></div>
     <div class="btns">${e.both?'':'<button data-act="rev">Richtung umkehren</button>'}<button class="danger" data-act="dele">Löschen</button></div>`;
   const iv=insp.querySelector('[data-einv]');
@@ -1244,9 +1296,9 @@ function miniMap(n){
   const t=typeOf(n.type);
   html+=`<div class="mm-n mm-c" data-mcenter="${n.id}" data-mid="${n.id}" style="left:0px;top:0px;--c:${t.color}" title="Im Graph zeigen">${rich(n.title,true)}</div>`;
   _mm={center:n.id,list};
-  return `<div class="mmap"><div class="mm-w"><svg class="mm-s" xmlns="http://www.w3.org/2000/svg"></svg>${html}</div>
+  return `<div class="mmap" title="Ziehen verschiebt · ⌘/Pinch + Scrollen zoomt · Doppelklick passt ein · Klick auf einen Nachbarn öffnet ihn · Klick auf die Mitte zeigt ihn im Graphen"><div class="mm-w"><svg class="mm-s" xmlns="http://www.w3.org/2000/svg"></svg>${html}</div>
     <div class="mm-tools"><button class="ghost" data-mmz="1.25" title="Vergrößern">+</button><button class="ghost" data-mmz="0.8" title="Verkleinern">−</button><button class="ghost" data-mmfit title="Einpassen">⤢</button></div></div>
-    <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">Ziehen verschiebt · ⌘/Pinch + Scrollen zoomt · Klick auf Nachbar öffnet ihn · Klick auf die Mitte zeigt ihn im Graphen</div>`;
+    `;
 }
 function initMiniMap(){
   const mm=insp.querySelector('.mmap:not(.empty)');if(!mm||!_mm)return;
@@ -1323,7 +1375,7 @@ insp.addEventListener('change',ev=>{const s=ev.target.closest('[data-mv]');if(!s
   const n=nodeById(sel.id),e=edgeById(s.dataset.mv);if(!e)return;const k=e.from===n.id?'fi':'ti';change(()=>{if(s.value)e[k]=s.value;else delete e[k]})});
 insp.addEventListener('click',ev=>{
   if(sel&&sel.kind==='node'){const n=nodeById(sel.id);
-    const sh=ev.target.closest('[data-ishow]');if(sh){const iid=sh.dataset.ishow||null,c=centerI(n,iid),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();save();
+    const sh=ev.target.closest('[data-ishow]');if(sh){if(window.detailOn)setMode('graph');const iid=sh.dataset.ishow||null,c=centerI(n,iid),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();save();
       const el=nodesEl.querySelector(iid?`.node[data-inst="${iid}"]`:`.node[data-id="${n.id}"]:not(.inst)`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900)}return}
     const rn=ev.target.closest('[data-iren]');if(rn){const cid=rn.dataset.iren||null,i=instOf(n,cid),nm=prompt('Name der Karte',cardName(n,cid));if(nm&&nm.trim())change(()=>{if(i)i.name=nm.trim();else n.cardName=nm.trim()});return}
     const dl=ev.target.closest('[data-idel]');if(dl){const cid=dl.dataset.idel||null,to=removeTarget(n,cid);change(()=>removeCard(n,cid));toast(`Karte aufgelöst – Verbindungen jetzt bei „${to}“`);return}}
@@ -1331,7 +1383,7 @@ insp.addEventListener('click',ev=>{
 insp.addEventListener('click',ev=>{
   const cvb=ev.target.closest('[data-cv]');if(cvb){P.opts.connView=cvb.dataset.cv;save();renderInsp();return}
   const mg=ev.target.closest('[data-mgo]');if(mg){select('node',mg.dataset.mgo);return}
-  const mc=ev.target.closest('[data-mcenter]');if(mc){if(tableOn)setView(false);focusSearch(nodeById(mc.dataset.mcenter));return}
+  const mc=ev.target.closest('[data-mcenter]');if(mc){if(tableOn||window.detailOn)setMode('graph');focusSearch(nodeById(mc.dataset.mcenter));return}
   const go=ev.target.closest('[data-go]');if(go){focusSearch(nodeById(go.dataset.go));return}
   const de=ev.target.closest('[data-dele]');if(de){const id=de.dataset.dele;change(()=>P.edges=P.edges.filter(x=>x.id!==id));return}
   const m=ev.target.closest('[data-mode]');if(m){inspMode=m.dataset.mode;renderInsp();return}
@@ -1346,6 +1398,7 @@ insp.addEventListener('click',ev=>{
     case 'rmimg':change(()=>{n.img=null});break;
     case 'addconn':{const to=$('#newTo').value,l=$('#newLbl').value.trim(),both=$('#newDir').value==='both';if(!to)return;change(()=>P.edges.push({id:'e_'+uid(),from:n.id,to,label:l,both}));break}
     case 'one':change(()=>{e.both=false});break;
+    case 'splitmenu':{const m=a.parentElement.querySelector('.menu');m.hidden=!m.hidden;break}
     case 'rcreset':change(()=>setRelColor(e.label,null));break;
     case 'addinst':{measure();const s=sizeOf(n),k=(n.inst||[]).length,ni={id:'i_'+uid(),name:'Karte '+(k+2),x:n.x+s.w+90,y:n.y+k*40};
       change(()=>{n.inst=[...(n.inst||[]),ni]});toast('Weitere Karte erstellt – zieh Verbindungen daran oder wähle im Listen-Menü die Karte');break}
@@ -1380,7 +1433,7 @@ function typesModal(tab){
           <td><input type="text" data-ri="${esc(l)}" value="${esc(relInv(l))}" placeholder="z.B. hat Instanz" ${l?'':'disabled'} ${inp}></td>
           <td class="muted" style="width:56px;text-align:right">${P.edges.filter(e=>(e.label||'')===l).length}×</td>
           <td style="width:36px"><button class="ghost" data-rh="${esc(l)}" title="${hiddenRels.has(l)?'Einblenden':'Ausblenden'}">${hiddenRels.has(l)?'◌':'◉'}</button></td></tr>`).join('')}</table>
-        <p class="muted" style="font-size:12px">Umbenennen ändert alle zugehörigen Verbindungen · Rückwärts = so liest es sich beim Zielbegriff</p>`
+        `
         :'<p class="muted">Noch keine Verbindungen vorhanden.</p>')+`<div class="btns"><button class="primary" data-mx>Fertig</button></div>`;
     openModal(`<h3>Typen & Beziehungen</h3><div class="seg pseg" style="margin-bottom:14px"><button data-tm="types" class="${cur==='types'?'on':''}">Knotentypen</button><button data-tm="rels" class="${cur==='rels'?'on':''}">Beziehungen</button></div>${body}`,()=>{pushHist(before);save();render()});
     const b=mbox();
@@ -1429,7 +1482,6 @@ function pdfModal(){
     <div class="fld"><label>Qualität</label><div class="seg pseg">${opt('quality','std','Standard')}${opt('quality','hi','Hoch')}${opt('quality','max','Maximal')}</div></div>
     <label class="lc"><input type="checkbox" data-pc="title"${o.title?' checked':''}>Titel und Datum oben anzeigen</label>
     <label class="lc"><input type="checkbox" data-pc="grid"${o.grid?' checked':''}>Karopapier-Hintergrund</label>
-    <p class="muted">Es wird genau das exportiert, was gerade sichtbar ist: eingeblendete Formeln, Bilder, Texte und Typen.</p>
     <div class="btns"><button class="primary" data-pgo>⬇ PDF erstellen</button><button class="ghost" data-mx>Abbrechen</button></div>`);
   const b=mbox();
   b.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{o[x.dataset.pk]=x.dataset.pv;x.parentElement.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))});
@@ -1509,7 +1561,7 @@ function download(name,text,mime){const a=document.createElement('a');a.href=URL
 function cleanCopy(p){const c=JSON.parse(JSON.stringify(p));const used=new Set(c.nodes.map(n=>n.img).filter(Boolean));for(const k of Object.keys(c.images))if(!used.has(k))delete c.images[k];return c}
 const fname=s=>s.replace(/[^\wäöüÄÖÜß-]+/g,'_');
 function exportModal(){
-  openModal(`<h3>Export</h3><p class="muted">Deine Graphen liegen im Browser‑Speicher dieser Seite. Sichere sie regelmäßig als Datei, besonders bevor du die HTML‑Datei woanders öffnest.</p>
+  openModal(`<h3>Export</h3>
     <div class="btns" style="flex-direction:column;align-items:stretch"><button data-x="one">Diesen Graphen als JSON (inkl. Bilder)</button><button data-x="all">Alle Graphen als JSON sichern</button><button class="primary" data-x="pdf">Graph als PDF speichern…</button></div>`);
   const b=mbox();
 
@@ -1590,7 +1642,9 @@ document.addEventListener('keydown',e=>{
   if(typing||mod||modal)return;
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSel()}
   else if(e.key==='n'||e.key==='N'){e.preventDefault();$('#addNode').click()}
-  else if(e.key==='t'||e.key==='T')setView(!tableOn);
+  else if(e.key==='t'||e.key==='T')setMode(tableOn?'graph':'table');
+  else if(e.key==='d'||e.key==='D')setMode(detailOn?'graph':'detail');
+  else if(e.key==='g'||e.key==='G')setMode('graph');
   else if((e.key==='r'||e.key==='R')&&!tableOn)setRectMode(!rectMode);
   else if((e.key==='f'||e.key==='F')&&!tableOn)fit();
   else if(e.key==='Enter'&&sel&&sel.kind==='node'){e.preventDefault();select('node',sel.id,'edit');focusTitle()}
@@ -1612,12 +1666,49 @@ let tTab='nodes',tSort={k:'title',d:1},tvPending=null,dragCol=null,colMenu=false
 const tv=$('#tableView');
 const plain=t=>(t||'').replace(/\$([^$]*)\$/g,'$1').replace(/\\(mathrm|text|mathit|mathbf)\{([^}]*)\}/g,'$2').replace(/[\\{}]/g,'');
 ['#layoutBtn','#rectBtn','#fitBtn','#tFormula','#tImage','#tDesc'].forEach(s=>{const el=$(s);(el.closest('.tog')||el).classList.add('gonly')});
+/* ============ Detail-Ansicht (Seitenfenster als eigene Ansicht) ============ */
+var detailOn=false;
+const dv=$('#detailView'),dvList=$('#dvList'),dvMain=$('#dvMain');
+function updateViewSeg(){$('#vGraph').classList.toggle('on',!tableOn&&!detailOn);$('#vTable').classList.toggle('on',tableOn);$('#vDetail').classList.toggle('on',detailOn)}
 function setView(table){
-  tableOn=table;tv.hidden=!table;$('#vGraph').classList.toggle('on',!table);$('#vTable').classList.toggle('on',table);
-  document.body.classList.toggle('table-mode',table);
+  if(detailOn)leaveDetail();
+  tableOn=table;tv.hidden=!table;
+  document.body.classList.toggle('table-mode',table);updateViewSeg();
   if(table)renderTable();else{measure();renderEdges()}
 }
-$('#vGraph').onclick=()=>setView(false);$('#vTable').onclick=()=>setView(true);
+function enterDetail(){
+  if(tableOn){tableOn=false;tv.hidden=true;document.body.classList.remove('table-mode')}
+  detailOn=true;dv.hidden=false;document.body.classList.add('detail-mode');
+  dvMain.appendChild(insp);insp.classList.add('docked');
+  if(!sel&&!multiOn()&&P.nodes.length){const f=[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de'))[0];sel={kind:'node',id:f.id};inspMode='view'}
+  updateViewSeg();renderDetailList();renderInsp();
+}
+function leaveDetail(){
+  detailOn=false;dv.hidden=true;document.body.classList.remove('detail-mode');
+  insp.classList.remove('docked');stage.appendChild(insp);updateViewSeg();renderInsp();
+}
+function setMode(m){if(m==='detail'){if(!detailOn)enterDetail()}else setView(m==='table')}
+function renderDetailList(){
+  if(!detailOn)return;
+  const q=$('#search').value.trim().toLowerCase(),cur=sel&&sel.kind==='node'?sel.id:null;
+  const deg=id=>P.edges.filter(e=>e.from===id||e.to===id).length;
+  let h='';
+  for(const t of P.types){
+    const ns=P.nodes.filter(n=>n.type===t.id&&(!q||[n.title,n.desc,n.formula].join(' ').toLowerCase().includes(q))).sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de'));
+    if(!ns.length)continue;
+    h+=`<div class="dv-grp" style="--c:${t.color}"><i></i>${esc(t.name)}<span>${ns.length}</span></div>`+
+      ns.map(n=>`<div class="dv-it${n.id===cur||msel.n.has(n.id)?' on':''}" data-dvn="${n.id}" style="--c:${t.color}"><span class="dv-t">${rich(n.title,true)}</span>${(n.inst||[]).length?`<span class="dv-b" title="Auf ${n.inst.length+1} Karten aufgeteilt">⧉${n.inst.length+1}</span>`:''}<span class="dv-d" title="Verbindungen">${deg(n.id)}</span></div>`).join('');
+  }
+  dvList.innerHTML=`<div class="dv-head"><b>${P.nodes.length} Begriffe</b><button class="ghost" data-dvadd title="Neuer Begriff (N)">+</button></div>`+(h||'<div class="dv-empty">Keine Treffer</div>');
+  const on=dvList.querySelector('.dv-it.on');if(on&&!dvList.matches(':hover'))on.scrollIntoView({block:'nearest'});
+}
+dvList.addEventListener('click',e=>{
+  const it=e.target.closest('[data-dvn]');if(it){if(e.shiftKey||e.metaKey)toggleMulti('node',it.dataset.dvn);else select('node',it.dataset.dvn);return}
+  if(e.target.closest('[data-dvadd]')){const c=viewCenter();const n=addNode(c.x-80,c.y-25);select('node',n.id,'edit');focusTitle()}
+});
+$('#search').addEventListener('input',()=>{if(detailOn)renderDetailList()});
+$('#vGraph').onclick=()=>setMode('graph');$('#vTable').onclick=()=>setMode('table');$('#vDetail').onclick=()=>setMode('detail');
+
 $('#search').addEventListener('input',()=>{if(tableOn)renderTable()});
 
 const IMG_SIZES={S:120,M:220,L:340,XL:520};
@@ -1689,11 +1780,11 @@ function renderTable(){
     <div class="row">${tTab==='nodes'?'<button data-tact="addnode">+ Begriff</button>':''}
     ${imgOn?`<span class="muted">Bilder</span><div class="seg sm">${Object.keys(IMG_SIZES).map(k=>`<button data-img="${k}" class="${T.img===k?'on':''}">${k}</button>`).join('')}</div>`:''}
     <button data-tact="cols" class="${colMenu?'on':''}">Spalten ▾</button><button class="ghost" data-tact="csv" title="Für Excel / Numbers">CSV</button></div>
-    ${colMenu?`<div class="colmenu"><div class="muted" style="margin-bottom:6px">Ein-/ausblenden und anordnen. Spaltenköpfe lassen sich auch per Drag & Drop verschieben.</div>
+    ${colMenu?`<div class="colmenu">
       ${cfg.map((c,i)=>`<div class="ci"><label><input type="checkbox" data-colon="${c.k}"${c.on?' checked':''}>${def[c.k].l}</label><button class="ghost" data-colmv="${c.k}" data-dir="-1"${i===0?' disabled':''}>↑</button><button class="ghost" data-colmv="${c.k}" data-dir="1"${i===cfg.length-1?' disabled':''}>↓</button></div>`).join('')}
       <div class="btns" style="margin-top:8px"><button class="ghost" data-tact="colreset">Zurücksetzen</button><button class="primary" data-tact="cols">Fertig</button></div></div>`:''}</div>`;
   if(tTab==='rels')h+=`<div class="relbar"><b style="font-family:var(--serif)">Neue Relation</b><select id="nrFrom">${nodeOpts()}</select><select id="nrDir" title="Richtung" style="min-width:56px"><option value="one">→</option><option value="both">↔</option></select><input type="text" id="nrLbl" data-sugg placeholder="Beziehung, z.B. gehört zu"><select id="nrTo">${nodeOpts()}</select><button data-tact="addrel">+ Hinzufügen</button></div>`;
-  if(tTab==='types')h+=`<p class="muted" style="margin:0 0 10px">Umbenennen ändert die Beschriftung bei <b>allen</b> zugehörigen Verbindungen.</p>`;
+  
   const acts=r=>tTab==='nodes'?`<button class="ghost" data-show="${r.n.id}" title="Im Graph zeigen">◎</button><button class="ghost" data-open="${r.n.id}" title="Bearbeiten">✎</button>`
     :tTab==='rels'?`<button class="ghost" data-rev="${r.e.id}" title="Richtung umkehren">⇄</button><button class="ghost" data-rme="${r.e.id}" title="Löschen">×</button>`:'';
   const rid=r=>tTab==='nodes'?`data-nid="${r.n.id}"`:tTab==='rels'?`data-eid="${r.e.id}"`:'';
