@@ -185,6 +185,18 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
+/* Mehrfachauswahl */
+#rectBtn.on{background:var(--red);border-color:var(--red);color:#fff}
+#stage.rectmode{cursor:crosshair}
+#selRect{position:absolute;border:1.5px dashed var(--red);background:rgba(217,72,28,.07);border-radius:3px;pointer-events:none;z-index:3}
+#selRect[hidden]{display:none}
+.node.pre{box-shadow:0 0 0 3px rgba(217,72,28,.45),3px 3px 0 rgba(27,35,64,.16)}
+.algn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.algn button{padding:5px 4px;font-size:12px}
+.bsel{display:flex;flex-wrap:wrap;gap:5px 8px;max-height:170px;overflow:auto;padding:6px 8px;background:#faf7ee;border-radius:4px;font-size:12.5px}
+.bsel a{cursor:pointer;text-decoration:none;color:var(--ink)}
+.bsel a:hover{text-decoration:line-through;color:var(--red)}
+.bsel .bedge{display:block;width:100%;font-size:12px;color:#4a5068}
 /* Mini-Karte der Nachbarn */
 .lbl.inv{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line)}
 .cvseg{margin-left:6px;text-transform:none;letter-spacing:0}
@@ -319,6 +331,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
       <div class="seg" title="Ansicht wechseln (T)"><button id="vGraph" class="on">◈ Graph</button><button id="vTable">☰ Tabelle</button></div></div>
     <div class="tools">
       <button id="addNode" title="Neuer Knoten (N)">+ Knoten</button>
+      <button id="rectBtn" title="Auswahlrechteck (R) · alternativ ⇧ + Ziehen auf der Fläche">⬚ Auswählen</button>
       <button id="layoutBtn" title="Automatisch anordnen">Anordnen</button>
       <button id="fitBtn" title="Alles einpassen (F)">Einpassen</button>
       <span class="sep"></span>
@@ -586,7 +599,7 @@ function nodeHTML(n){
   return h+`<div class="handle" title="Ziehen zum Verbinden">+</div>`;
 }
 function paintNode(el,n){
-  el.className='node'+(sel&&sel.kind==='node'&&sel.id===n.id?' sel':'');
+  el.className='node'+(isNSel(n.id)?' sel':'');
   el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.setProperty('--c',typeOf(n.type).color);
   el.style.display=hiddenTypes.has(n.type)?'none':'';
   el.innerHTML=nodeHTML(n);
@@ -616,7 +629,7 @@ function renderEdges(){
     const cx=mx+nx*rev*2,cy=my+ny*rev*2;
     const p1=clip(A,sizeOf(a),cx,cy),p2=clip(B,sizeOf(b),cx,cy);
     const d=rev?`M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}`:`M${p1.x},${p1.y} L${p2.x},${p2.y}`;
-    const s=sel&&sel.kind==='edge'&&sel.id===e.id;
+    const s=isESel(e.id);
     const col=relColor(e.label),mk=s?'arS':'ar_'+col.slice(1);if(!s)usedCols.add(col);
     svg+=`<path class="eh" data-id="${e.id}" d="${d}"/><path class="e${s?' sel':''}" d="${d}"${s?'':` style="stroke:${col}"`} marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
     if(e.label){const lx=rev?(p1.x+2*cx+p2.x)/4:(p1.x+p2.x)/2,ly=rev?(p1.y+2*cy+p2.y)/4:(p1.y+p2.y)/2;
@@ -644,22 +657,54 @@ $('#search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.
   focusSearch.i=((focusSearch.i||0)+1)%hits.length;focusSearch(hits[focusSearch.i])});
 function focusSearch(n){const c=center(n),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();select('node',n.id)}
 
-function select(kind,id,mode){sel=kind?{kind,id}:null;if(mode)inspMode=mode;else if(kind)inspMode='view';
-  nodesEl.querySelectorAll('.node').forEach(el=>el.classList.toggle('sel',!!sel&&sel.kind==='node'&&el.dataset.id===sel.id));renderEdges();renderInsp();if(window.tableOn)markTableSel()}
+/* ============ Auswahl (einzeln + mehrfach) ============ */
+let msel={n:new Set(),e:new Set()},rectMode=false;
+const multiOn=()=>msel.n.size+msel.e.size>0;
+const isNSel=id=>(sel&&sel.kind==='node'&&sel.id===id)||msel.n.has(id);
+const isESel=id=>(sel&&sel.kind==='edge'&&sel.id===id)||msel.e.has(id);
+function refreshSel(){
+  nodesEl.querySelectorAll('.node').forEach(el=>el.classList.toggle('sel',isNSel(el.dataset.id)));
+  renderEdges();renderInsp();if(window.tableOn)markTableSel();
+}
+function select(kind,id,mode){msel={n:new Set(),e:new Set()};sel=kind?{kind,id}:null;if(mode)inspMode=mode;else if(kind)inspMode='view';refreshSel()}
+function setMulti(nodes,edges,add){
+  if(!add)msel={n:new Set(),e:new Set()};
+  else if(sel){(sel.kind==='node'?msel.n:msel.e).add(sel.id)}
+  nodes.forEach(id=>msel.n.add(id));edges.forEach(id=>msel.e.add(id));sel=null;
+  const tot=msel.n.size+msel.e.size;
+  if(tot===1){const k=msel.n.size?'node':'edge',id=[...(msel.n.size?msel.n:msel.e)][0];select(k,id);return}
+  refreshSel();
+}
+function toggleMulti(kind,id){
+  if(sel){(sel.kind==='node'?msel.n:msel.e).add(sel.id);sel=null}
+  const S=kind==='node'?msel.n:msel.e;S.has(id)?S.delete(id):S.add(id);
+  const tot=msel.n.size+msel.e.size;
+  if(tot===1){const k=msel.n.size?'node':'edge',x=[...(msel.n.size?msel.n:msel.e)][0];select(k,x);return}
+  if(!tot){select(null);return}
+  refreshSel();
+}
+function selectAll(){setMulti(P.nodes.filter(n=>!hiddenTypes.has(n.type)).map(n=>n.id),P.edges.map(e=>e.id),false)}
+function setRectMode(on){rectMode=on;$('#rectBtn').classList.toggle('on',on);stage.classList.toggle('rectmode',on);if(on)toast('Auswahlrechteck: auf der Fläche ziehen · ⇧ ergänzt die Auswahl')}
 
 /* ============ pointer interaction ============ */
 let drag=null;
+const selRect=document.createElement('div');selRect.id='selRect';selRect.hidden=true;stage.appendChild(selRect);
 stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
   if(e.button!==0&&e.button!==1)return;
-  const h=e.target.closest('.handle'),nEl=e.target.closest('.node'),eEl=e.target.closest('.eh,.el');
+  const h=e.target.closest('.handle'),nEl=e.target.closest('.node'),eEl=e.target.closest('.eh,.el'),addKey=e.shiftKey||e.metaKey||e.ctrlKey;
   if(h&&e.button===0){const n=nodeById(h.closest('.node').dataset.id);drag={type:'link',from:n.id};e.preventDefault();return}
   if(nEl&&e.button===0){const n=nodeById(nEl.dataset.id);const w=toWorld(e.clientX,e.clientY);
+    if(addKey){toggleMulti('node',n.id);e.preventDefault();return}
+    if(msel.n.has(n.id)&&msel.n.size>1){const ns=[...msel.n].map(nodeById).filter(Boolean);
+      drag={type:'group',ns,start:ns.map(m=>({x:m.x,y:m.y})),wx:w.x,wy:w.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY,anchor:n};e.preventDefault();return}
     drag={type:'node',n,el:nEl,ox:w.x-n.x,oy:w.y-n.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY};e.preventDefault();return}
-  if(eEl&&e.button===0){select('edge',eEl.dataset.id);return}
-  drag={type:'pan',sx:e.clientX,sy:e.clientY,vx:P.view.x,vy:P.view.y,moved:false};stage.classList.add('panning');e.preventDefault();
+  if(eEl&&e.button===0){if(addKey)toggleMulti('edge',eEl.dataset.id);else select('edge',eEl.dataset.id);return}
   if(document.activeElement&&document.activeElement.blur&&!e.target.closest('input,textarea,select'))document.activeElement.blur();
   try{window.getSelection().removeAllRanges()}catch(_){}
+  if(e.button===0&&(rectMode||e.shiftKey)){const r=stage.getBoundingClientRect();
+    drag={type:'rect',sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,add:e.shiftKey||e.metaKey,moved:false};e.preventDefault();return}
+  drag={type:'pan',sx:e.clientX,sy:e.clientY,vx:P.view.x,vy:P.view.y,moved:false};stage.classList.add('panning');e.preventDefault();
 });
 window.addEventListener('pointermove',e=>{
   if(!drag)return;
@@ -668,17 +713,100 @@ window.addEventListener('pointermove',e=>{
     const w=toWorld(e.clientX,e.clientY);drag.n.x=Math.round(w.x-drag.ox);drag.n.y=Math.round(w.y-drag.oy);
     if(e.shiftKey){drag.n.x=Math.round(drag.n.x/24)*24;drag.n.y=Math.round(drag.n.y/24)*24}
     drag.el.style.left=drag.n.x+'px';drag.el.style.top=drag.n.y+'px';renderEdges()}
+  else if(drag.type==='group'){if(!drag.moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<4)return;drag.moved=true;
+    const w=toWorld(e.clientX,e.clientY);let dx=w.x-drag.wx,dy=w.y-drag.wy;
+    if(e.shiftKey){const i=drag.ns.indexOf(drag.anchor),a=drag.start[i];dx=Math.round((a.x+dx)/24)*24-a.x;dy=Math.round((a.y+dy)/24)*24-a.y}
+    drag.ns.forEach((m,i)=>{m.x=Math.round(drag.start[i].x+dx);m.y=Math.round(drag.start[i].y+dy);const el=nodesEl.querySelector(`.node[data-id="${m.id}"]`);if(el){el.style.left=m.x+'px';el.style.top=m.y+'px';el.classList.add('dragging')}});
+    renderEdges()}
+  else if(drag.type==='rect'){const x0=Math.min(drag.sx,e.clientX),y0=Math.min(drag.sy,e.clientY),x1=Math.max(drag.sx,e.clientX),y1=Math.max(drag.sy,e.clientY);
+    if(x1-x0+y1-y0>4)drag.moved=true;if(!drag.moved)return;
+    Object.assign(selRect.style,{left:(x0-drag.ox)+'px',top:(y0-drag.oy)+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});selRect.hidden=false;
+    // Live-Vorschau
+    const a=toWorld(x0,y0),b=toWorld(x1,y1),hit=rectHits(a,b);
+    nodesEl.querySelectorAll('.node').forEach(el=>el.classList.toggle('pre',hit.n.includes(el.dataset.id)))}
   else if(drag.type==='link'){const a=center(nodeById(drag.from)),w=toWorld(e.clientX,e.clientY);tmpPath.setAttribute('d',`M${a.x},${a.y} L${w.x},${w.y}`)}
 });
+function rectHits(a,b){
+  const n=P.nodes.filter(m=>{if(hiddenTypes.has(m.type))return false;const s=sizeOf(m);return m.x<b.x&&m.x+s.w>a.x&&m.y<b.y&&m.y+s.h>a.y}).map(m=>m.id);
+  const ns=new Set(n);
+  const e=P.edges.filter(x=>{if(ns.has(x.from)&&ns.has(x.to))return true;const A=nodeById(x.from),B=nodeById(x.to);if(!A||!B)return false;
+    const p=center(A),q=center(B),mx=(p.x+q.x)/2,my=(p.y+q.y)/2;return mx>a.x&&mx<b.x&&my>a.y&&my<b.y}).map(x=>x.id);
+  return{n,e};
+}
 window.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;stage.classList.remove('panning');
-  if(d.type==='pan'){if(!d.moved&&sel)select(null);save()}
+  if(d.type==='pan'){if(!d.moved&&(sel||multiOn()))select(null);save()}
+  else if(d.type==='rect'){selRect.hidden=true;nodesEl.querySelectorAll('.node.pre').forEach(el=>el.classList.remove('pre'));
+    if(!d.moved){if(!d.add)select(null);return}
+    const a=toWorld(Math.min(d.sx,e.clientX),Math.min(d.sy,e.clientY)),b=toWorld(Math.max(d.sx,e.clientX),Math.max(d.sy,e.clientY)),hit=rectHits(a,b);
+    if(!hit.n.length&&!hit.e.length){if(!d.add)select(null);return}
+    setMulti(hit.n,hit.e,d.add)}
+  else if(d.type==='group'){nodesEl.querySelectorAll('.node.dragging').forEach(el=>el.classList.remove('dragging'));if(d.moved){pushHist(d.before);save()}else select('node',d.anchor.id)}
   else if(d.type==='node'){d.el.classList.remove('dragging');if(d.moved){pushHist(d.before);save()}else select('node',d.n.id)}
   else if(d.type==='link'){tmpPath.setAttribute('d','');
     const t=document.elementFromPoint(e.clientX,e.clientY),tEl=t&&t.closest('.node');
     if(tEl&&tEl.dataset.id!==d.from){const id='e_'+uid();change(()=>P.edges.push({id,from:d.from,to:tEl.dataset.id,label:''}));select('edge',id,'edit');setTimeout(()=>{const i=insp.querySelector('[data-ef=label]');i&&i.focus()},30)}
     else if(!tEl&&t&&t.closest('#stage')){const w=toWorld(e.clientX,e.clientY);const n=addNode(w.x-80,w.y-25,{type:nodeById(d.from).type});
       change(()=>P.edges.push({id:'e_'+uid(),from:d.from,to:n.id,label:''}));select('node',n.id,'edit');focusTitle()}}
+});
+
+/* ============ Sammel-Bearbeitung ============ */
+function bulkInsp(){
+  const N=[...msel.n].map(nodeById).filter(Boolean),E=[...msel.e].map(edgeById).filter(Boolean);
+  msel.n=new Set(N.map(n=>n.id));msel.e=new Set(E.map(e=>e.id));
+  const types=[...new Set(N.map(n=>n.type))],labels=[...new Set(E.map(e=>e.label||''))];
+  const nb=new Set(N.map(n=>n.id)),between=P.edges.filter(e=>nb.has(e.from)&&nb.has(e.to)&&!msel.e.has(e.id)).length;
+  let h=`<button class="ghost x" data-act="close" title="Auswahl aufheben (Esc)">✕</button>
+    <span class="chip" style="--c:var(--red)">Mehrfachauswahl</span><h2>${N.length} Knoten · ${E.length} Verbindung${E.length===1?'':'en'}</h2>`;
+  if(N.length){
+    h+=`<div class="fld"><label>Knoten · Typ für alle setzen</label><div class="row"><select data-bk="type"><option value="">${types.length===1?esc(typeOf(types[0]).name)+' (alle)':'— gemischt —'}</option>${P.types.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div></div>
+    ${N.length>1?`<div class="fld"><label>Ausrichten & verteilen</label><div class="algn">
+      <button data-al="left" title="Linke Kanten bündig">⇤ Links</button><button data-al="hc" title="Horizontal zentrieren">⇹ Mitte</button><button data-al="right" title="Rechte Kanten bündig">⇥ Rechts</button>
+      <button data-al="top" title="Oberkanten bündig">⤒ Oben</button><button data-al="vc" title="Vertikal zentrieren">⇳ Mitte</button><button data-al="bottom" title="Unterkanten bündig">⤓ Unten</button>
+      ${N.length>2?'<button data-al="dh" title="Gleiche Abstände horizontal">↔ Verteilen</button><button data-al="dv" title="Gleiche Abstände vertikal">↕ Verteilen</button>':''}</div></div>`:''}
+    ${between?`<div class="fld"><button data-bact="addbetween">+ ${between} Verbindung${between===1?'':'en'} zwischen diesen Knoten mit auswählen</button></div>`:''}`}
+  if(E.length){
+    h+=`<div class="fld"><label>Verbindungen · Beziehung für alle setzen</label><div class="row"><input type="text" id="bkLbl" list="lblList" placeholder="${labels.length===1?esc(labels[0]||'(ohne Beschriftung)'):'— gemischt —'}" style="flex:1"><button data-bact="setlbl">Übernehmen</button></div><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Richtung</label><div class="row"><button data-bact="one">→ Eine Richtung</button><button data-bact="both">↔ Beide</button><button data-bact="rev" title="Bei allen umkehren">⇄ Umkehren</button></div></div>`}
+  h+=`<div class="fld"><label>Ausgewählt</label><div class="bsel">${N.map(n=>`<a data-bgo="n:${n.id}" style="--c:${typeOf(n.type).color}" class="chipmini">${rich(n.title,true)}</a>`).join('')}
+      ${E.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<a data-bgo="e:${e.id}" class="bedge">${rich(plain(a.title),true)} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${rich(plain(b.title),true)}</a>`:''}).join('')}</div>
+    <div class="muted" style="font-size:11.5px;margin-top:6px">Klick entfernt ein Element aus der Auswahl · ⇧/⌘-Klick im Graph fügt hinzu oder entfernt</div></div>
+    <div class="btns">${N.length?`<button data-bact="dup">Knoten duplizieren</button>`:''}<button class="danger" data-bact="del">Auswahl löschen</button><button class="ghost" data-act="close">Aufheben</button></div>`;
+  insp.innerHTML=h;
+  const ts=insp.querySelector('[data-bk=type]');if(ts)ts.onchange=()=>{if(!ts.value)return;const v=ts.value;change(()=>N.forEach(n=>n.type=v))};
+  const bl=insp.querySelector('#bkLbl');if(bl)bl.onkeydown=ev=>{if(ev.key==='Enter')insp.querySelector('[data-bact=setlbl]').click()};
+}
+function alignNodes(how){
+  const N=[...msel.n].map(nodeById).filter(Boolean);if(N.length<2)return;measure();
+  const S=n=>sizeOf(n),L=Math.min(...N.map(n=>n.x)),R=Math.max(...N.map(n=>n.x+S(n).w)),T=Math.min(...N.map(n=>n.y)),B=Math.max(...N.map(n=>n.y+S(n).h));
+  change(()=>{
+    if(how==='left')N.forEach(n=>n.x=L);
+    if(how==='right')N.forEach(n=>n.x=R-S(n).w);
+    if(how==='hc')N.forEach(n=>n.x=Math.round((L+R)/2-S(n).w/2));
+    if(how==='top')N.forEach(n=>n.y=T);
+    if(how==='bottom')N.forEach(n=>n.y=B-S(n).h);
+    if(how==='vc')N.forEach(n=>n.y=Math.round((T+B)/2-S(n).h/2));
+    if(how==='dh'){const s=[...N].sort((a,b)=>a.x-b.x),tot=s.reduce((a,n)=>a+S(n).w,0),g=(R-L-tot)/(s.length-1);let x=L;s.forEach(n=>{n.x=Math.round(x);x+=S(n).w+g})}
+    if(how==='dv'){const s=[...N].sort((a,b)=>a.y-b.y),tot=s.reduce((a,n)=>a+S(n).h,0),g=(B-T-tot)/(s.length-1);let y=T;s.forEach(n=>{n.y=Math.round(y);y+=S(n).h+g})}
+  },true);
+}
+insp.addEventListener('click',ev=>{
+  if(!multiOn())return;
+  const al=ev.target.closest('[data-al]');if(al){alignNodes(al.dataset.al);return}
+  const bg=ev.target.closest('[data-bgo]');if(bg){const [k,id]=bg.dataset.bgo.split(':');toggleMulti(k==='n'?'node':'edge',id);return}
+  const b=ev.target.closest('[data-bact]');if(!b)return;
+  const N=[...msel.n].map(nodeById).filter(Boolean),E=[...msel.e].map(edgeById).filter(Boolean);
+  switch(b.dataset.bact){
+    case 'setlbl':{const v=$('#bkLbl').value.trim();change(()=>E.forEach(e=>e.label=v));toast(`Beziehung bei ${E.length} Verbindungen gesetzt`);break}
+    case 'one':change(()=>E.forEach(e=>e.both=false));break;
+    case 'both':change(()=>E.forEach(e=>e.both=true));break;
+    case 'rev':change(()=>E.forEach(e=>{if(!e.both){const f=e.from;e.from=e.to;e.to=f}}));break;
+    case 'addbetween':{const nb=new Set(N.map(n=>n.id));P.edges.forEach(e=>{if(nb.has(e.from)&&nb.has(e.to))msel.e.add(e.id)});refreshSel();break}
+    case 'dup':{const map=new Map(),copies=N.map(n=>{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+50,y:n.y+50});map.set(n.id,c.id);return c});
+      const ce=P.edges.filter(e=>map.has(e.from)&&map.has(e.to)).map(e=>Object.assign({},e,{id:'e_'+uid(),from:map.get(e.from),to:map.get(e.to)}));
+      change(()=>{P.nodes.push(...copies);P.edges.push(...ce)});setMulti(copies.map(c=>c.id),ce.map(e=>e.id),false);toast(`${copies.length} Knoten dupliziert`);break}
+    case 'del':deleteSel();break;
+  }
 });
 stage.addEventListener('dblclick',e=>{
   if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
@@ -698,7 +826,10 @@ $('#zOut').onclick=()=>{const r=stage.getBoundingClientRect();zoomAt(1/1.2,r.lef
 function addNode(x,y,extra){const n=Object.assign({id:'n_'+uid(),x:Math.round(x),y:Math.round(y),title:'Neuer Knoten',type:(P.types[0]||{}).id,formula:'',desc:'',img:null,imgW:220},extra||{});
   change(()=>P.nodes.push(n));return n}
 function focusTitle(){setTimeout(()=>{const i=insp.querySelector('[data-f=title]');if(i){i.focus();i.select()}},30)}
-function deleteSel(){if(!sel)return;
+function deleteSel(){
+  if(multiOn()){const ns=new Set(msel.n),es=new Set(msel.e),k=ns.size+es.size;
+    change(()=>{P.nodes=P.nodes.filter(n=>!ns.has(n.id));P.edges=P.edges.filter(e=>!es.has(e.id)&&!ns.has(e.from)&&!ns.has(e.to))});select(null);toast(`${k} Elemente gelöscht · ⌘Z macht es rückgängig`);return}
+  if(!sel)return;
   if(sel.kind==='node'){const id=sel.id;change(()=>{P.nodes=P.nodes.filter(n=>n.id!==id);P.edges=P.edges.filter(e=>e.from!==id&&e.to!==id)})}
   else{const id=sel.id;change(()=>{P.edges=P.edges.filter(e=>e.id!==id)})}
   select(null)}
@@ -938,6 +1069,8 @@ function onLayoutChange(e){const el=e.target;if(!el.dataset.k)return;
 /* ============ inspector ============ */
 const R=String.raw;
 function renderInsp(){
+  if(multiOn()){msel.n.forEach(id=>{if(!nodeById(id))msel.n.delete(id)});msel.e.forEach(id=>{if(!edgeById(id))msel.e.delete(id)})}
+  if(multiOn()){insp.classList.remove('hidden');bulkInsp();if(window.tableOn)markTableSel();return}
   if(!sel){insp.classList.add('hidden');return}
   const obj=sel.kind==='node'?nodeById(sel.id):edgeById(sel.id);
   if(!obj){sel=null;insp.classList.add('hidden');return}
@@ -1128,7 +1261,7 @@ function typesModal(){
 function refreshProjSel(){$('#projSel').innerHTML=projects.map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(p.name)}</option>`).join('')}
 function switchTo(p,doFit){
   P=p;P.images=P.images||{};P.opts=P.opts||{formula:true,image:true,desc:false};P.view=P.view||{x:400,y:300,k:1};
-  hist=[];fut=[];sel=null;hiddenTypes.clear();sizes.clear();
+  hist=[];fut=[];sel=null;msel={n:new Set(),e:new Set()};hiddenTypes.clear();sizes.clear();
   try{localStorage.setItem('wg_last',p.id)}catch(e){}
   refreshProjSel();applyView();render();if(doFit)requestAnimationFrame(()=>{measure();renderEdges();fit()});
 }
@@ -1261,6 +1394,7 @@ function helpModal(){
    <tr><td>Zoomen</td><td>Pinch · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + Scrollen · <kbd>F</kbd> einpassen</td></tr>
    <tr><td>Löschen / Undo</td><td><kbd>⌫</kbd> · <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td></tr>
    <tr><td>Tabelle</td><td><kbd>T</kbd> wechselt zwischen Graph und Tabelle (Begriffe, Relationen, Beziehungstypen) · Spaltenköpfe sortieren</td></tr>
+   <tr><td>Mehrfachauswahl</td><td><kbd>R</kbd> bzw. „⬚ Auswählen“ oder <kbd>⇧</kbd> + Ziehen = Auswahlrechteck · <kbd>⇧</kbd>/<kbd>⌘</kbd>-Klick fügt hinzu · <kbd>⌘A</kbd> alles</td></tr>
    <tr><td>Legende</td><td>Klick auf einen Typ blendet ihn aus</td></tr></table>
    <p class="muted" style="margin-top:12px"><b>LaTeX:</b> Formelfeld = eine Formel pro Zeile. In Titel, Text und Kanten: <code>$…$</code> inline, <code>$$…$$</code> abgesetzt.<br>
    Formel‑Engine: <b>${window.katex?'KaTeX (volle Unterstützung)':'eingebaut (Brüche, Indizes, Wurzeln, griech. Buchstaben, aligned, cases, Matrizen)'}</b>. Wenn die Datei mit Internetzugang geöffnet wird, lädt automatisch KaTeX.</p>`);
@@ -1268,7 +1402,7 @@ function helpModal(){
 
 /* ============ toolbar + keys ============ */
 $('#addNode').onclick=()=>{const c=viewCenter();const n=addNode(c.x-80,c.y-25);select('node',n.id,'edit');focusTitle()};
-$('#layoutBtn').onclick=autoLayout;
+$('#layoutBtn').onclick=autoLayout;$('#rectBtn').onclick=()=>setRectMode(!rectMode);
 $('#fitBtn').onclick=fit;
 $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
 $('#projBtn').onclick=projModal;$('#typesBtn').onclick=typesModal;$('#exportBtn').onclick=exportModal;$('#helpBtn').onclick=helpModal;
@@ -1278,14 +1412,16 @@ $('#projSel').onchange=e=>switchTo(projects.find(p=>p.id===e.target.value),true)
 [['tFormula','formula'],['tImage','image'],['tDesc','desc']].forEach(([id,k])=>$('#'+id).onchange=e=>{P.opts[k]=e.target.checked;save();render(true)});
 document.addEventListener('keydown',e=>{
   const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName),modal=!$('#modal').classList.contains('hidden');
-  if(e.key==='Escape'){if(modal)closeModal();else if(typing)ae.blur();else select(null);return}
+  if(e.key==='Escape'){if(modal)closeModal();else if(typing)ae.blur();else if(rectMode&&!sel&&!multiOn())setRectMode(false);else select(null);return}
   const mod=e.metaKey||e.ctrlKey;
+  if(mod&&!typing&&!modal&&!tableOn&&e.key.toLowerCase()==='a'){e.preventDefault();selectAll();return}
   if(mod&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
   if(typing||mod||modal)return;
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSel()}
   else if(e.key==='n'||e.key==='N'){e.preventDefault();$('#addNode').click()}
   else if(e.key==='t'||e.key==='T')setView(!tableOn);
+  else if((e.key==='r'||e.key==='R')&&!tableOn)setRectMode(!rectMode);
   else if((e.key==='f'||e.key==='F')&&!tableOn)fit();
   else if(e.key==='Enter'&&sel&&sel.kind==='node'){e.preventDefault();select('node',sel.id,'edit');focusTitle()}
 });
@@ -1305,7 +1441,7 @@ var tableOn=false;
 let tTab='nodes',tSort={k:'title',d:1},tvPending=null,dragCol=null,colMenu=false;
 const tv=$('#tableView');
 const plain=t=>(t||'').replace(/\$([^$]*)\$/g,'$1').replace(/\\(mathrm|text|mathit|mathbf)\{([^}]*)\}/g,'$2').replace(/[\\{}]/g,'');
-['#layoutBtn','#fitBtn','#tFormula','#tImage','#tDesc'].forEach(s=>{const el=$(s);(el.closest('.tog')||el).classList.add('gonly')});
+['#layoutBtn','#rectBtn','#fitBtn','#tFormula','#tImage','#tDesc'].forEach(s=>{const el=$(s);(el.closest('.tog')||el).classList.add('gonly')});
 function setView(table){
   tableOn=table;tv.hidden=!table;$('#vGraph').classList.toggle('on',!table);$('#vTable').classList.toggle('on',table);
   document.body.classList.toggle('table-mode',table);
@@ -1367,8 +1503,8 @@ function tableRows(q){
   return q?rows.filter(r=>(r.l+' '+r.es.map(e=>((nodeById(e.from)||{}).title||'')+' '+((nodeById(e.to)||{}).title||'')).join(' ')).toLowerCase().includes(q)):rows;
 }
 function markTableSel(){
-  tv.querySelectorAll('tr[data-nid]').forEach(r=>r.classList.toggle('sel',!!sel&&sel.kind==='node'&&r.dataset.nid===sel.id));
-  tv.querySelectorAll('tr[data-eid]').forEach(r=>r.classList.toggle('sel',!!sel&&sel.kind==='edge'&&r.dataset.eid===sel.id));
+  tv.querySelectorAll('tr[data-nid]').forEach(r=>r.classList.toggle('sel',isNSel(r.dataset.nid)));
+  tv.querySelectorAll('tr[data-eid]').forEach(r=>r.classList.toggle('sel',isESel(r.dataset.eid)));
   tv.classList.toggle('withInsp',!insp.classList.contains('hidden'));
 }
 function renderTable(){
