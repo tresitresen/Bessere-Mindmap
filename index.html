@@ -1023,7 +1023,7 @@ function layStress(I,L,o){
   const n=I.length,{D,adj}=bfsAll(I,L);
   const avg=I.reduce((s,it)=>s+it.r,0)/n,unit=o.edgeLen+avg*1.6;
   let maxD=1;D.forEach(r=>r.forEach(x=>{if(x<Infinity&&x>maxD)maxD=x}));
-  const far=maxD+1.5;
+  const far=Math.min(maxD+1,4);
   if(!o.keep){const ord=bfsOrder(I,adj),R=unit*Math.sqrt(n)*.6;
     ord.forEach((ix,k)=>{const a=k*2.399963,rr=R*Math.sqrt((k+.5)/n);I[ix].x=Math.cos(a)*rr;I[ix].y=Math.sin(a)*rr})}
   for(let it=0;it<350;it++){
@@ -1154,6 +1154,37 @@ function layCircle(I,L,o){
   const res=new Map();order.forEach(it=>{const st=(it.r*2+o.gap)/R;a+=st/2;res.set(it.key,{x:Math.cos(a)*R,y:Math.sin(a)*R});a+=st/2});
   return res;
 }
+/* --- Komponenten getrennt anordnen und kompakt packen, lose Karten als Raster --- */
+function layComponents(I,L,fn,o,algo){
+  const par=I.map((_,i)=>i),find=x=>par[x]===x?x:(par[x]=find(par[x]));
+  L.forEach(l=>{const a=find(l.s.i),b=find(l.t.i);if(a!==b)par[a]=b});
+  const groups=new Map();I.forEach((it,i)=>{const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(it)});
+  const comps=[],iso=[];
+  groups.forEach(g=>{if(g.length===1&&!g[0].deg)iso.push(g[0]);else comps.push(g)});
+  const gap=Math.max(60,(o.gap||30)*2.5),res=new Map(),boxes=[];
+  // zentraler Begriff (Radial) zuerst, sonst größte Komponente zuerst
+  comps.sort((a,b)=>{if(algo==='radial'&&o.center!=='auto'){const ia=a.some(it=>it.n.id===o.center),ib=b.some(it=>it.n.id===o.center);if(ia!==ib)return ia?-1:1}return b.length-a.length});
+  for(const g of comps){
+    const set=new Set(g),sub=L.filter(l=>set.has(l.s)&&set.has(l.t));g.forEach((it,k)=>it.i=k);
+    const r=fn(g,sub,o);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    g.forEach(it=>{const p=r.get(it.key);x0=Math.min(x0,p.x-it.w/2);x1=Math.max(x1,p.x+it.w/2);y0=Math.min(y0,p.y-it.h/2);y1=Math.max(y1,p.y+it.h/2)});
+    boxes.push({g,r,x0,y0,w:x1-x0,h:y1-y0})}
+  // Regal-Packung: Reihen bis zur Zielbreite
+  const area=boxes.reduce((s,b)=>s+(b.w+gap)*(b.h+gap),0),maxW=Math.max(boxes.length?boxes[0].w:0,Math.sqrt(area)*1.35);
+  let cx=0,cy=0,rowH=0,totalW=0;
+  for(const b of boxes){if(cx>0&&cx+b.w>maxW){cx=0;cy+=rowH+gap;rowH=0}
+    const dx=cx-b.x0,dy=cy-b.y0;b.g.forEach(it=>{const p=b.r.get(it.key);res.set(it.key,{x:p.x+dx,y:p.y+dy})});
+    cx+=b.w+gap;rowH=Math.max(rowH,b.h);totalW=Math.max(totalW,cx-gap)}
+  const bottom=boxes.length?cy+rowH:0;
+  if(iso.length){
+    iso.sort((a,b)=>typeOf(a.n.type).name.localeCompare(typeOf(b.n.type).name)||plain(a.n.title).localeCompare(plain(b.n.title),'de'));
+    const cw=Math.max(...iso.map(i=>i.w))+(o.gap||30),rh=Math.max(...iso.map(i=>i.h))+(o.gap||30)*.8;
+    const cols=Math.max(1,Math.min(iso.length,Math.round(Math.max(totalW,cw*Math.ceil(Math.sqrt(iso.length*1.6)))/cw)));
+    const startX=(totalW||cols*cw)/2-(Math.min(cols,iso.length)*cw)/2+cw/2,y=boxes.length?bottom+gap:0;
+    iso.forEach((it,k)=>res.set(it.key,{x:startX+(k%cols)*cw,y:y+rh/2+Math.floor(k/cols)*rh}))}
+  I.forEach((it,i)=>it.i=i);
+  return res;
+}
 /* --- Ausführen + animieren --- */
 let layAnim=0;
 function animateTo(I,res,shift){
@@ -1171,7 +1202,7 @@ function runLayout(){
   if(items.length<2)return toast('Zu wenige Karten zum Anordnen');
   const c0={x:items.reduce((s,i)=>s+i.x,0)/items.length,y:items.reduce((s,i)=>s+i.y,0)/items.length};
   const fn={stress:layStress,hier:layHier,force:layForce,radial:layRadial,type:layType,circle:layCircle}[L.algo]||layStress;
-  let res;try{res=fn(items,links,L[L.algo])}catch(err){console.error(err);return toast('Anordnen fehlgeschlagen: '+err.message)}
+  let res;try{res=['stress','force','radial','circle'].includes(L.algo)?layComponents(items,links,fn,L[L.algo],L.algo):fn(items,links,L[L.algo])}catch(err){console.error(err);return toast('Anordnen fehlgeschlagen: '+err.message)}
   let shift={x:0,y:0};
   if(only){let cx=0,cy=0;res.forEach(p=>{cx+=p.x;cy+=p.y});cx/=res.size;cy/=res.size;shift={x:c0.x-cx,y:c0.y-cy}}
   animateTo(items,res,shift);
