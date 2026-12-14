@@ -71,7 +71,7 @@ path.tmp{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:6 5}
 .node:hover .handle,.node.sel .handle{opacity:1}
 .handle:hover{transform:scale(1.2)}
 
-#legend{position:absolute;left:14px;bottom:62px;display:flex;flex-direction:column;gap:4px;background:rgba(255,253,248,.9);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px}
+#legend{position:absolute;left:14px;bottom:62px;display:flex;flex-direction:column;gap:4px;max-height:calc(100% - 140px);overflow:auto;min-width:150px;background:rgba(255,253,248,.9);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px}
 #legend:empty{display:none}
 #legend .lg{display:flex;align-items:center;gap:7px;cursor:pointer;padding:1px 3px;border-radius:3px}
 #legend .lg:hover{background:rgba(27,35,64,.06)}
@@ -185,6 +185,22 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
+/* Legende einklappbar + Vorschlagsliste */
+.lg-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;margin:-2px -3px 0;padding:1px 3px;border-radius:3px}
+.lg-head:hover{background:rgba(27,35,64,.06)}
+.lg-head b{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.lg-head .lg-tog{margin-left:auto;color:var(--mut)}
+.lg-hid{font:10px var(--mono);color:var(--red)}
+#legend.coll{min-width:0;padding:5px 9px}
+#legend .lg-rel{cursor:pointer}
+#legend .lg-all{font-size:11px;color:var(--blue);cursor:pointer;margin-top:4px;text-decoration:underline}
+#sugg{position:fixed;z-index:50;background:var(--card);border:1.5px solid var(--ink);border-radius:5px;box-shadow:4px 4px 0 rgba(27,35,64,.18);max-height:240px;overflow:auto;padding:3px;font-size:13px}
+#sugg[hidden]{display:none}
+#sugg .sg{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:3px;cursor:pointer;font-family:var(--serif);font-style:italic}
+#sugg .sg:hover,#sugg .sg.on{background:#f3efe3}
+#sugg .sg i{width:14px;height:0;border-top:3px solid var(--c);flex:0 0 auto}
+#sugg .sg small{margin-left:auto;color:var(--mut);font-size:11px;font-style:normal;font-family:var(--sans);white-space:nowrap}
+.nd p,.view-d p,.td p,.prev p{white-space:normal}
 /* Aufgeteilte Knoten: alle Karten gleichwertig */
 .node.split{border-style:dashed;border-top-style:solid}
 .ibadge{position:absolute;bottom:-11px;right:10px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;background:var(--card);color:var(--ink);border:1.2px dashed var(--ink);border-radius:3px;padding:3px 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
@@ -358,7 +374,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
     </div>
     <div class="right">
       <input id="search" type="search" placeholder="Suchen… (Enter springt)">
-      <button id="typesBtn">Typen</button>
+      <button id="typesBtn" title="Knotentypen und Beziehungen verwalten">Typen &amp; Beziehungen</button>
       <button id="exportBtn">Export</button>
       <button id="pdfBtn" class="primary" title="Aktuellen Graphen als PDF speichern">⬇ PDF</button>
       <button id="importBtn">Import</button>
@@ -527,7 +543,7 @@ function rich(text,inline){
   if(inline)out=fmt(t);
   else{
     const lines=t.split('\n');let html='',inList=false,para=[];
-    const flush=()=>{if(para.length){html+=`<p>${fmt(para.join(' '))}</p>`;para=[]}};
+    const flush=()=>{if(para.length){html+=`<p>${fmt(para.join('<br>'))}</p>`;para=[]}};
     for(const ln of lines){
       const L=ln.trim();
       if(/^[-*•]\s+/.test(L)){flush();if(!inList){html+='<ul>';inList=true}html+=`<li>${fmt(L.replace(/^[-*•]\s+/,''))}</li>`;continue}
@@ -658,7 +674,7 @@ function clip(C,S,tx,ty){const dx=tx-C.x,dy=ty-C.y;if(!dx&&!dy)return C;const hw
 function renderEdges(){
   let svg='',lab='';const usedCols=new Set();
   for(const e of P.edges){
-    const a=nodeById(e.from),b=nodeById(e.to);if(!a||!b||hiddenTypes.has(a.type)||hiddenTypes.has(b.type))continue;
+    const a=nodeById(e.from),b=nodeById(e.to);if(!a||!b||hiddenTypes.has(a.type)||hiddenTypes.has(b.type)||hiddenRels.has(e.label||''))continue;
     const A=centerI(a,e.fi),B=centerI(b,e.ti);
     const rev=P.edges.some(f=>f.from===e.to&&f.to===e.from&&(f.fi||'')===(e.ti||'')&&(f.ti||'')===(e.fi||''))?22:0;
     const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
@@ -675,13 +691,25 @@ function renderEdges(){
   const defs=[...usedCols].map(c=>`<marker id="ar_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('');
   edgeG.innerHTML=`<defs>${defs}</defs>`+svg;labelsEl.innerHTML=lab;
 }
+var hiddenRels=new Set();
 function renderLegend(){
-  const used=new Set(P.nodes.map(n=>n.type));
-  $('#legend').innerHTML=P.types.filter(t=>used.has(t.id)).map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('')
-    +(()=>{const ls=[...new Set(P.edges.map(e=>e.label||''))].filter(l=>relColor(l)!==REL_DEFAULT);
-      return ls.length?`<div class="lg-sep">Beziehungen</div>`+ls.map(l=>`<div class="lg lg-rel" style="--c:${relColor(l)}"><i></i>${l?rich(l,true):'<span class="muted">ohne Beschriftung</span>'}</div>`).join(''):''})();
+  const used=new Set(P.nodes.map(n=>n.type)),coll=!!P.opts.legendCollapsed;
+  const ts=P.types.filter(t=>used.has(t.id)),ls=[...new Set(P.edges.map(e=>e.label||''))].sort((a,b)=>a.localeCompare(b,'de'));
+  if(!ts.length&&!ls.length){$('#legend').innerHTML='';return}
+  const hid=[...ts.filter(t=>hiddenTypes.has(t.id)),...ls.filter(l=>hiddenRels.has(l))].length;
+  let h=`<div class="lg-head" data-lcoll title="${coll?'Ausklappen':'Einklappen'}"><b>Legende</b>${hid?`<span class="lg-hid">${hid} ausgeblendet</span>`:''}<span class="lg-tog">${coll?'▸':'▾'}</span></div>`;
+  if(!coll){
+    if(ts.length)h+=`<div class="lg-sep">Typen</div>`+ts.map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('');
+    if(ls.length)h+=`<div class="lg-sep">Beziehungen</div>`+ls.map(l=>`<div class="lg lg-rel${hiddenRels.has(l)?' off':''}" data-r="${esc(l)}" title="Ein-/Ausblenden" style="--c:${relColor(l)}"><i></i>${l?rich(l,true):'<span class="muted">ohne Beschriftung</span>'}</div>`).join('');
+    if(hid)h+=`<div class="lg-all" data-lall>Alle einblenden</div>`}
+  $('#legend').innerHTML=h;$('#legend').classList.toggle('coll',coll);
 }
-$('#legend').addEventListener('click',e=>{const l=e.target.closest('.lg');if(!l)return;const t=l.dataset.t;hiddenTypes.has(t)?hiddenTypes.delete(t):hiddenTypes.add(t);render(true)});
+$('#legend').addEventListener('click',e=>{
+  if(e.target.closest('[data-lcoll]')){P.opts.legendCollapsed=!P.opts.legendCollapsed;save();renderLegend();return}
+  if(e.target.closest('[data-lall]')){hiddenTypes.clear();hiddenRels.clear();render(true);return}
+  const l=e.target.closest('.lg');if(!l)return;
+  if(l.dataset.r!==undefined){const r=l.dataset.r;hiddenRels.has(r)?hiddenRels.delete(r):hiddenRels.add(r);renderEdges();renderLegend();return}
+  const t=l.dataset.t;hiddenTypes.has(t)?hiddenTypes.delete(t):hiddenTypes.add(t);render(true)});
 function applySearch(){
   const q=$('#search').value.trim().toLowerCase();
   nodesEl.querySelectorAll('.node').forEach(el=>{el.classList.remove('hit','dim');if(!q)return;const n=nodeById(el.dataset.id);
@@ -802,7 +830,7 @@ function bulkInsp(){
       ${N.length>2?'<button data-al="dh" title="Gleiche Abstände horizontal">↔ Verteilen</button><button data-al="dv" title="Gleiche Abstände vertikal">↕ Verteilen</button>':''}</div></div>`:''}
     ${between?`<div class="fld"><button data-bact="addbetween">+ ${between} Verbindung${between===1?'':'en'} zwischen diesen Knoten mit auswählen</button></div>`:''}`}
   if(E.length){
-    h+=`<div class="fld"><label>Verbindungen · Beziehung für alle setzen</label><div class="row"><input type="text" id="bkLbl" list="lblList" placeholder="${labels.length===1?esc(labels[0]||'(ohne Beschriftung)'):'— gemischt —'}" style="flex:1"><button data-bact="setlbl">Übernehmen</button></div><datalist id="lblList">${labelList()}</datalist></div>
+    h+=`<div class="fld"><label>Verbindungen · Beziehung für alle setzen</label><div class="row"><input type="text" id="bkLbl" data-sugg placeholder="${labels.length===1?esc(labels[0]||'(ohne Beschriftung)'):'— gemischt —'}" style="flex:1"><button data-bact="setlbl">Übernehmen</button></div><datalist id="lblList">${labelList()}</datalist></div>
     <div class="fld"><label>Richtung</label><div class="row"><button data-bact="one">→ Eine Richtung</button><button data-bact="both">↔ Beide</button><button data-bact="rev" title="Bei allen umkehren">⇄ Umkehren</button></div></div>`}
   h+=`<div class="fld"><label>Ausgewählt</label><div class="bsel">${N.map(n=>`<a data-bgo="n:${n.id}" style="--c:${typeOf(n.type).color}" class="chipmini">${rich(n.title,true)}</a>`).join('')}
       ${E.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<a data-bgo="e:${e.id}" class="bedge">${rich(plain(a.title),true)} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${rich(plain(b.title),true)}</a>`:''}).join('')}</div>
@@ -1147,12 +1175,12 @@ function nodeInsp(n){
   }else{
     const others=P.nodes.filter(o=>o.id!==n.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
     h+=`<div class="fld"><label>Titel <span style="text-transform:none">($…$ für Formeln)</span></label><input type="text" data-f="title" value="${esc(n.title)}"></div>
-    <div class="fld"><label>Typ</label><div class="row"><select data-f="type">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="types" title="Typen verwalten">⚙</button></div></div>
+    <div class="fld"><label>Typ</label><div class="row"><select data-f="type">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="types" title="Typen & Beziehungen verwalten">⚙</button></div></div>
     <div class="fld"><label>Formeln · LaTeX, eine pro Zeile</label><textarea class="code" data-f="formula" rows="3" placeholder="E = mc^2&#10;\int_a^b f(x)\,\mathrm{d}x">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
     <div class="fld"><label>Bild</label>${n.img&&P.images[n.img]?`<div class="imgbox"><img src="${P.images[n.img]}" alt=""><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">Ersetzen</button><button class="ghost" data-act="rmimg">Entfernen</button></div></div>`
       :`<div class="drop" data-act="pickimg">Bild hierher ziehen, <b>⌘V</b> zum Einfügen<br>oder klicken zum Auswählen</div>`}</div>
     <div class="fld"><label>Beschreibung · Markdown + $inline$ / $$Block$$</label><textarea data-f="desc" rows="6" placeholder="**Fett**, *kursiv*, - Liste, Formel inline: $a^2 + b^2 = c^2$">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
-    <div class="fld"><label>Verbindung hinzufügen</label><div class="row"><input type="text" id="newLbl" list="lblList" placeholder="Beziehung, z.B. gehört zu" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Verbindung hinzufügen</label><div class="row"><input type="text" id="newLbl" data-sugg placeholder="Beziehung, z.B. gehört zu" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
     <div class="fld"><label>Bestehende Verbindungen</label><ul class="conns">${conns||'<li class="muted">Keine</li>'}</ul></div>
     <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Knoten löschen</button></div>`;
   }
@@ -1179,7 +1207,7 @@ function edgeInsp(e){
     ${(b.inst||[]).length?`<div class="row"><span class="muted" style="flex:0 0 auto">${rich(b.title,true)}:</span>${dockSel(b,'ti',e.ti)}</div>`:''}</div>`:'';
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:#3a4466">Verbindung</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
-    <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" list="lblList" value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
+    <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" data-sugg value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
     ${dock}<div class="fld"><label>Rückwärts-Beschriftung <span style="text-transform:none">(so liest es sich bei „${esc(plain(b.title))}“)</span></label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
       <div class="muted" style="margin-top:5px;font-size:12px">Bei ${rich(a.title,true)}: → <i>${rich(e.label||'—',true)}</i> ${rich(b.title,true)}<br>Bei ${rich(b.title,true)}: ${relInv(e.label)?`→ <i>${rich(relInv(e.label),true)}</i>`:`← <i>${rich(e.label||'—',true)}</i>`} ${rich(a.title,true)}<br>Gilt für alle Verbindungen „${esc(e.label||'')}“.</div></div>
     <div class="fld"><label>Farbe dieses Beziehungstyps <span style="text-transform:none">(gilt für alle „${esc(e.label||'ohne Beschriftung')}“)</span></label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
@@ -1336,23 +1364,43 @@ function closeModal(){$('#modal').classList.add('hidden');const f=modalClose;mod
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-mx]'))closeModal()});
 const mbox=()=>$('#modal .box');
 
-function typesModal(){
-  const before=snap();
-  const draw=()=>{openModal(`<h3>Knotentypen</h3><table>${P.types.map(t=>`<tr><td style="width:44px"><input type="color" data-tc="${t.id}" value="${t.color}"></td><td><input type="text" data-tn="${t.id}" value="${esc(t.name)}" style="width:100%;border:1.5px solid var(--line);border-radius:4px;padding:5px 8px"></td><td class="muted" style="width:70px">${P.nodes.filter(n=>n.type===t.id).length} Knoten</td><td style="width:36px"><button class="ghost" data-td="${t.id}" title="Löschen">×</button></td></tr>`).join('')}</table>
-      <div class="btns"><button data-tadd>+ Typ hinzufügen</button><button class="primary" data-mx>Fertig</button></div>`,()=>{pushHist(before);save();render()});
+function renameRel(old,nw){const c=(P.relColors||{})[old],iv=relInv(old);P.edges.forEach(e=>{if((e.label||'')===old)e.label=nw});
+  if(c){setRelColor(old,null);setRelColor(nw,c)}if(iv){setRelInv(old,'');setRelInv(nw,iv)}if(hiddenRels.has(old)){hiddenRels.delete(old);hiddenRels.add(nw)}}
+function typesModal(tab){
+  const before=snap();let cur=tab||typesModal.last||'types';
+  const inp='style="width:100%;border:1.5px solid var(--line);border-radius:4px;padding:5px 8px;background:#fff"';
+  const draw=()=>{typesModal.last=cur;
+    const rels=[...new Set(P.edges.map(e=>e.label||''))].sort((a,b)=>a.localeCompare(b,'de'));
+    const body=cur==='types'
+      ?`<table>${P.types.map(t=>`<tr><td style="width:44px"><input type="color" data-tc="${t.id}" value="${t.color}"></td><td><input type="text" data-tn="${t.id}" value="${esc(t.name)}" ${inp}></td><td class="muted" style="width:70px">${P.nodes.filter(n=>n.type===t.id).length} Knoten</td><td style="width:36px"><button class="ghost" data-td="${t.id}" title="Löschen">×</button></td></tr>`).join('')}</table>
+        <div class="btns"><button data-tadd>+ Typ hinzufügen</button><button class="primary" data-mx>Fertig</button></div>`
+      :(rels.length?`<table><tr class="muted" style="font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em"><td></td><td>Beziehung</td><td>Rückwärts</td><td>Anzahl</td><td></td></tr>
+        ${rels.map(l=>`<tr><td style="width:44px"><input type="color" data-rc2="${esc(l)}" value="${relColor(l)}"></td>
+          <td><input type="text" data-rn="${esc(l)}" value="${esc(l)}" placeholder="(ohne Beschriftung)" ${inp}></td>
+          <td><input type="text" data-ri="${esc(l)}" value="${esc(relInv(l))}" placeholder="z.B. hat Instanz" ${l?'':'disabled'} ${inp}></td>
+          <td class="muted" style="width:56px;text-align:right">${P.edges.filter(e=>(e.label||'')===l).length}×</td>
+          <td style="width:36px"><button class="ghost" data-rh="${esc(l)}" title="${hiddenRels.has(l)?'Einblenden':'Ausblenden'}">${hiddenRels.has(l)?'◌':'◉'}</button></td></tr>`).join('')}</table>
+        <p class="muted" style="font-size:12px">Umbenennen ändert alle zugehörigen Verbindungen · Rückwärts = so liest es sich beim Zielbegriff</p>`
+        :'<p class="muted">Noch keine Verbindungen vorhanden.</p>')+`<div class="btns"><button class="primary" data-mx>Fertig</button></div>`;
+    openModal(`<h3>Typen & Beziehungen</h3><div class="seg pseg" style="margin-bottom:14px"><button data-tm="types" class="${cur==='types'?'on':''}">Knotentypen</button><button data-tm="rels" class="${cur==='rels'?'on':''}">Beziehungen</button></div>${body}`,()=>{pushHist(before);save();render()});
     const b=mbox();
+    b.querySelectorAll('[data-tm]').forEach(x=>x.onclick=()=>{cur=x.dataset.tm;modalClose=null;draw()});
     b.querySelectorAll('[data-tc]').forEach(i=>i.oninput=()=>{P.types.find(t=>t.id===i.dataset.tc).color=i.value;render(true)});
     b.querySelectorAll('[data-tn]').forEach(i=>i.oninput=()=>{P.types.find(t=>t.id===i.dataset.tn).name=i.value;render(true)});
     b.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{if(P.types.length<2)return toast('Mindestens ein Typ nötig');const id=x.dataset.td;
       P.types=P.types.filter(t=>t.id!==id);P.nodes.forEach(n=>{if(n.type===id)n.type=P.types[0].id});render(true);modalClose=null;draw()});
-    b.querySelector('[data-tadd]').onclick=()=>{const cols=['#0f766e','#be185d','#4d7c0f','#c2410c','#0369a1','#6d28d9'];P.types.push({id:'t_'+uid(),name:'Neuer Typ',color:cols[P.types.length%cols.length]});modalClose=null;draw()};
+    const ta=b.querySelector('[data-tadd]');if(ta)ta.onclick=()=>{const cols=['#0f766e','#be185d','#4d7c0f','#c2410c','#0369a1','#6d28d9'];P.types.push({id:'t_'+uid(),name:'Neuer Typ',color:cols[P.types.length%cols.length]});modalClose=null;draw()};
+    b.querySelectorAll('[data-rc2]').forEach(i=>i.oninput=()=>{setRelColor(i.dataset.rc2,i.value);renderEdges();renderLegend()});
+    b.querySelectorAll('[data-rn]').forEach(i=>{i.onchange=()=>{const old=i.dataset.rn,nw=i.value.trim();if(nw===old)return;renameRel(old,nw);render(true);modalClose=null;draw()};i.onkeydown=ev=>{if(ev.key==='Enter')i.blur()}});
+    b.querySelectorAll('[data-ri]').forEach(i=>{i.onchange=()=>{setRelInv(i.dataset.ri,i.value);render(true)};i.onkeydown=ev=>{if(ev.key==='Enter')i.blur()}});
+    b.querySelectorAll('[data-rh]').forEach(x=>x.onclick=()=>{const l=x.dataset.rh;hiddenRels.has(l)?hiddenRels.delete(l):hiddenRels.add(l);renderEdges();renderLegend();modalClose=null;draw()});
   };
   draw();
 }
 function refreshProjSel(){$('#projSel').innerHTML=projects.map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(p.name)}</option>`).join('')}
 function switchTo(p,doFit){
   P=p;P.images=P.images||{};P.opts=P.opts||{formula:true,image:true,desc:false};P.view=P.view||{x:400,y:300,k:1};
-  hist=[];fut=[];sel=null;msel={n:new Set(),e:new Set()};hiddenTypes.clear();sizes.clear();
+  hist=[];fut=[];sel=null;msel={n:new Set(),e:new Set()};hiddenTypes.clear();hiddenRels.clear();sizes.clear();
   try{localStorage.setItem('wg_last',p.id)}catch(e){}
   refreshProjSel();applyView();render();if(doFit)requestAnimationFrame(()=>{measure();renderEdges();fit()});
 }
@@ -1492,6 +1540,36 @@ function helpModal(){
    Formel‑Engine: <b>${window.katex?'KaTeX (volle Unterstützung)':'eingebaut (Brüche, Indizes, Wurzeln, griech. Buchstaben, aligned, cases, Matrizen)'}</b>. Wenn die Datei mit Internetzugang geöffnet wird, lädt automatisch KaTeX.</p>`);
 }
 
+/* ============ Vorschlagsliste für Beziehungen (ersetzt das native Auswahlmenü) ============ */
+const sugg=document.createElement('div');sugg.id='sugg';sugg.hidden=true;document.body.appendChild(sugg);
+let suggFor=null,suggIdx=-1;
+function suggItems(q){const all=[...new Set(P.edges.map(e=>e.label).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  q=(q||'').trim().toLowerCase();return q?all.filter(l=>l.toLowerCase().includes(q)&&l.toLowerCase()!==q):all}
+function suggShow(inp){
+  const items=suggItems(inp.value);suggFor=inp;
+  if(!items.length){sugg.hidden=true;return}
+  suggIdx=Math.min(suggIdx,items.length-1);
+  sugg.innerHTML=items.map((l,i)=>`<div class="sg${i===suggIdx?' on':''}" data-sv="${esc(l)}"><i style="--c:${relColor(l)}"></i><span>${rich(l,true)}</span>${relInv(l)?`<small>↺ ${rich(relInv(l),true)}</small>`:''}</div>`).join('');
+  const r=inp.getBoundingClientRect();
+  Object.assign(sugg.style,{left:r.left+'px',top:(r.bottom+3)+'px',minWidth:Math.max(180,r.width)+'px'});sugg.hidden=false;
+  const sb=sugg.getBoundingClientRect();if(sb.bottom>innerHeight-8)sugg.style.top=(r.top-sb.height-3)+'px';
+}
+function suggHide(){sugg.hidden=true;suggFor=null;suggIdx=-1}
+function suggPick(v){const inp=suggFor;if(!inp)return;inp.value=v;suggHide();
+  inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus()}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input[data-sugg]')){suggIdx=-1;suggShow(e.target)}});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[data-sugg]')&&e.isTrusted){suggIdx=-1;suggShow(e.target)}},true);
+document.addEventListener('focusout',e=>{if(e.target===suggFor)setTimeout(()=>{if(document.activeElement!==suggFor)suggHide()},120)});
+sugg.addEventListener('mousedown',e=>{e.preventDefault();const it=e.target.closest('[data-sv]');if(it)suggPick(it.dataset.sv)});
+document.addEventListener('keydown',e=>{
+  if(!suggFor||sugg.hidden||e.target!==suggFor)return;const n=sugg.querySelectorAll('.sg').length;
+  if(e.key==='ArrowDown'){e.preventDefault();suggIdx=(suggIdx+1)%n;suggShow(suggFor)}
+  else if(e.key==='ArrowUp'){e.preventDefault();suggIdx=(suggIdx-1+n)%n;suggShow(suggFor)}
+  else if(e.key==='Enter'&&suggIdx>=0){e.preventDefault();e.stopImmediatePropagation();suggPick(sugg.querySelectorAll('.sg')[suggIdx].dataset.sv)}
+  else if(e.key==='Escape'){e.stopImmediatePropagation();suggHide()}
+},true);
+window.addEventListener('scroll',()=>{if(suggFor)suggShow(suggFor)},true);
+
 /* ============ toolbar + keys ============ */
 $('#addNode').onclick=()=>{const c=viewCenter();const n=addNode(c.x-80,c.y-25);select('node',n.id,'edit');focusTitle()};
 $('#layoutBtn').onclick=autoLayout;$('#rectBtn').onclick=()=>setRectMode(!rectMode);
@@ -1565,7 +1643,7 @@ const COLS={
   rels:{
     from:{l:'Von',sort:r=>plain(r.a.title),cell:r=>ecSel('data-ef2="from"',nodeOpts(r.e.from),chip(r.a))},
     dir:{l:'Richtung',sort:r=>r.e.both?1:0,cell:r=>`<button class="dirbtn${r.e.both?' on':''}" data-tdir="${r.e.id}" title="Klicken: zwischen → und ↔ umschalten">${r.e.both?'↔':'→'}</button>`},
-    label:{l:'Beziehung',sort:r=>r.e.label||'',cell:r=>ecText('data-ef2="label" list="tvLbl"',r.e.label,r.e.label?`<span class="lbl">${rich(r.e.label,true)}</span>`:'','—')},
+    label:{l:'Beziehung',sort:r=>r.e.label||'',cell:r=>ecText('data-ef2="label" data-sugg',r.e.label,r.e.label?`<span class="lbl">${rich(r.e.label,true)}</span>`:'','—')},
     to:{l:'Nach',sort:r=>plain(r.b.title),cell:r=>ecSel('data-ef2="to"',nodeOpts(r.e.to),chip(r.b))},
     ftype:{l:'Typ (Von)',on:false,sort:r=>typeOf(r.a.type).name,cell:r=>typeTag(r.a)},
     ttype:{l:'Typ (Nach)',on:false,sort:r=>typeOf(r.b.type).name,cell:r=>typeTag(r.b)},
@@ -1614,7 +1692,7 @@ function renderTable(){
     ${colMenu?`<div class="colmenu"><div class="muted" style="margin-bottom:6px">Ein-/ausblenden und anordnen. Spaltenköpfe lassen sich auch per Drag & Drop verschieben.</div>
       ${cfg.map((c,i)=>`<div class="ci"><label><input type="checkbox" data-colon="${c.k}"${c.on?' checked':''}>${def[c.k].l}</label><button class="ghost" data-colmv="${c.k}" data-dir="-1"${i===0?' disabled':''}>↑</button><button class="ghost" data-colmv="${c.k}" data-dir="1"${i===cfg.length-1?' disabled':''}>↓</button></div>`).join('')}
       <div class="btns" style="margin-top:8px"><button class="ghost" data-tact="colreset">Zurücksetzen</button><button class="primary" data-tact="cols">Fertig</button></div></div>`:''}</div>`;
-  if(tTab==='rels')h+=`<div class="relbar"><b style="font-family:var(--serif)">Neue Relation</b><select id="nrFrom">${nodeOpts()}</select><select id="nrDir" title="Richtung" style="min-width:56px"><option value="one">→</option><option value="both">↔</option></select><input type="text" id="nrLbl" list="tvLbl" placeholder="Beziehung, z.B. gehört zu"><select id="nrTo">${nodeOpts()}</select><button data-tact="addrel">+ Hinzufügen</button></div>`;
+  if(tTab==='rels')h+=`<div class="relbar"><b style="font-family:var(--serif)">Neue Relation</b><select id="nrFrom">${nodeOpts()}</select><select id="nrDir" title="Richtung" style="min-width:56px"><option value="one">→</option><option value="both">↔</option></select><input type="text" id="nrLbl" data-sugg placeholder="Beziehung, z.B. gehört zu"><select id="nrTo">${nodeOpts()}</select><button data-tact="addrel">+ Hinzufügen</button></div>`;
   if(tTab==='types')h+=`<p class="muted" style="margin:0 0 10px">Umbenennen ändert die Beschriftung bei <b>allen</b> zugehörigen Verbindungen.</p>`;
   const acts=r=>tTab==='nodes'?`<button class="ghost" data-show="${r.n.id}" title="Im Graph zeigen">◎</button><button class="ghost" data-open="${r.n.id}" title="Bearbeiten">✎</button>`
     :tTab==='rels'?`<button class="ghost" data-rev="${r.e.id}" title="Richtung umkehren">⇄</button><button class="ghost" data-rme="${r.e.id}" title="Löschen">×</button>`:'';
