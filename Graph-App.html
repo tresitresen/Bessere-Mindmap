@@ -185,6 +185,21 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
+/* Ableger */
+.node.inst{border-style:dashed;border-top-style:solid;background:#fffefb}
+.ibadge{position:absolute;top:-13px;right:10px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;background:var(--card);color:var(--ink);border:1.2px dashed var(--ink);border-radius:3px;padding:3px 6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibadge.main{border-style:solid;color:var(--mut)}
+.node.twin{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),3px 3px 0 rgba(27,35,64,.16)}
+.node.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{box-shadow:3px 3px 0 rgba(27,35,64,.16)}30%{box-shadow:0 0 0 7px rgba(217,72,28,.45)}}
+.conns li.cgrp{margin-top:8px;padding:5px 6px;background:#f3efe3;border:none;border-radius:4px;font-size:12px;gap:6px}
+.conns li.cgrp:first-child{margin-top:0}
+.conns li.cgrp b{font-family:var(--mono);font-size:11px;letter-spacing:.03em}
+.conns .cg-act{margin-left:auto;display:flex;gap:0}
+.conns .cg-act button{margin-left:0;padding:0 5px}
+.conns li.cg-empty{font-size:12px;padding-left:10px}
+.mvsel{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:3px;background:#fff;padding:1px 3px;max-width:110px}
+.mvsel+button{margin-left:2px!important}
 /* Mehrfachauswahl */
 #rectBtn.on{background:var(--red);border-color:var(--red);color:#fff}
 #stage.rectmode{cursor:crosshair}
@@ -566,6 +581,11 @@ const edgeById=id=>P.edges.find(e=>e.id===id);
 const typeOf=id=>P.types.find(t=>t.id===id)||P.types[0]||{id:'',name:'—',color:'#555'};
 const sizeOf=n=>sizes.get(n.id)||{w:180,h:60};
 const center=n=>{const s=sizeOf(n);return{x:n.x+s.w/2,y:n.y+s.h/2}};
+/* Ableger: zusätzliche Karten desselben Knotens */
+const instOf=(n,iid)=>iid&&n&&n.inst?n.inst.find(i=>i.id===iid)||null:null;
+const centerI=(n,iid)=>{const p=instOf(n,iid)||n,s=sizeOf(n);return{x:p.x+s.w/2,y:p.y+s.h/2}};
+const cardsOf=n=>[{id:null,name:'Hauptkarte',x:n.x,y:n.y},...(n.inst||[])];
+const endInst=(e,nid)=>(e.from===nid?e.fi:e.ti)||null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ============ view ============ */
@@ -582,7 +602,7 @@ function zoomAt(f,cx,cy){const r=stage.getBoundingClientRect(),v=P.view;const k=
 function fit(){
   if(!P.nodes.length){P.view={x:stage.clientWidth/2,y:stage.clientHeight/2,k:1};applyView();return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const n of P.nodes){const s=sizeOf(n);x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+s.w);y1=Math.max(y1,n.y+s.h)}
+  for(const n of P.nodes){const s=sizeOf(n);for(const c of cardsOf(n)){x0=Math.min(x0,c.x);y0=Math.min(y0,c.y);x1=Math.max(x1,c.x+s.w);y1=Math.max(y1,c.y+s.h)}}
   const W=stage.clientWidth-(insp.classList.contains('hidden')?0:430),H=stage.clientHeight-70;
   const k=Math.min(1.4,Math.max(.12,Math.min(W/(x1-x0+100),H/(y1-y0+100))));
   P.view={k,x:W/2-(x0+x1)/2*k,y:(H/2)-(y0+y1)/2*k+10};applyView();save();
@@ -590,32 +610,40 @@ function fit(){
 function viewCenter(){const r=stage.getBoundingClientRect();return toWorld(r.left+r.width/2-(insp.classList.contains('hidden')?0:200),r.top+r.height/2)}
 
 /* ============ rendering ============ */
-function nodeHTML(n){
-  const t=typeOf(n.type),o=P.opts;
+function nodeHTML(n,inst){
+  const t=typeOf(n.type),o=P.opts,k=(n.inst||[]).length;
   let h=`<div class="tab">${esc(t.name)}</div><div class="nt">${rich(n.title||'Ohne Titel',true)}</div>`;
+  if(inst)h+=`<div class="ibadge" title="Ableger von „${esc(plain(n.title))}“ – gleicher Begriff, eigene Verbindungen">⧉ ${esc(inst.name||'Ableger')}</div>`;
+  else if(k)h+=`<div class="ibadge main" title="Hauptkarte · ${k} Ableger">⧉ Haupt +${k}</div>`;
   if(o.formula&&n.formula&&n.formula.trim())h+=`<div class="nf">${formulaBlock(n.formula)}</div>`;
   if(o.image&&n.img&&P.images[n.img])h+=`<div class="ni"><img src="${P.images[n.img]}" style="width:${n.imgW||220}px" draggable="false" alt=""></div>`;
   if(o.desc&&n.desc)h+=`<div class="nd">${rich(n.desc)}</div>`;
   return h+`<div class="handle" title="Ziehen zum Verbinden">+</div>`;
 }
-function paintNode(el,n){
-  el.className='node'+(isNSel(n.id)?' sel':'');
-  el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.setProperty('--c',typeOf(n.type).color);
+function paintNode(el,n,inst){
+  el.className='node'+(inst?' inst':'')+(isNSel(n.id)?' sel':'');
+  const p=inst||n;
+  el.dataset.id=n.id;if(inst)el.dataset.inst=inst.id;else delete el.dataset.inst;
+  el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.setProperty('--c',typeOf(n.type).color);
   el.style.display=hiddenTypes.has(n.type)?'none':'';
-  el.innerHTML=nodeHTML(n);
+  el.innerHTML=nodeHTML(n,inst);
   el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>{measure();renderEdges()})});
 }
-function measure(){nodesEl.querySelectorAll('.node').forEach(el=>sizes.set(el.dataset.id,{w:el.offsetWidth,h:el.offsetHeight}))}
+function measure(){nodesEl.querySelectorAll('.node:not(.inst)').forEach(el=>sizes.set(el.dataset.id,{w:el.offsetWidth,h:el.offsetHeight}))}
 function render(keepInsp){
   nodesEl.innerHTML='';
-  for(const n of P.nodes){const el=document.createElement('div');paintNode(el,n);nodesEl.appendChild(el)}
+  for(const n of P.nodes){const el=document.createElement('div');paintNode(el,n);nodesEl.appendChild(el);
+    for(const i of n.inst||[]){const c=document.createElement('div');paintNode(c,n,i);nodesEl.appendChild(c)}}
   measure();renderEdges();renderLegend();applySearch();
   $('#hint').hidden=P.nodes.length>0;
   $('#tFormula').checked=P.opts.formula;$('#tImage').checked=P.opts.image;$('#tDesc').checked=P.opts.desc;
   if(!keepInsp)renderInsp();
   if(window.tableOn){const a=document.activeElement;if(!(a&&a.matches&&a.matches('#tableView input')))renderTable()}
 }
-function rerenderNode(n){const el=nodesEl.querySelector(`.node[data-id="${n.id}"]`);if(!el)return render(true);paintNode(el,n);sizes.set(n.id,{w:el.offsetWidth,h:el.offsetHeight});renderEdges();
+function rerenderNode(n){const els=nodesEl.querySelectorAll(`.node[data-id="${n.id}"]`);if(!els.length)return render(true);
+  if(els.length!==1+(n.inst||[]).length)return render(true);
+  els.forEach(el=>paintNode(el,n,el.dataset.inst?instOf(n,el.dataset.inst):null));
+  const m=nodesEl.querySelector(`.node[data-id="${n.id}"]:not(.inst)`);sizes.set(n.id,{w:m.offsetWidth,h:m.offsetHeight});renderEdges();
   if(window.tableOn){clearTimeout(rerenderNode.t);rerenderNode.t=setTimeout(()=>{if(!$('#tableView').contains(document.activeElement))renderTable()},250)}}
 function clip(C,S,tx,ty){const dx=tx-C.x,dy=ty-C.y;if(!dx&&!dy)return C;const hw=S.w/2+6,hh=S.h/2+6;
   const t=Math.min(1,Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9));return{x:C.x+dx*t,y:C.y+dy*t}}
@@ -623,8 +651,8 @@ function renderEdges(){
   let svg='',lab='';const usedCols=new Set();
   for(const e of P.edges){
     const a=nodeById(e.from),b=nodeById(e.to);if(!a||!b||hiddenTypes.has(a.type)||hiddenTypes.has(b.type))continue;
-    const A=center(a),B=center(b);
-    const rev=P.edges.some(f=>f.from===e.to&&f.to===e.from)?22:0;
+    const A=centerI(a,e.fi),B=centerI(b,e.ti);
+    const rev=P.edges.some(f=>f.from===e.to&&f.to===e.from&&(f.fi||'')===(e.ti||'')&&(f.ti||'')===(e.fi||''))?22:0;
     const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
     const cx=mx+nx*rev*2,cy=my+ny*rev*2;
     const p1=clip(A,sizeOf(a),cx,cy),p2=clip(B,sizeOf(b),cx,cy);
@@ -693,12 +721,12 @@ stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('#insp,#legend,#zoom,#layoutPanel'))return;
   if(e.button!==0&&e.button!==1)return;
   const h=e.target.closest('.handle'),nEl=e.target.closest('.node'),eEl=e.target.closest('.eh,.el'),addKey=e.shiftKey||e.metaKey||e.ctrlKey;
-  if(h&&e.button===0){const n=nodeById(h.closest('.node').dataset.id);drag={type:'link',from:n.id};e.preventDefault();return}
-  if(nEl&&e.button===0){const n=nodeById(nEl.dataset.id);const w=toWorld(e.clientX,e.clientY);
+  if(h&&e.button===0){const hn=h.closest('.node'),n=nodeById(hn.dataset.id);drag={type:'link',from:n.id,fi:hn.dataset.inst||null};e.preventDefault();return}
+  if(nEl&&e.button===0){const n=nodeById(nEl.dataset.id);const w=toWorld(e.clientX,e.clientY),o=instOf(n,nEl.dataset.inst)||n;
     if(addKey){toggleMulti('node',n.id);e.preventDefault();return}
     if(msel.n.has(n.id)&&msel.n.size>1){const ns=[...msel.n].map(nodeById).filter(Boolean);
       drag={type:'group',ns,start:ns.map(m=>({x:m.x,y:m.y})),wx:w.x,wy:w.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY,anchor:n};e.preventDefault();return}
-    drag={type:'node',n,el:nEl,ox:w.x-n.x,oy:w.y-n.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY};e.preventDefault();return}
+    drag={type:'node',n,o,el:nEl,ox:w.x-o.x,oy:w.y-o.y,before:snap(),moved:false,sx:e.clientX,sy:e.clientY};e.preventDefault();return}
   if(eEl&&e.button===0){if(addKey)toggleMulti('edge',eEl.dataset.id);else select('edge',eEl.dataset.id);return}
   if(document.activeElement&&document.activeElement.blur&&!e.target.closest('input,textarea,select'))document.activeElement.blur();
   try{window.getSelection().removeAllRanges()}catch(_){}
@@ -710,9 +738,9 @@ window.addEventListener('pointermove',e=>{
   if(!drag)return;
   if(drag.type==='pan'){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;P.view.x=drag.vx+dx;P.view.y=drag.vy+dy;applyView()}
   else if(drag.type==='node'){if(!drag.moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<4)return;drag.moved=true;drag.el.classList.add('dragging');
-    const w=toWorld(e.clientX,e.clientY);drag.n.x=Math.round(w.x-drag.ox);drag.n.y=Math.round(w.y-drag.oy);
-    if(e.shiftKey){drag.n.x=Math.round(drag.n.x/24)*24;drag.n.y=Math.round(drag.n.y/24)*24}
-    drag.el.style.left=drag.n.x+'px';drag.el.style.top=drag.n.y+'px';renderEdges()}
+    const w=toWorld(e.clientX,e.clientY);drag.o.x=Math.round(w.x-drag.ox);drag.o.y=Math.round(w.y-drag.oy);
+    if(e.shiftKey){drag.o.x=Math.round(drag.o.x/24)*24;drag.o.y=Math.round(drag.o.y/24)*24}
+    drag.el.style.left=drag.o.x+'px';drag.el.style.top=drag.o.y+'px';renderEdges()}
   else if(drag.type==='group'){if(!drag.moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<4)return;drag.moved=true;
     const w=toWorld(e.clientX,e.clientY);let dx=w.x-drag.wx,dy=w.y-drag.wy;
     if(e.shiftKey){const i=drag.ns.indexOf(drag.anchor),a=drag.start[i];dx=Math.round((a.x+dx)/24)*24-a.x;dy=Math.round((a.y+dy)/24)*24-a.y}
@@ -724,10 +752,10 @@ window.addEventListener('pointermove',e=>{
     // Live-Vorschau
     const a=toWorld(x0,y0),b=toWorld(x1,y1),hit=rectHits(a,b);
     nodesEl.querySelectorAll('.node').forEach(el=>el.classList.toggle('pre',hit.n.includes(el.dataset.id)))}
-  else if(drag.type==='link'){const a=center(nodeById(drag.from)),w=toWorld(e.clientX,e.clientY);tmpPath.setAttribute('d',`M${a.x},${a.y} L${w.x},${w.y}`)}
+  else if(drag.type==='link'){const a=centerI(nodeById(drag.from),drag.fi),w=toWorld(e.clientX,e.clientY);tmpPath.setAttribute('d',`M${a.x},${a.y} L${w.x},${w.y}`)}
 });
 function rectHits(a,b){
-  const n=P.nodes.filter(m=>{if(hiddenTypes.has(m.type))return false;const s=sizeOf(m);return m.x<b.x&&m.x+s.w>a.x&&m.y<b.y&&m.y+s.h>a.y}).map(m=>m.id);
+  const n=P.nodes.filter(m=>{if(hiddenTypes.has(m.type))return false;const s=sizeOf(m);return cardsOf(m).some(c=>c.x<b.x&&c.x+s.w>a.x&&c.y<b.y&&c.y+s.h>a.y)}).map(m=>m.id);
   const ns=new Set(n);
   const e=P.edges.filter(x=>{if(ns.has(x.from)&&ns.has(x.to))return true;const A=nodeById(x.from),B=nodeById(x.to);if(!A||!B)return false;
     const p=center(A),q=center(B),mx=(p.x+q.x)/2,my=(p.y+q.y)/2;return mx>a.x&&mx<b.x&&my>a.y&&my<b.y}).map(x=>x.id);
@@ -745,9 +773,9 @@ window.addEventListener('pointerup',e=>{
   else if(d.type==='node'){d.el.classList.remove('dragging');if(d.moved){pushHist(d.before);save()}else select('node',d.n.id)}
   else if(d.type==='link'){tmpPath.setAttribute('d','');
     const t=document.elementFromPoint(e.clientX,e.clientY),tEl=t&&t.closest('.node');
-    if(tEl&&tEl.dataset.id!==d.from){const id='e_'+uid();change(()=>P.edges.push({id,from:d.from,to:tEl.dataset.id,label:''}));select('edge',id,'edit');setTimeout(()=>{const i=insp.querySelector('[data-ef=label]');i&&i.focus()},30)}
+    if(tEl&&tEl.dataset.id!==d.from){const id='e_'+uid(),ne={id,from:d.from,to:tEl.dataset.id,label:''};if(d.fi)ne.fi=d.fi;if(tEl.dataset.inst)ne.ti=tEl.dataset.inst;change(()=>P.edges.push(ne));select('edge',id,'edit');setTimeout(()=>{const i=insp.querySelector('[data-ef=label]');i&&i.focus()},30)}
     else if(!tEl&&t&&t.closest('#stage')){const w=toWorld(e.clientX,e.clientY);const n=addNode(w.x-80,w.y-25,{type:nodeById(d.from).type});
-      change(()=>P.edges.push({id:'e_'+uid(),from:d.from,to:n.id,label:''}));select('node',n.id,'edit');focusTitle()}}
+      change(()=>{const ne={id:'e_'+uid(),from:d.from,to:n.id,label:''};if(d.fi)ne.fi=d.fi;P.edges.push(ne)});select('node',n.id,'edit');focusTitle()}}
 });
 
 /* ============ Sammel-Bearbeitung ============ */
@@ -802,8 +830,8 @@ insp.addEventListener('click',ev=>{
     case 'both':change(()=>E.forEach(e=>e.both=true));break;
     case 'rev':change(()=>E.forEach(e=>{if(!e.both){const f=e.from;e.from=e.to;e.to=f}}));break;
     case 'addbetween':{const nb=new Set(N.map(n=>n.id));P.edges.forEach(e=>{if(nb.has(e.from)&&nb.has(e.to))msel.e.add(e.id)});refreshSel();break}
-    case 'dup':{const map=new Map(),copies=N.map(n=>{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+50,y:n.y+50});map.set(n.id,c.id);return c});
-      const ce=P.edges.filter(e=>map.has(e.from)&&map.has(e.to)).map(e=>Object.assign({},e,{id:'e_'+uid(),from:map.get(e.from),to:map.get(e.to)}));
+    case 'dup':{const map=new Map(),copies=N.map(n=>{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+50,y:n.y+50});delete c.inst;map.set(n.id,c.id);return c});
+      const ce=P.edges.filter(e=>map.has(e.from)&&map.has(e.to)).map(e=>{const c=Object.assign({},e,{id:'e_'+uid(),from:map.get(e.from),to:map.get(e.to)});delete c.fi;delete c.ti;return c});
       change(()=>{P.nodes.push(...copies);P.edges.push(...ce)});setMulti(copies.map(c=>c.id),ce.map(e=>e.id),false);toast(`${copies.length} Knoten dupliziert`);break}
     case 'del':deleteSel();break;
   }
@@ -1080,9 +1108,19 @@ function renderInsp(){
 function labelList(){return [...new Set(P.edges.map(e=>e.label).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('')}
 function nodeInsp(n){
   const t=typeOf(n.type),out=P.edges.filter(e=>e.from===n.id),inc=P.edges.filter(e=>e.to===n.id);
+  const hasInst=(n.inst||[]).length>0;
+  const cardSel=e=>{if(!hasInst)return'';const cur=endInst(e,n.id)||'';
+    return `<select class="mvsel" data-mv="${e.id}" title="An welcher Karte dieser Verbindung andockt">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===cur?' selected':''}>${c.id?'⧉ '+esc(c.name):'Haupt'}</option>`).join('')}</select>`};
   const li=(e,o,arrow)=>{if(!o)return'';const v=arrow==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
-    return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`};
-  const conns=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
+    return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a>${cardSel(e)}<button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`};
+  const liE=e=>e.from===n.id?li(e,nodeById(e.to),'→'):li(e,nodeById(e.from),'←');
+  let conns;
+  if(!hasInst)conns=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
+  else{const all=[...out,...inc.filter(e=>e.from!==n.id)];
+    conns=cardsOf(n).map(c=>{const es=all.filter(e=>(endInst(e,n.id)||null)===c.id);
+      return `<li class="cgrp"><b>${c.id?'⧉ '+esc(c.name):'◼ Hauptkarte'}</b><span class="muted">${es.length}</span>
+        <span class="cg-act"><button class="ghost" data-ishow="${c.id||''}" title="Im Graph zeigen">◎</button>${c.id?`<button class="ghost" data-iren="${c.id}" title="Umbenennen">✎</button><button class="ghost" data-idel="${c.id}" title="Ableger auflösen – Verbindungen gehen zurück an die Hauptkarte">⤺</button>`:''}</span></li>`
+        +(es.map(liE).join('')||'<li class="muted cg-empty">keine Verbindungen</li>')}).join('')}
   let h=`<button class="ghost x" data-act="close" title="Schließen (Esc)">✕</button>
     <div class="tabs"><button data-mode="view" class="${inspMode==='view'?'on':''}">Ansicht</button><button data-mode="edit" class="${inspMode==='edit'?'on':''}">Bearbeiten</button></div>`;
   if(inspMode==='view'){
@@ -1093,6 +1131,10 @@ function nodeInsp(n){
     const cv=P.opts.connView||'both';
     h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center">Verbindungen (${out.length+inc.length})<span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></label>
       ${cv!=='list'?miniMap(n):''}${cv!=='map'?`<ul class="conns">${conns||'<li class="muted">Keine – ziehe am roten + eines Knotens.</li>'}</ul>`:''}</div>
+      <div class="fld"><label>Aufteilen · Ableger ${hasInst?`(${n.inst.length})`:''}</label>
+        <div class="muted" style="font-size:12px;margin-bottom:6px">Ein Ableger ist eine zusätzliche Karte desselben Begriffs an anderer Stelle. Inhalt bleibt gemeinsam, Verbindungen verteilen sich.</div>
+        <div class="row" style="flex-wrap:wrap"><button data-act="addinst">⧉ Ableger erstellen</button><button data-act="splitlbl" title="Je Beziehungstyp ein Ableger">Aufteilen nach Beziehung</button><button data-act="splittype" title="Je Typ der Nachbarn ein Ableger">nach Nachbar‑Typ</button>
+        ${hasInst?'<button class="ghost" data-act="mergeinst">Alle zusammenführen</button>':''}</div></div>
       <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Löschen</button></div>`;
   }else{
     const others=P.nodes.filter(o=>o.id!==n.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
@@ -1123,15 +1165,20 @@ function nodeInsp(n){
 }
 function edgeInsp(e){
   const a=nodeById(e.from),b=nodeById(e.to);
+  const dockSel=(n,attr,cur)=>`<select data-dock="${attr}" style="flex:1">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===(cur||'')?' selected':''}>${c.id?'⧉ '+esc(c.name):'Hauptkarte'}</option>`).join('')}</select>`;
+  const dock=(a.inst||[]).length||(b.inst||[]).length?`<div class="fld"><label>Andocken an Karte</label>
+    ${(a.inst||[]).length?`<div class="row" style="margin-bottom:5px"><span class="muted" style="flex:0 0 auto">${rich(a.title,true)}:</span>${dockSel(a,'fi',e.fi)}</div>`:''}
+    ${(b.inst||[]).length?`<div class="row"><span class="muted" style="flex:0 0 auto">${rich(b.title,true)}:</span>${dockSel(b,'ti',e.ti)}</div>`:''}</div>`:'';
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:#3a4466">Verbindung</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
     <div class="fld"><label>Beziehung (Text, $LaTeX$ möglich)</label><input type="text" data-ef="label" list="lblList" value="${esc(e.label||'')}" placeholder="z.B. ist ein, gehört zu, hängt ab von"><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="fld"><label>Rückwärts-Beschriftung <span style="text-transform:none">(so liest es sich bei „${esc(plain(b.title))}“)</span></label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
+    ${dock}<div class="fld"><label>Rückwärts-Beschriftung <span style="text-transform:none">(so liest es sich bei „${esc(plain(b.title))}“)</span></label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
       <div class="muted" style="margin-top:5px;font-size:12px">Bei ${rich(a.title,true)}: → <i>${rich(e.label||'—',true)}</i> ${rich(b.title,true)}<br>Bei ${rich(b.title,true)}: ${relInv(e.label)?`→ <i>${rich(relInv(e.label),true)}</i>`:`← <i>${rich(e.label||'—',true)}</i>`} ${rich(a.title,true)}<br>Gilt für alle Verbindungen „${esc(e.label||'')}“.</div></div>
     <div class="fld"><label>Farbe dieses Beziehungstyps <span style="text-transform:none">(gilt für alle „${esc(e.label||'ohne Beschriftung')}“)</span></label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
     <div class="fld"><label>Richtung</label><div class="seg dirseg"><button data-act="one" class="${e.both?'':'on'}">→ Eine Richtung</button><button data-act="both" class="${e.both?'on':''}">↔ Beide Richtungen</button></div></div>
     <div class="btns">${e.both?'':'<button data-act="rev">Richtung umkehren</button>'}<button class="danger" data-act="dele">Löschen</button></div>`;
   const iv=insp.querySelector('[data-einv]');
+  insp.querySelectorAll('[data-dock]').forEach(s=>s.onchange=()=>{const k=s.dataset.dock;change(()=>{if(s.value)e[k]=s.value;else delete e[k]})});
   iv.addEventListener('change',()=>{change(()=>setRelInv(e.label,iv.value))});
   iv.addEventListener('keydown',ev=>{if(ev.key==='Enter')iv.blur()});
   const ci=insp.querySelector('[data-ec]');let cpend=null;
@@ -1214,6 +1261,37 @@ function initMiniMap(){
   mm.querySelector('[data-mmfit]').onclick=fitMM;
   mm.querySelectorAll('[data-mmz]').forEach(b=>b.onclick=()=>zoom(+b.dataset.mmz,mm.clientWidth/2,mm.clientHeight/2));
 }
+/* Geschwister-Karten beim Überfahren hervorheben */
+nodesEl.addEventListener("mouseover",ev=>{const el=ev.target.closest(".node");if(!el)return;const id=el.dataset.id;const sibs=nodesEl.querySelectorAll(`.node[data-id="${id}"]`);if(sibs.length<2)return;sibs.forEach(s=>{if(s!==el)s.classList.add("twin")})});
+nodesEl.addEventListener("mouseout",ev=>{const el=ev.target.closest(".node");if(!el||el.contains(ev.relatedTarget))return;nodesEl.querySelectorAll(".node.twin").forEach(s=>s.classList.remove("twin"))});
+function autoSplit(n,mode){
+  measure();const inc=P.edges.filter(e=>(e.from===n.id||e.to===n.id)&&e.from!==e.to);
+  const other=e=>nodeById(e.from===n.id?e.to:e.from);
+  const key=e=>mode==='label'?(e.label||'(ohne Beschriftung)'):typeOf((other(e)||{}).type).name;
+  const g=new Map();inc.forEach(e=>{const k=key(e);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+  if(g.size<2)return toast(mode==='label'?'Alle Verbindungen haben dieselbe Beziehung – nichts aufzuteilen':'Alle Nachbarn haben denselben Typ – nichts aufzuteilen');
+  if((n.inst||[]).length&&!confirm('Bestehende Ableger werden ersetzt. Fortfahren?'))return;
+  const groups=[...g.entries()].sort((a,b)=>b[1].length-a[1].length),s=sizeOf(n),mc=center(n);
+  change(()=>{
+    P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});n.inst=[];
+    groups.slice(1).forEach(([k,es],gi)=>{
+      let cx=0,cy=0;es.forEach(e=>{const o=other(e),oi=e.from===n.id?e.ti:e.fi,c=centerI(o,oi);cx+=c.x;cy+=c.y});cx/=es.length;cy/=es.length;
+      let px=mc.x+(cx-mc.x)*.55,py=mc.y+(cy-mc.y)*.55;
+      if(Math.hypot(px-mc.x,py-mc.y)<s.w){const a=gi*2.4+.6;px=mc.x+Math.cos(a)*(s.w+120);py=mc.y+Math.sin(a)*(s.h+120)}
+      const ni={id:'i_'+uid(),name:k,x:Math.round(px-s.w/2),y:Math.round(py-s.h/2)};n.inst.push(ni);
+      es.forEach(e=>{if(e.from===n.id)e.fi=ni.id;else e.ti=ni.id})});
+  });
+  toast(`${groups.length-1} Ableger erstellt · „${groups[0][0]}“ bleibt an der Hauptkarte`);
+}
+insp.addEventListener('change',ev=>{const s=ev.target.closest('[data-mv]');if(!s||!sel||sel.kind!=='node')return;
+  const n=nodeById(sel.id),e=edgeById(s.dataset.mv);if(!e)return;const k=e.from===n.id?'fi':'ti';change(()=>{if(s.value)e[k]=s.value;else delete e[k]})});
+insp.addEventListener('click',ev=>{
+  if(sel&&sel.kind==='node'){const n=nodeById(sel.id);
+    const sh=ev.target.closest('[data-ishow]');if(sh){const iid=sh.dataset.ishow||null,c=centerI(n,iid),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();save();
+      const el=nodesEl.querySelector(iid?`.node[data-inst="${iid}"]`:`.node[data-id="${n.id}"]:not(.inst)`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900)}return}
+    const rn=ev.target.closest('[data-iren]');if(rn){const i=instOf(n,rn.dataset.iren),nm=prompt('Name des Ablegers',i.name);if(nm)change(()=>{i.name=nm.trim()||i.name});return}
+    const dl=ev.target.closest('[data-idel]');if(dl){const iid=dl.dataset.idel;change(()=>{P.edges.forEach(x=>{if(x.fi===iid)delete x.fi;if(x.ti===iid)delete x.ti});n.inst=n.inst.filter(i=>i.id!==iid);if(!n.inst.length)delete n.inst});toast('Ableger aufgelöst');return}}
+});
 insp.addEventListener('click',ev=>{
   const cvb=ev.target.closest('[data-cv]');if(cvb){P.opts.connView=cvb.dataset.cv;save();renderInsp();return}
   const mg=ev.target.closest('[data-mgo]');if(mg){select('node',mg.dataset.mgo);return}
@@ -1226,13 +1304,18 @@ insp.addEventListener('click',ev=>{
   switch(a.dataset.act){
     case 'close':select(null);break;
     case 'del':case 'dele':deleteSel();break;
-    case 'dup':{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+40,y:n.y+40,title:n.title+' (Kopie)'});change(()=>P.nodes.push(c));select('node',c.id,'edit');break}
+    case 'dup':{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+40,y:n.y+40,title:n.title+' (Kopie)'});delete c.inst;change(()=>P.nodes.push(c));select('node',c.id,'edit');break}
     case 'types':typesModal();break;
     case 'pickimg':{const f=$('#imgFile');f.onchange=()=>{attachImage(f.files[0],n);f.value=''};f.click();break}
     case 'rmimg':change(()=>{n.img=null});break;
     case 'addconn':{const to=$('#newTo').value,l=$('#newLbl').value.trim(),both=$('#newDir').value==='both';if(!to)return;change(()=>P.edges.push({id:'e_'+uid(),from:n.id,to,label:l,both}));break}
     case 'one':change(()=>{e.both=false});break;
     case 'rcreset':change(()=>setRelColor(e.label,null));break;
+    case 'addinst':{measure();const s=sizeOf(n),k=(n.inst||[]).length,ni={id:'i_'+uid(),name:'Ableger '+(k+1),x:n.x+s.w+90,y:n.y+k*40};
+      change(()=>{n.inst=[...(n.inst||[]),ni]});toast('Ableger erstellt – zieh Verbindungen daran oder wähle im Listen-Menü die Karte');break}
+    case 'splitlbl':autoSplit(n,'label');break;
+    case 'splittype':autoSplit(n,'type');break;
+    case 'mergeinst':if(confirm('Alle Ableger auflösen? Ihre Verbindungen gehen zurück an die Hauptkarte.'))change(()=>{P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});delete n.inst});break;
     case 'both':change(()=>{e.both=true});break;
     case 'rev':change(()=>{const f=e.from;e.from=e.to;e.to=f});break;
   }
@@ -1301,7 +1384,7 @@ function pdfModal(){
 function graphBounds(area){
   if(area==='view'){const r=stage.getBoundingClientRect();const a=toWorld(r.left,r.top),z=toWorld(r.right-(insp.classList.contains('hidden')?0:430),r.bottom);return{x0:a.x,y0:a.y,x1:z.x,y1:z.y}}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  P.nodes.filter(n=>!hiddenTypes.has(n.type)).forEach(n=>{const s=sizeOf(n);x0=Math.min(x0,n.x-14);y0=Math.min(y0,n.y-18);x1=Math.max(x1,n.x+s.w+14);y1=Math.max(y1,n.y+s.h+8)});
+  P.nodes.filter(n=>!hiddenTypes.has(n.type)).forEach(n=>{const s=sizeOf(n);cardsOf(n).forEach(c=>{x0=Math.min(x0,c.x-14);y0=Math.min(y0,c.y-18);x1=Math.max(x1,c.x+s.w+14);y1=Math.max(y1,c.y+s.h+8)})});
   labelsEl.querySelectorAll('.el').forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top),w=el.offsetWidth/2,h=el.offsetHeight/2;x0=Math.min(x0,x-w);x1=Math.max(x1,x+w);y0=Math.min(y0,y-h);y1=Math.max(y1,y+h)});
   const pad=40;return{x0:x0-pad,y0:y0-pad,x1:x1+pad,y1:y1+pad};
 }
@@ -1394,6 +1477,7 @@ function helpModal(){
    <tr><td>Zoomen</td><td>Pinch · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + Scrollen · <kbd>F</kbd> einpassen</td></tr>
    <tr><td>Löschen / Undo</td><td><kbd>⌫</kbd> · <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td></tr>
    <tr><td>Tabelle</td><td><kbd>T</kbd> wechselt zwischen Graph und Tabelle (Begriffe, Relationen, Beziehungstypen) · Spaltenköpfe sortieren</td></tr>
+   <tr><td>Aufteilen</td><td>Im Seitenfenster „⧉ Ableger erstellen“ oder „Aufteilen nach Beziehung / Nachbar‑Typ“ · Ableger = gleiche Karte an anderer Stelle mit eigenen Verbindungen</td></tr>
    <tr><td>Mehrfachauswahl</td><td><kbd>R</kbd> bzw. „⬚ Auswählen“ oder <kbd>⇧</kbd> + Ziehen = Auswahlrechteck · <kbd>⇧</kbd>/<kbd>⌘</kbd>-Klick fügt hinzu · <kbd>⌘A</kbd> alles</td></tr>
    <tr><td>Legende</td><td>Klick auf einen Typ blendet ihn aus</td></tr></table>
    <p class="muted" style="margin-top:12px"><b>LaTeX:</b> Formelfeld = eine Formel pro Zeile. In Titel, Text und Kanten: <code>$…$</code> inline, <code>$$…$$</code> abgesetzt.<br>
