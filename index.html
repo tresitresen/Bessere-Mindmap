@@ -186,6 +186,9 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .katex-display{margin:.3em 0!important}
 
 /* Tooltips (?) */
+.lp-sep{border-top:1px solid var(--line);margin:12px 0 6px}
+#layoutPanel .btns{margin-top:10px}
+#layoutPanel .btns button{box-shadow:none}
 #bar{gap:10px;padding:8px 16px}
 #bar .tools>button:not(.on),#bar .right>button:not(.primary){border-color:transparent;box-shadow:none;background:transparent;font-weight:600}
 #bar .tools>button:not(.on):hover,#bar .right>button:not(.primary):hover{background:rgba(27,35,64,.07);color:var(--ink)}
@@ -970,167 +973,215 @@ stage.addEventListener('dragover',e=>{e.preventDefault()});
 stage.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>/^image\//.test(f.type));if(!f)return;
   const nEl=e.target.closest('.node');attachImage(f,nEl?nodeById(nEl.dataset.id):null,toWorld(e.clientX,e.clientY))});
 
-/* ============ Anordnen: Algorithmen + Panel ============ */
-const LAYOUT_DEF={algo:'hier',
-  hier:{dir:'TB',invert:true,layerGap:110,nodeGap:40,compact:true},
-  force:{edgeLen:170,repulse:1,gap:40,group:false,fresh:false},
-  radial:{center:'auto',ring:240,gap:30},
-  type:{orient:'cols',colGap:80,rowGap:30,sort:'deg'},
+/* ============ Anordnen: Algorithmen + Panel (v2, kartenbasiert) ============ */
+const LAYOUT_DEF={algo:'stress',live:false,onlySel:false,
+  stress:{edgeLen:110,gap:34,keep:false},
+  hier:{dir:'TB',invert:true,compact:true,layerGap:110,nodeGap:40},
+  force:{edgeLen:120,repulse:1,gap:34,gravity:1,group:false,fresh:false},
+  radial:{center:'auto',ring:220,gap:30},
+  type:{orient:'cols',colGap:90,rowGap:28,sort:'deg'},
   circle:{gap:40,order:'conn'}};
-function lopts(){P.opts.layout=P.opts.layout||{};const L=P.opts.layout;for(const k in LAYOUT_DEF){if(typeof LAYOUT_DEF[k]==='object')L[k]=Object.assign({},LAYOUT_DEF[k],L[k]||{});else if(L[k]===undefined)L[k]=LAYOUT_DEF[k]}return L}
-function layoutNodes(){return P.nodes.filter(n=>!hiddenTypes.has(n.type))}
-function layoutEdges(N){const s=new Set(N.map(n=>n.id));return P.edges.filter(e=>s.has(e.from)&&s.has(e.to)&&e.from!==e.to)}
+function lopts(){P.opts.layout=P.opts.layout||{};const L=P.opts.layout;
+  for(const k in LAYOUT_DEF){if(LAYOUT_DEF[k]&&typeof LAYOUT_DEF[k]==='object')L[k]=Object.assign({},LAYOUT_DEF[k],L[k]||{});else if(L[k]===undefined)L[k]=LAYOUT_DEF[k]}
+  if(!LAYOUT_DEF[L.algo]||typeof LAYOUT_DEF[L.algo]!=='object')L.algo='stress';return L}
+const selNodeIds=()=>{const s=new Set(msel.n);if(sel&&sel.kind==='node')s.add(sel.id);return s};
+
+/* Jede Karte (auch aufgeteilte) ist ein eigenes Layout-Element */
+function layoutGraph(onlySel){
+  measure();
+  let N=P.nodes.filter(n=>!hiddenTypes.has(n.type));
+  if(onlySel){const s=selNodeIds();N=N.filter(n=>s.has(n.id))}
+  const items=[],byKey=new Map();
+  for(const n of N){const s=sizeOf(n);for(const c of cardsOf(n)){
+    const it={key:n.id+'|'+(c.id||''),n,cid:c.id||null,w:s.w,h:s.h,x:c.x+s.w/2,y:c.y+s.h/2,r:Math.hypot(s.w,s.h)/2};items.push(it);byKey.set(it.key,it)}}
+  const links=[],seen=new Set();
+  for(const e of P.edges){if(hiddenRels.has(e.label||''))continue;
+    const a=byKey.get(e.from+'|'+(e.fi||'')),b=byKey.get(e.to+'|'+(e.ti||''));if(!a||!b||a===b)continue;
+    const k=a.key<b.key?a.key+'~'+b.key:b.key+'~'+a.key;if(seen.has(k))continue;seen.add(k);links.push({s:a,t:b,e})}
+  items.forEach((it,i)=>{it.i=i;it.deg=0});links.forEach(l=>{l.s.deg++;l.t.deg++});
+  return{items,links};
+}
+/* Rechteck-Überlappungen auflösen (Zentren, w/h) */
 function deOverlap(B,gap){
-  for(let it=0;it<200;it++){let moved=false;
-    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];const dx=b.x-a.x,dy=b.y-a.y;
+  for(let it=0;it<300;it++){let moved=false;
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];let dx=b.x-a.x,dy=b.y-a.y;
+      if(!dx&&!dy){dx=(j-i)*.01;dy=.01}
       const ox=(a.w+b.w)/2+gap-Math.abs(dx),oy=(a.h+b.h)/2+gap-Math.abs(dy);
       if(ox>0&&oy>0){moved=true;if(ox<oy){const s=(dx>=0?1:-1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy>=0?1:-1)*oy/2;a.y-=s;b.y+=s}}}
     if(!moved)break}
 }
-const boxes=N=>N.map(n=>{const s=sizeOf(n);return{id:n.id,n,w:s.w,h:s.h,x:n.x+s.w/2,y:n.y+s.h/2}});
+function bfsAll(I,L){const n=I.length,adj=I.map(()=>[]);L.forEach(l=>{adj[l.s.i].push(l.t.i);adj[l.t.i].push(l.s.i)});
+  const D=[];for(let i=0;i<n;i++){const d=new Array(n).fill(Infinity);d[i]=0;const q=[i];
+    for(let h=0;h<q.length;h++){const u=q[h];for(const v of adj[u])if(d[v]===Infinity){d[v]=d[u]+1;q.push(v)}}D.push(d)}return{D,adj}}
+function bfsOrder(I,adj){const seen=new Array(I.length).fill(false),order=[];
+  const starts=[...I].sort((a,b)=>b.deg-a.deg);
+  for(const s of starts){if(seen[s.i])continue;seen[s.i]=true;const q=[s.i];for(let h=0;h<q.length;h++){const u=q[h];order.push(u);
+    [...adj[u]].sort((a,b)=>I[b].deg-I[a].deg).forEach(v=>{if(!seen[v]){seen[v]=true;q.push(v)}})}}return order}
 
-/* --- hierarchisch (Sugiyama-artig) --- */
-function layHier(N,E,o){
-  const B=boxes(N),byId=new Map(B.map(b=>[b.id,b]));
-  let ed=E.map(e=>o.invert?[e.to,e.from]:[e.from,e.to]);
-  const key=new Set();ed=ed.filter(([a,b])=>{const k=a+'>'+b;if(key.has(k))return false;key.add(k);return true});
-  // Zyklen brechen
-  const out=new Map(B.map(b=>[b.id,[]]));ed.forEach(([a,b])=>out.get(a).push(b));
-  const st=new Map(),rev=new Set();
-  const dfs=u=>{st.set(u,1);for(const v of out.get(u)){if(st.get(v)===1)rev.add(u+'>'+v);else if(!st.get(v))dfs(v)}st.set(u,2)};
-  const indeg=new Map(B.map(b=>[b.id,0]));ed.forEach(([,b])=>indeg.set(b,indeg.get(b)+1));
-  [...B].sort((a,b)=>indeg.get(a.id)-indeg.get(b.id)).forEach(b=>{if(!st.get(b.id))dfs(b.id)});
-  ed=ed.map(([a,b])=>rev.has(a+'>'+b)?[b,a]:[a,b]);
-  const succ=new Map(B.map(b=>[b.id,[]])),pred=new Map(B.map(b=>[b.id,[]]));
-  ed.forEach(([a,b])=>{succ.get(a).push(b);pred.get(b).push(a)});
-  // Ebenen: längster Pfad
-  const layer=new Map(),deg=new Map(B.map(b=>[b.id,pred.get(b.id).length])),q=B.filter(b=>!deg.get(b.id)).map(b=>b.id),topo=[];
-  while(q.length){const u=q.shift();topo.push(u);for(const v of succ.get(u)){deg.set(v,deg.get(v)-1);if(!deg.get(v))q.push(v)}}
-  B.forEach(b=>{if(!topo.includes(b.id))topo.push(b.id)});
-  topo.forEach(u=>layer.set(u,Math.max(0,...pred.get(u).map(p=>(layer.get(p)??0)+1))));
-  if(o.compact)for(const u of [...topo].reverse()){const s=succ.get(u);if(s.length&&!pred.get(u).length)layer.set(u,Math.min(...s.map(v=>layer.get(v)))-1)}
-  const isolated=B.filter(b=>!succ.get(b.id).length&&!pred.get(b.id).length);
-  let minL=Math.min(...[...layer.values()]);layer.forEach((v,k)=>layer.set(k,v-minL));
-  let maxL=Math.max(0,...B.filter(b=>!isolated.includes(b)).map(b=>layer.get(b.id)));
-  isolated.forEach(b=>layer.set(b.id,isolated.length===B.length?0:maxL+1));
-  // Dummy-Knoten für lange Kanten
+/* --- Ausgewogen: Stress-Majorisierung (wie "MDS/Stress" in G6 & Co.) --- */
+function layStress(I,L,o){
+  const n=I.length,{D,adj}=bfsAll(I,L);
+  const avg=I.reduce((s,it)=>s+it.r,0)/n,unit=o.edgeLen+avg*1.6;
+  let maxD=1;D.forEach(r=>r.forEach(x=>{if(x<Infinity&&x>maxD)maxD=x}));
+  const far=maxD+1.5;
+  if(!o.keep){const ord=bfsOrder(I,adj),R=unit*Math.sqrt(n)*.6;
+    ord.forEach((ix,k)=>{const a=k*2.399963,rr=R*Math.sqrt((k+.5)/n);I[ix].x=Math.cos(a)*rr;I[ix].y=Math.sin(a)*rr})}
+  for(let it=0;it<350;it++){
+    for(let i=0;i<n;i++){let sx=0,sy=0,sw=0;const a=I[i];
+      for(let j=0;j<n;j++){if(i===j)continue;const b=I[j];const dd=D[i][j]===Infinity?far:D[i][j];
+        const target=dd*unit,w=D[i][j]===Infinity?.15/(target*target):1/(target*target);
+        let dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);if(dist<1e-6){dx=Math.random()-.5;dy=Math.random()-.5;dist=Math.hypot(dx,dy)}
+        sx+=w*(b.x+target*dx/dist);sy+=w*(b.y+target*dy/dist);sw+=w}
+      if(sw){a.x=sx/sw;a.y=sy/sw}}}
+  deOverlap(I,o.gap);
+  return new Map(I.map(it=>[it.key,{x:it.x,y:it.y}]));
+}
+/* --- Kräfte: Verlet-Simulation wie d3-force (Links, Abstoßung, Kollision, Schwerkraft) --- */
+function layForce(I,L,o){
+  const n=I.length;
+  const coincident=new Set(I.map(it=>Math.round(it.x)+','+Math.round(it.y))).size<n*.8;
+  if(o.fresh||coincident){const R=Math.sqrt(n)*(o.edgeLen+60);I.forEach((it,k)=>{const a=k*2.399963,rr=R*Math.sqrt((k+.5)/n);it.x=Math.cos(a)*rr;it.y=Math.sin(a)*rr})}
+  I.forEach(it=>{it.vx=0;it.vy=0});
+  let cx=0,cy=0;I.forEach(it=>{cx+=it.x;cy+=it.y});cx/=n;cy/=n;
+  const strength=-900*o.repulse,TICKS=320,decay=1-Math.pow(.001,1/TICKS);let alpha=1;
+  for(let t=0;t<TICKS;t++){
+    for(const l of L){const s=l.s,tt=l.t;let x=tt.x+tt.vx-s.x-s.vx,y=tt.y+tt.vy-s.y-s.vy,len=Math.hypot(x,y)||1;
+      const dist=o.edgeLen+s.r+tt.r,k=1/Math.min(s.deg,tt.deg),f=(len-dist)/len*alpha*k*.9,b=s.deg/(s.deg+tt.deg);
+      x*=f;y*=f;tt.vx-=x*b;tt.vy-=y*b;s.vx+=x*(1-b);s.vy+=y*(1-b)}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=I[i],b=I[j];let x=b.x-a.x,y=b.y-a.y,d2=x*x+y*y;
+      if(d2<1){x=Math.random()-.5;y=Math.random()-.5;d2=x*x+y*y}
+      if(d2>4e6)continue;const w=strength*alpha/Math.max(d2,400);a.vx+=x*w/ Math.sqrt(d2)*30;a.vy+=y*w/Math.sqrt(d2)*30;b.vx-=x*w/Math.sqrt(d2)*30;b.vy-=y*w/Math.sqrt(d2)*30}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=I[i],b=I[j];const dx=(b.x+b.vx)-(a.x+a.vx),dy=(b.y+b.vy)-(a.y+a.vy);
+      const ox=(a.w+b.w)/2+o.gap-Math.abs(dx),oy=(a.h+b.h)/2+o.gap-Math.abs(dy);
+      if(ox>0&&oy>0){if(ox<oy){const s=(dx>=0?1:-1)*ox*.35;a.vx-=s;b.vx+=s}else{const s=(dy>=0?1:-1)*oy*.35;a.vy-=s;b.vy+=s}}}
+    if(o.group){const cen=new Map();I.forEach(it=>{const c=cen.get(it.n.type)||{x:0,y:0,k:0};c.x+=it.x;c.y+=it.y;c.k++;cen.set(it.n.type,c)});
+      I.forEach(it=>{const c=cen.get(it.n.type);it.vx+=(c.x/c.k-it.x)*.08*alpha;it.vy+=(c.y/c.k-it.y)*.08*alpha})}
+    const g=.012*o.gravity*alpha;I.forEach(it=>{it.vx+=(cx-it.x)*g;it.vy+=(cy-it.y)*g});
+    I.forEach(it=>{it.vx*=.6;it.vy*=.6;const sp=Math.hypot(it.vx,it.vy),lim=80;if(sp>lim){it.vx*=lim/sp;it.vy*=lim/sp}it.x+=it.vx;it.y+=it.vy});
+    alpha+=(0-alpha)*decay}
+  deOverlap(I,o.gap);
+  return new Map(I.map(it=>[it.key,{x:it.x,y:it.y}]));
+}
+/* --- Hierarchisch (Sugiyama: Zyklen brechen, Ebenen, Kreuzungen minimieren, Koordinaten) --- */
+function layHier(I,L,o){
+  const iso=I.filter(it=>!it.deg),C=I.filter(it=>it.deg),res=new Map();
   const horiz=o.dir==='LR'||o.dir==='RL',cs=b=>horiz?b.h:b.w,ms=b=>horiz?b.w:b.h;
-  const V=new Map(B.map(b=>[b.id,{id:b.id,b,L:layer.get(b.id),up:[],down:[],c:cs(b)}]));
-  let dn=0;
-  for(const [a,b] of ed){let prev=a;const La=layer.get(a),Lb=layer.get(b);
-    for(let l=La+1;l<Lb;l++){const id='~'+(dn++);V.set(id,{id,L:l,up:[],down:[],c:12,dummy:true});V.get(prev).down.push(id);V.get(id).up.push(prev);prev=id}
-    V.get(prev).down.push(b);V.get(b).up.push(prev)}
-  const nL=Math.max(...[...V.values()].map(v=>v.L))+1,layers=Array.from({length:nL},()=>[]);
-  // Startreihenfolge per DFS
-  const seen=new Set();const visit=id=>{if(seen.has(id))return;seen.add(id);const v=V.get(id);layers[v.L].push(id);v.down.forEach(visit)};
-  [...V.values()].filter(v=>!v.up.length).sort((a,b)=>(a.b?typeOf(a.b.n.type).name:'').localeCompare(b.b?typeOf(b.b.n.type).name:'')).forEach(v=>visit(v.id));
-  [...V.keys()].forEach(visit);
-  const ord=()=>{layers.forEach(l=>l.forEach((id,i)=>V.get(id).o=i))};ord();
-  const bary=(id,dir)=>{const ns=V.get(id)[dir];return ns.length?ns.reduce((s,x)=>s+V.get(x).o,0)/ns.length:V.get(id).o};
-  const cross=()=>{let c=0;for(let l=0;l<nL-1;l++){const es=[];layers[l].forEach(id=>V.get(id).down.forEach(d=>es.push([V.get(id).o,V.get(d).o])));
-    for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)if((es[i][0]-es[j][0])*(es[i][1]-es[j][1])<0)c++}return c};
-  let best=layers.map(l=>[...l]),bestC=cross();
-  for(let it=0;it<28;it++){
-    const down=it%2===0,rng=down?[...Array(nL).keys()].slice(1):[...Array(nL).keys()].reverse().slice(1);
-    for(const l of rng){layers[l].sort((a,b)=>bary(a,down?'up':'down')-bary(b,down?'up':'down'));layers[l].forEach((id,i)=>V.get(id).o=i)}
-    if(V.size<140)
-    for(let l=0;l<nL;l++)for(let i=0;i<layers[l].length-1;i++){const c0=cross();[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord();if(cross()>=c0){[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord()}}
-    const c=cross();if(c<bestC){bestC=c;best=layers.map(l=>[...l])}if(!bestC)break}
-  best.forEach((l,i)=>layers[i]=l);ord();
-  // Koordinaten quer zur Ebene
-  const g=o.nodeGap;
-  layers.forEach(l=>{let x=0;l.forEach(id=>{const v=V.get(id);v.x=x+v.c/2;x+=v.c+g});const off=x/2;l.forEach(id=>V.get(id).x-=off)});
-  const place=(l,want)=>{const vs=l.map(id=>V.get(id));vs.forEach((v,i)=>v.x=want[i]);
-    for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}
-    for(let i=vs.length-2;i>=0;i--){const m=vs[i+1].x-(vs[i+1].c+vs[i].c)/2-g;if(vs[i].x>m)vs[i].x=m}
-    for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}};
-  for(let it=0;it<16;it++){const down=it%2===0;const rng=down?[...Array(nL).keys()]:[...Array(nL).keys()].reverse();
-    for(const l of rng){const want=layers[l].map(id=>{const v=V.get(id);const ns=[...v.up,...v.down];return ns.length?ns.reduce((s,x)=>s+V.get(x).x,0)/ns.length:v.x});place(layers[l],want)}}
-  // Ebenen-Positionen
-  let m=0;const lpos=layers.map(l=>{const th=Math.max(12,...l.map(id=>V.get(id).b?ms(V.get(id).b):0));const p={s:m,th};m+=th+o.layerGap;return p});
-  const res=new Map();
-  V.forEach(v=>{if(!v.b)return;const b=v.b,lp=lpos[v.L],main=lp.s+lp.th/2;
-    let cx,cy;if(o.dir==='TB'){cx=v.x;cy=main}else if(o.dir==='BT'){cx=v.x;cy=-main}else if(o.dir==='LR'){cx=main;cy=v.x}else{cx=-main;cy=v.x}
-    res.set(b.id,{x:cx-b.w/2,y:cy-b.h/2})});
+  if(C.length){
+    const id=it=>it.key;let ed=L.map(l=>o.invert?[id(l.t),id(l.s)]:[id(l.s),id(l.t)]);
+    const B=new Map(C.map(it=>[it.key,it]));
+    const out=new Map(C.map(it=>[it.key,[]]));ed.forEach(([a,b])=>out.get(a).push(b));
+    const st=new Map(),rev=new Set();
+    const dfs=u=>{st.set(u,1);for(const v of out.get(u)){if(st.get(v)===1)rev.add(u+'>'+v);else if(!st.get(v))dfs(v)}st.set(u,2)};
+    const indeg=new Map(C.map(it=>[it.key,0]));ed.forEach(([,b])=>indeg.set(b,indeg.get(b)+1));
+    [...C].sort((a,b)=>indeg.get(a.key)-indeg.get(b.key)||b.deg-a.deg).forEach(it=>{if(!st.get(it.key))dfs(it.key)});
+    ed=ed.map(([a,b])=>rev.has(a+'>'+b)?[b,a]:[a,b]);
+    const succ=new Map(C.map(it=>[it.key,[]])),pred=new Map(C.map(it=>[it.key,[]]));ed.forEach(([a,b])=>{succ.get(a).push(b);pred.get(b).push(a)});
+    const layer=new Map(),dg=new Map(C.map(it=>[it.key,pred.get(it.key).length])),q=C.filter(it=>!dg.get(it.key)).map(it=>it.key),topo=[];
+    while(q.length){const u=q.shift();topo.push(u);for(const v of succ.get(u)){dg.set(v,dg.get(v)-1);if(!dg.get(v))q.push(v)}}
+    C.forEach(it=>{if(!topo.includes(it.key))topo.push(it.key)});
+    topo.forEach(u=>layer.set(u,Math.max(0,...pred.get(u).map(p=>(layer.get(p)??0)+1))));
+    if(o.compact)for(const u of [...topo].reverse()){const s=succ.get(u);if(s.length&&!pred.get(u).length)layer.set(u,Math.min(...s.map(v=>layer.get(v)))-1)}
+    const mn=Math.min(...layer.values());layer.forEach((v,k)=>layer.set(k,v-mn));
+    const V=new Map(C.map(it=>[it.key,{id:it.key,b:it,L:layer.get(it.key),up:[],down:[],c:cs(it)}]));let dn=0;
+    for(const [a,b] of ed){let prev=a;for(let l=layer.get(a)+1;l<layer.get(b);l++){const k='~'+(dn++);V.set(k,{id:k,L:l,up:[],down:[],c:14});V.get(prev).down.push(k);V.get(k).up.push(prev);prev=k}
+      V.get(prev).down.push(b);V.get(b).up.push(prev)}
+    const nL=Math.max(...[...V.values()].map(v=>v.L))+1,layers=Array.from({length:nL},()=>[]);
+    const seen=new Set(),visit=k=>{if(seen.has(k))return;seen.add(k);const v=V.get(k);layers[v.L].push(k);v.down.forEach(visit)};
+    [...V.values()].filter(v=>!v.up.length).sort((a,b)=>(b.b?b.b.deg:0)-(a.b?a.b.deg:0)).forEach(v=>visit(v.id));[...V.keys()].forEach(visit);
+    const ord=()=>layers.forEach(l=>l.forEach((k,i)=>V.get(k).o=i));ord();
+    const bary=(k,dir)=>{const ns=V.get(k)[dir];return ns.length?ns.reduce((s,x)=>s+V.get(x).o,0)/ns.length:V.get(k).o};
+    const cross=()=>{let c=0;for(let l=0;l<nL-1;l++){const es=[];layers[l].forEach(k=>V.get(k).down.forEach(d=>es.push([V.get(k).o,V.get(d).o])));
+      for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)if((es[i][0]-es[j][0])*(es[i][1]-es[j][1])<0)c++}return c};
+    let best=layers.map(l=>[...l]),bestC=cross();
+    for(let it=0;it<30&&bestC;it++){const down=it%2===0,rng=down?[...Array(nL).keys()].slice(1):[...Array(nL).keys()].reverse().slice(1);
+      for(const l of rng){layers[l].sort((a,b)=>bary(a,down?'up':'down')-bary(b,down?'up':'down'));layers[l].forEach((k,i)=>V.get(k).o=i)}
+      if(V.size<150)for(let l=0;l<nL;l++)for(let i=0;i<layers[l].length-1;i++){const c0=cross();[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord();if(cross()>=c0){[layers[l][i],layers[l][i+1]]=[layers[l][i+1],layers[l][i]];ord()}}
+      const c=cross();if(c<bestC){bestC=c;best=layers.map(l=>[...l])}}
+    best.forEach((l,i)=>layers[i]=l);ord();
+    const g=o.nodeGap;layers.forEach(l=>{let x=0;l.forEach(k=>{const v=V.get(k);v.x=x+v.c/2;x+=v.c+g});const off=x/2;l.forEach(k=>V.get(k).x-=off)});
+    const place=(l,want)=>{const vs=l.map(k=>V.get(k));vs.forEach((v,i)=>v.x=want[i]);
+      for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}
+      for(let i=vs.length-2;i>=0;i--){const m=vs[i+1].x-(vs[i+1].c+vs[i].c)/2-g;if(vs[i].x>m)vs[i].x=m}
+      for(let i=1;i<vs.length;i++){const m=vs[i-1].x+(vs[i-1].c+vs[i].c)/2+g;if(vs[i].x<m)vs[i].x=m}};
+    for(let it=0;it<20;it++){const down=it%2===0,rng=down?[...Array(nL).keys()]:[...Array(nL).keys()].reverse();
+      for(const l of rng)place(layers[l],layers[l].map(k=>{const v=V.get(k),ns=[...v.up,...v.down];return ns.length?ns.reduce((s,x)=>s+V.get(x).x,0)/ns.length:v.x}))}
+    let m=0;const lp=layers.map(l=>{const th=Math.max(14,...l.map(k=>V.get(k).b?ms(V.get(k).b):0));const p={s:m,th};m+=th+o.layerGap;return p});
+    V.forEach(v=>{if(!v.b)return;const main=lp[v.L].s+lp[v.L].th/2;
+      res.set(v.b.key,o.dir==='TB'?{x:v.x,y:main}:o.dir==='BT'?{x:v.x,y:-main}:o.dir==='LR'?{x:main,y:v.x}:{x:-main,y:v.x})});
+  }
+  if(iso.length){let x0=1e9,x1=-1e9,y1=-1e9;res.forEach((p,k)=>{const it=C.find(c=>c.key===k);x0=Math.min(x0,p.x-it.w/2);x1=Math.max(x1,p.x+it.w/2);y1=Math.max(y1,p.y+it.h/2)});
+    if(!res.size){x0=0;x1=0;y1=-o.layerGap}
+    const cols=Math.max(1,Math.ceil(Math.sqrt(iso.length*1.6))),cw=Math.max(...iso.map(i=>i.w))+o.nodeGap,rh=Math.max(...iso.map(i=>i.h))+o.nodeGap*.7;
+    const startX=(x0+x1)/2-(Math.min(cols,iso.length)*cw)/2+cw/2;
+    iso.sort((a,b)=>typeOf(a.n.type).name.localeCompare(typeOf(b.n.type).name)||plain(a.n.title).localeCompare(plain(b.n.title),'de'))
+      .forEach((it,k)=>res.set(it.key,{x:startX+(k%cols)*cw,y:y1+o.layerGap+rh/2+Math.floor(k/cols)*rh}))}
   return res;
 }
-/* --- Kräfte --- */
-function layForce(N,E,o){
-  const B=boxes(N),idx=new Map(B.map((b,i)=>[b.id,i]));
-  if(o.fresh){const R=Math.sqrt(B.length)*150;B.forEach((b,i)=>{const a=i*2.39996;b.x=Math.cos(a)*R*Math.sqrt(i/B.length);b.y=Math.sin(a)*R*Math.sqrt(i/B.length)})}
-  let gx=0,gy=0;B.forEach(b=>{gx+=b.x;gy+=b.y});gx/=B.length;gy/=B.length;
-  const IT=700,rep=90000*o.repulse;B.forEach(b=>{b.vx=0;b.vy=0});
-  for(let it=0;it<IT;it++){const cool=1-it/IT;
-    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
-      const ra=Math.hypot(a.w,a.h)/2,rb=Math.hypot(b.w,b.h)/2,dd=Math.max(20,d-ra-rb);let f=rep/(dd*dd+400)*10;
-      const ox=(a.w+b.w)/2+o.gap-Math.abs(dx),oy=(a.h+b.h)/2+o.gap-Math.abs(dy);if(ox>0&&oy>0)f+=Math.min(ox,oy)*.8;
-      f=Math.min(f,200);a.vx-=dx/d*f;a.vy-=dy/d*f;b.vx+=dx/d*f;b.vy+=dy/d*f}
-    for(const e of E){const a=B[idx.get(e.from)],b=B[idx.get(e.to)];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
-      const L=o.edgeLen+(Math.hypot(a.w,a.h)+Math.hypot(b.w,b.h))/2*.75,f=(d-L)*.06;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
-    if(o.group){const cen=new Map();B.forEach(b=>{const t=b.n.type,c=cen.get(t)||{x:0,y:0,k:0};c.x+=b.x;c.y+=b.y;c.k++;cen.set(t,c)});
-      B.forEach(b=>{const c=cen.get(b.n.type);b.vx+=(c.x/c.k-b.x)*.02;b.vy+=(c.y/c.k-b.y)*.02})}
-    for(const b of B){b.vx+=(gx-b.x)*.003;b.vy+=(gy-b.y)*.003;const lim=60*cool+1,sp=Math.hypot(b.vx,b.vy);if(sp>lim){b.vx*=lim/sp;b.vy*=lim/sp}
-      b.x+=b.vx;b.y+=b.vy;b.vx*=.5;b.vy*=.5}}
-  deOverlap(B,o.gap);
-  return new Map(B.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
+/* --- Radial (Baum um einen zentralen Begriff) --- */
+function layRadial(I,L,o){
+  const {adj}=bfsAll(I,L);
+  let root=I.find(it=>it.n.id===o.center&&!it.cid)||[...I].sort((a,b)=>b.deg-a.deg)[0];
+  const depth=new Array(I.length).fill(-1),kids=I.map(()=>[]);depth[root.i]=0;const q=[root.i];
+  for(let h=0;h<q.length;h++){const u=q[h];[...adj[u]].sort((a,b)=>I[b].deg-I[a].deg).forEach(v=>{if(depth[v]<0){depth[v]=depth[u]+1;kids[u].push(v);q.push(v)}})}
+  let maxD=Math.max(0,...depth);
+  I.forEach(it=>{if(depth[it.i]<0){depth[it.i]=maxD+1;kids[root.i].push(it.i)}});maxD=Math.max(...depth);
+  const leaves=new Array(I.length).fill(0),cnt=u=>{leaves[u]=kids[u].length?kids[u].reduce((s,v)=>s+cnt(v),0):1;return leaves[u]};cnt(root.i);
+  const ang=new Array(I.length).fill(0),assign=(u,a0,a1)=>{ang[u]=(a0+a1)/2;let a=a0;for(const v of kids[u]){const sp=(a1-a0)*leaves[v]/leaves[u];assign(v,a,a+sp);a+=sp}};
+  assign(root.i,-Math.PI/2,Math.PI*1.5);
+  const rad=[0];for(let d=1;d<=maxD;d++){const ring=I.filter(it=>depth[it.i]===d),need=ring.reduce((s,it)=>s+it.r*2+o.gap,0)/(2*Math.PI);
+    const pm=Math.max(0,...I.filter(it=>depth[it.i]===d-1).map(it=>it.r)),cm=Math.max(0,...ring.map(it=>it.r));
+    rad[d]=Math.max(rad[d-1]+o.ring*(d===1?.85:1),rad[d-1]+pm+cm+o.gap,need)}
+  I.forEach(it=>{const d=depth[it.i];it.x=Math.cos(ang[it.i])*rad[d];it.y=Math.sin(ang[it.i])*rad[d]});
+  deOverlap(I,o.gap);
+  return new Map(I.map(it=>[it.key,{x:it.x,y:it.y}]));
 }
-/* --- radial --- */
-function layRadial(N,E,o){
-  const B=boxes(N),by=new Map(B.map(b=>[b.id,b])),nb=new Map(B.map(b=>[b.id,[]]));
-  E.forEach(e=>{nb.get(e.from).push(e.to);nb.get(e.to).push(e.from)});
-  const sorted=[...B].sort((a,b)=>nb.get(b.id).length-nb.get(a.id).length);
-  let root=o.center!=='auto'&&by.has(o.center)?o.center:sorted[0].id;
-  const parent=new Map([[root,null]]),depth=new Map([[root,0]]),kids=new Map(B.map(b=>[b.id,[]]));const q=[root];
-  while(q.length){const u=q.shift();for(const v of nb.get(u))if(!depth.has(v)){depth.set(v,depth.get(u)+1);parent.set(v,u);kids.get(u).push(v);q.push(v)}}
-  const maxD=Math.max(...depth.values());
-  const rest=B.filter(b=>!depth.has(b.id));rest.forEach(b=>{depth.set(b.id,maxD+1);parent.set(b.id,root);kids.get(root).push(b.id)});
-  const leaves=new Map();const cnt=u=>{const k=kids.get(u);const c=k.length?k.reduce((s,v)=>s+cnt(v),0):1;leaves.set(u,c);return c};cnt(root);
-  const ang=new Map();const assign=(u,a0,a1)=>{ang.set(u,(a0+a1)/2);let a=a0;const tot=leaves.get(u);for(const v of kids.get(u)){const span=(a1-a0)*leaves.get(v)/tot;assign(v,a,a+span);a+=span}};
-  assign(root,-Math.PI/2,Math.PI*1.5);
-  const D=Math.max(...depth.values()),rad=[0];
-  for(let d=1;d<=D;d++){const ring=B.filter(b=>depth.get(b.id)===d);const need=ring.reduce((s,b)=>s+Math.hypot(b.w,b.h)+o.gap,0)/(2*Math.PI);
-    const prevMax=Math.max(0,...B.filter(b=>depth.get(b.id)===d-1).map(b=>Math.hypot(b.w,b.h)/2)),curMax=Math.max(0,...ring.map(b=>Math.hypot(b.w,b.h)/2));
-    rad[d]=Math.max(rad[d-1]+o.ring*(d===1?.8:1),rad[d-1]+prevMax+curMax+o.gap,need)}
-  B.forEach(b=>{const d=depth.get(b.id),a=ang.get(b.id);b.x=Math.cos(a)*rad[d];b.y=Math.sin(a)*rad[d]});
-  deOverlap(B,o.gap);
-  return new Map(B.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
-}
-/* --- nach Typ --- */
-function layType(N,E,o){
-  const B=boxes(N),deg=new Map(B.map(b=>[b.id,0]));E.forEach(e=>{deg.set(e.from,deg.get(e.from)+1);deg.set(e.to,deg.get(e.to)+1)});
-  const groups=P.types.map(t=>({t,items:B.filter(b=>b.n.type===t.id)})).filter(g=>g.items.length);
-  const orphan=B.filter(b=>!P.types.some(t=>t.id===b.n.type));if(orphan.length)groups.push({items:orphan});
-  groups.forEach(g=>g.items.sort((a,b)=>o.sort==='title'?plain(a.n.title).localeCompare(plain(b.n.title),'de'):deg.get(b.id)-deg.get(a.id)||plain(a.n.title).localeCompare(plain(b.n.title),'de')));
+/* --- Nach Typ (Spalten/Zeilen) --- */
+function layType(I,L,o){
+  const groups=P.types.map(t=>I.filter(it=>it.n.type===t.id)).filter(g=>g.length);
+  const orphan=I.filter(it=>!P.types.some(t=>t.id===it.n.type));if(orphan.length)groups.push(orphan);
+  groups.forEach(g=>g.sort((a,b)=>o.sort==='title'?plain(a.n.title).localeCompare(plain(b.n.title),'de'):b.deg-a.deg||plain(a.n.title).localeCompare(plain(b.n.title),'de')));
   const res=new Map();let off=0;
   for(const g of groups){
-    if(o.orient==='cols'){const W=Math.max(...g.items.map(b=>b.w));let y=0;g.items.forEach(b=>{res.set(b.id,{x:off+(W-b.w)/2,y});y+=b.h+o.rowGap});off+=W+o.colGap}
-    else{const H=Math.max(...g.items.map(b=>b.h));let x=0;g.items.forEach(b=>{res.set(b.id,{x,y:off+(H-b.h)/2});x+=b.w+o.rowGap});off+=H+o.colGap}}
+    if(o.orient==='cols'){const W=Math.max(...g.map(b=>b.w));let y=0;g.forEach(b=>{res.set(b.key,{x:off+W/2,y:y+b.h/2});y+=b.h+o.rowGap});off+=W+o.colGap}
+    else{const H=Math.max(...g.map(b=>b.h));let x=0;g.forEach(b=>{res.set(b.key,{x:x+b.w/2,y:off+H/2});x+=b.w+o.rowGap});off+=H+o.colGap}}
   return res;
 }
 /* --- Kreis --- */
-function layCircle(N,E,o){
-  const B=boxes(N);let order;
-  if(o.order==='type')order=[...B].sort((a,b)=>P.types.findIndex(t=>t.id===a.n.type)-P.types.findIndex(t=>t.id===b.n.type));
-  else{const nb=new Map(B.map(b=>[b.id,[]]));E.forEach(e=>{nb.get(e.from).push(e.to);nb.get(e.to).push(e.from)});
-    const seen=new Set();order=[];const byD=[...B].sort((a,b)=>nb.get(b.id).length-nb.get(a.id).length),by=new Map(B.map(b=>[b.id,b]));
-    const dfs=id=>{if(seen.has(id))return;seen.add(id);order.push(by.get(id));nb.get(id).sort((a,b)=>nb.get(b).length-nb.get(a).length).forEach(dfs)};byD.forEach(b=>dfs(b.id))}
-  const C=order.reduce((s,b)=>s+Math.hypot(b.w,b.h)+o.gap,0),R=Math.max(150,C/(2*Math.PI));let a=-Math.PI/2;
-  order.forEach(b=>{const step=(Math.hypot(b.w,b.h)+o.gap)/R;a+=step/2;b.x=Math.cos(a)*R;b.y=Math.sin(a)*R;a+=step/2});
-  return new Map(order.map(b=>[b.id,{x:b.x-b.w/2,y:b.y-b.h/2}]));
+function layCircle(I,L,o){
+  const {adj}=bfsAll(I,L);
+  const order=o.order==='type'?[...I].sort((a,b)=>P.types.findIndex(t=>t.id===a.n.type)-P.types.findIndex(t=>t.id===b.n.type)||b.deg-a.deg):bfsOrder(I,adj).map(i=>I[i]);
+  const C=order.reduce((s,it)=>s+it.r*2+o.gap,0),R=Math.max(160,C/(2*Math.PI));let a=-Math.PI/2;
+  const res=new Map();order.forEach(it=>{const st=(it.r*2+o.gap)/R;a+=st/2;res.set(it.key,{x:Math.cos(a)*R,y:Math.sin(a)*R});a+=st/2});
+  return res;
 }
+/* --- Ausführen + animieren --- */
 let layAnim=0;
-function runLayout(){
-  const L=lopts(),N=layoutNodes();if(N.length<2)return toast('Zu wenige Knoten');
-  measure();const E=layoutEdges(N);
-  const fn={hier:layHier,force:layForce,radial:layRadial,type:layType,circle:layCircle}[L.algo];
-  const res=fn(N,E,L[L.algo]);
-  const before=snap(),id=++layAnim,t0=performance.now(),from=new Map(N.map(n=>[n.id,{x:n.x,y:n.y}]));
-  const step=now=>{if(id!==layAnim)return;const k=Math.min(1,(now-t0)/500),e=1-Math.pow(1-k,3);
-    for(const n of N){const a=from.get(n.id),b=res.get(n.id);if(!b)continue;n.x=Math.round(a.x+(b.x-a.x)*e);n.y=Math.round(a.y+(b.y-a.y)*e);
-      const el=nodesEl.querySelector(`.node[data-id="${n.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}}
-    renderEdges();if(k<1)requestAnimationFrame(step);else{pushHist(before);save();fit()}};
+function animateTo(I,res,shift){
+  const before=snap(),id=++layAnim,t0=performance.now();
+  const T=I.map(it=>{const p=res.get(it.key);if(!p)return null;const c=it.cid?instOf(it.n,it.cid):it.n;
+    return{it,c,fx:c.x,fy:c.y,tx:Math.round(p.x+shift.x-it.w/2),ty:Math.round(p.y+shift.y-it.h/2),
+      el:nodesEl.querySelector(it.cid?`.node[data-inst="${it.cid}"]`:`.node[data-id="${it.n.id}"]:not(.inst)`)}}).filter(Boolean);
+  const step=now=>{if(id!==layAnim)return;const k=Math.min(1,(now-t0)/520),e=1-Math.pow(1-k,3);
+    T.forEach(t=>{t.c.x=Math.round(t.fx+(t.tx-t.fx)*e);t.c.y=Math.round(t.fy+(t.ty-t.fy)*e);if(t.el){t.el.style.left=t.c.x+'px';t.el.style.top=t.c.y+'px'}});
+    renderEdges();if(k<1)requestAnimationFrame(step);else{pushHist(before);save();if(!lopts().onlySel)fit();if(window.tableOn)renderTable()}};
   requestAnimationFrame(step);
 }
+function runLayout(){
+  const L=lopts(),only=L.onlySel&&selNodeIds().size>1,{items,links}=layoutGraph(only);
+  if(items.length<2)return toast('Zu wenige Karten zum Anordnen');
+  const c0={x:items.reduce((s,i)=>s+i.x,0)/items.length,y:items.reduce((s,i)=>s+i.y,0)/items.length};
+  const fn={stress:layStress,hier:layHier,force:layForce,radial:layRadial,type:layType,circle:layCircle}[L.algo]||layStress;
+  let res;try{res=fn(items,links,L[L.algo])}catch(err){console.error(err);return toast('Anordnen fehlgeschlagen: '+err.message)}
+  let shift={x:0,y:0};
+  if(only){let cx=0,cy=0;res.forEach(p=>{cx+=p.x;cy+=p.y});cx/=res.size;cy/=res.size;shift={x:c0.x-cx,y:c0.y-cy}}
+  animateTo(items,res,shift);
+}
+function untangle(){
+  const L=lopts(),only=L.onlySel&&selNodeIds().size>1,{items}=layoutGraph(only);if(items.length<2)return;
+  const g=(L[L.algo]&&L[L.algo].gap)||30;deOverlap(items,g);animateTo(items,new Map(items.map(it=>[it.key,{x:it.x,y:it.y}])),{x:0,y:0});
+}
+
+/* --- Panel --- */
 function autoLayout(){layoutPanel(!document.getElementById('layoutPanel'))}
 function layoutPanel(open){
   let p=document.getElementById('layoutPanel');
@@ -1139,43 +1190,53 @@ function layoutPanel(open){
     p.addEventListener('click',onLayoutClick);p.addEventListener('input',onLayoutInput);p.addEventListener('change',onLayoutChange)}
   $('#layoutBtn').classList.add('on');drawLayoutPanel();
 }
-const ALGOS=[['hier','Hierarchisch','Ebenen entlang der Pfeile – gut für „ist ein“, „folgt aus“'],['force','Kräfte','Organisch, verbundene Knoten ziehen sich an'],
-  ['radial','Radial','Ein zentraler Begriff, Rest in Ringen'],['type','Nach Typ','Spalten bzw. Zeilen je Knotentyp'],['circle','Kreis','Alle Knoten auf einem Kreis']];
+const ALGOS=[
+  ['stress','Ausgewogen','Abstände entsprechen der Entfernung im Graphen – ruhig, symmetrisch und bei jedem Klick gleich (Stress-Layout). Gute Standardwahl.'],
+  ['hier','Hierarchisch','Ebenen entlang der Pfeile mit möglichst wenig Kreuzungen – ideal für „ist ein“, „folgt aus“'],
+  ['force','Kräfte','Physik-Simulation: Verbindungen ziehen, Karten stoßen sich ab – organisch'],
+  ['radial','Radial','Ein zentraler Begriff, alle anderen in Ringen nach Entfernung'],
+  ['type','Nach Typ','Spalten bzw. Zeilen je Knotentyp'],
+  ['circle','Kreis','Alle Karten auf einem Kreis']];
 function slider(k,label,min,max,step,v,unit){return `<div class="lf"><label>${label}<b data-v="${k}">${v}${unit||''}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`}
 function segs(k,opts,v){return `<div class="seg sm lseg">${opts.map(([val,l])=>`<button data-k="${k}" data-val="${val}" class="${String(v)===String(val)?'on':''}">${l}</button>`).join('')}</div>`}
-function check(k,label,v){return `<label class="lc"><input type="checkbox" data-k="${k}"${v?' checked':''}>${label}</label>`}
+function check(k,labelHtml,v){return `<label class="lc"><input type="checkbox" data-k="${k}"${v?' checked':''}>${labelHtml}</label>`}
 function drawLayoutPanel(){
-  const p=document.getElementById('layoutPanel');if(!p)return;const L=lopts(),o=L[L.algo];
+  const p=document.getElementById('layoutPanel');if(!p)return;const L=lopts(),o=L[L.algo],ns=selNodeIds().size;
   let f='';
-  if(L.algo==='hier')f=`<div class="lf"><label>Richtung</label>${segs('dir',[['TB','↓ oben→unten'],['LR','→ links→rechts'],['BT','↑'],['RL','←']],o.dir)}</div>
-    ${check('invert','Pfeilziele zuerst '+hint('Oberbegriffe wie „Zustandsgrößen“ stehen oben bzw. vorne'),o.invert)}
-    ${check('compact','Startknoten nah an ihre Ziele ziehen',o.compact)}
-    ${slider('layerGap','Abstand zwischen Ebenen',30,400,10,o.layerGap,' px')}${slider('nodeGap','Abstand innerhalb einer Ebene',10,200,5,o.nodeGap,' px')}`;
-  if(L.algo==='force')f=`${slider('edgeLen','Kantenlänge',30,500,10,o.edgeLen,' px')}${slider('repulse','Abstoßung',.2,3,.1,o.repulse,'×')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}
-    ${check('group','Knoten gleichen Typs gruppieren',o.group)}${check('fresh','Neu starten statt von aktueller Anordnung',o.fresh)}`;
-  if(L.algo==='radial')f=`<div class="lf"><label>Zentrum</label><select data-k="center"><option value="auto">Automatisch (meiste Verbindungen)</option>${[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(n=>`<option value="${n.id}"${o.center===n.id?' selected':''}>${esc(plain(n.title))}</option>`).join('')}</select></div>
-    ${slider('ring','Ringabstand',60,500,10,o.ring,' px')}${slider('gap','Mindestabstand',10,160,5,o.gap,' px')}`;
-  if(L.algo==='type')f=`<div class="lf"><label>Anordnung</label>${segs('orient',[['cols','Spalten'],['rows','Zeilen']],o.orient)}</div>
-    <div class="lf"><label>Sortierung innerhalb</label>${segs('sort',[['deg','Meiste Verbindungen'],['title','Alphabetisch']],o.sort)}</div>
-    ${slider('colGap','Abstand zwischen Gruppen',20,400,10,o.colGap,' px')}${slider('rowGap','Abstand innerhalb',5,200,5,o.rowGap,' px')}`;
-  if(L.algo==='circle')f=`<div class="lf"><label>Reihenfolge</label>${segs('order',[['conn','Nach Verbindungen'],['type','Nach Typ']],o.order)}</div>${slider('gap','Abstand',5,200,5,o.gap,' px')}`;
-  const a=ALGOS.find(x=>x[0]===L.algo);
+  if(L.algo==='stress')f=slider('edgeLen','Kantenlänge',30,400,10,o.edgeLen,' px')+slider('gap','Mindestabstand',8,140,2,o.gap,' px')
+    +check('keep','Von aktueller Anordnung ausgehen '+hint('Statt neu zu starten wird die jetzige Anordnung verfeinert – nützlich nach eigenen Verschiebungen'),o.keep);
+  if(L.algo==='hier')f=`<div class="lf"><label>Richtung</label>${segs('dir',[['TB','↓'],['LR','→'],['BT','↑'],['RL','←']],o.dir)}</div>`
+    +check('invert','Pfeilziele zuerst '+hint('Oberbegriffe (Ziele von „ist ein“ usw.) stehen oben bzw. vorne'),o.invert)
+    +check('compact','Kompakt '+hint('Startknoten rücken nah an ihre Ziele statt in die oberste Ebene'),o.compact)
+    +slider('layerGap','Abstand der Ebenen',30,400,10,o.layerGap,' px')+slider('nodeGap','Abstand in der Ebene',10,200,5,o.nodeGap,' px');
+  if(L.algo==='force')f=slider('edgeLen','Kantenlänge',30,400,10,o.edgeLen,' px')+slider('repulse','Abstoßung',.2,3,.1,o.repulse,'×')
+    +slider('gravity','Zusammenhalt',0,3,.1,o.gravity,'×')+slider('gap','Mindestabstand',8,140,2,o.gap,' px')
+    +check('group','Gleiche Typen gruppieren',o.group)+check('fresh','Neu mischen '+hint('Sonst wird von der aktuellen Anordnung aus weitergerechnet'),o.fresh);
+  if(L.algo==='radial')f=`<div class="lf"><label>Zentrum</label><select data-k="center"><option value="auto">Automatisch</option>${[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(n=>`<option value="${n.id}"${o.center===n.id?' selected':''}>${esc(plain(n.title))}</option>`).join('')}</select></div>`
+    +slider('ring','Ringabstand',60,500,10,o.ring,' px')+slider('gap','Mindestabstand',8,140,2,o.gap,' px');
+  if(L.algo==='type')f=`<div class="lf"><label>Anordnung</label>${segs('orient',[['cols','Spalten'],['rows','Zeilen']],o.orient)}</div>`
+    +`<div class="lf"><label>Sortierung</label>${segs('sort',[['deg','Verbindungen'],['title','A–Z']],o.sort)}</div>`
+    +slider('colGap','Abstand der Gruppen',20,400,10,o.colGap,' px')+slider('rowGap','Abstand in der Gruppe',5,200,5,o.rowGap,' px');
+  if(L.algo==='circle')f=`<div class="lf"><label>Reihenfolge</label>${segs('order',[['conn','Verbindungen'],['type','Typ']],o.order)}</div>`+slider('gap','Abstand',5,200,5,o.gap,' px');
   p.innerHTML=`<div class="lp-h"><b>Anordnen</b><button class="ghost" data-la="close" title="Schließen">✕</button></div>
     <div class="algos">${ALGOS.map(([k,l,d])=>`<button data-algo="${k}" title="${esc(d)}" class="${L.algo===k?'on':''}">${l}</button>`).join('')}</div>
     ${f}
-    ${check('live','Live: bei jeder Änderung sofort anordnen',L.live)}
-    <div class="btns"><button class="primary" data-la="run">Anordnen</button><button class="ghost" data-la="undo" title="⌘Z">↶ Rückgängig</button><button class="ghost" data-la="reset">Standard</button></div>
-    `;
+    <div class="lp-sep"></div>
+    ${ns>1?check('onlySel',`Nur Auswahl (${ns})`,L.onlySel):''}
+    ${check('live','Live '+hint('Bei jeder Änderung sofort neu anordnen'),L.live)}
+    <div class="btns"><button class="primary" data-la="run">Anordnen</button><button class="ghost" data-la="untangle" title="Nur Überlappungen auflösen, sonst nichts verschieben">Entwirren</button><button class="ghost" data-la="undo" title="Rückgängig (⌘Z)">↶</button><button class="ghost" data-la="reset" title="Regler zurücksetzen">Standard</button></div>`;
 }
-function setOpt(k,v){const L=lopts();if(k==='live'){L.live=v;save();return}L[L.algo][k]=v;save();drawLayoutPanel();if(L.live)runLayout()}
+function setOpt(k,v){const L=lopts();if(k==='live'||k==='onlySel'){L[k]=v;save();return}L[L.algo][k]=v;save();drawLayoutPanel();if(L.live)runLayout()}
 function onLayoutClick(e){
   const al=e.target.closest('[data-algo]');if(al){lopts().algo=al.dataset.algo;save();drawLayoutPanel();if(lopts().live)runLayout();return}
   const sg=e.target.closest('button[data-k]');if(sg){setOpt(sg.dataset.k,sg.dataset.val);return}
   const a=e.target.closest('[data-la]');if(!a)return;
-  if(a.dataset.la==='close')layoutPanel(false);
-  if(a.dataset.la==='run')runLayout();
-  if(a.dataset.la==='undo')undo();
-  if(a.dataset.la==='reset'){const L=lopts();L[L.algo]=Object.assign({},LAYOUT_DEF[L.algo]);save();drawLayoutPanel()}
+  const act=a.dataset.la;
+  if(act==='close')layoutPanel(false);
+  if(act==='run')runLayout();
+  if(act==='untangle')untangle();
+  if(act==='undo')undo();
+  if(act==='reset'){const L=lopts();L[L.algo]=Object.assign({},LAYOUT_DEF[L.algo]);save();drawLayoutPanel()}
 }
 function onLayoutInput(e){const el=e.target;if(el.type==='range'){const b=e.currentTarget.querySelector(`[data-v="${el.dataset.k}"]`);if(b)b.textContent=el.value+(b.textContent.replace(/^[\d.]+/,''))}}
 function onLayoutChange(e){const el=e.target;if(!el.dataset.k)return;
