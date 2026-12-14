@@ -185,10 +185,10 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
 
-/* Ableger */
-.node.inst{border-style:dashed;border-top-style:solid;background:#fffefb}
-.ibadge{position:absolute;top:-13px;right:10px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;background:var(--card);color:var(--ink);border:1.2px dashed var(--ink);border-radius:3px;padding:3px 6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ibadge.main{border-style:solid;color:var(--mut)}
+/* Aufgeteilte Knoten: alle Karten gleichwertig */
+.node.split{border-style:dashed;border-top-style:solid}
+.ibadge{position:absolute;bottom:-11px;right:10px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;background:var(--card);color:var(--ink);border:1.2px dashed var(--ink);border-radius:3px;padding:3px 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.ibadge small{color:var(--mut);font-size:9px;margin-left:3px}
 .node.twin{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),3px 3px 0 rgba(27,35,64,.16)}
 .node.flash{animation:flash .9s ease}
 @keyframes flash{0%,100%{box-shadow:3px 3px 0 rgba(27,35,64,.16)}30%{box-shadow:0 0 0 7px rgba(217,72,28,.45)}}
@@ -584,7 +584,15 @@ const center=n=>{const s=sizeOf(n);return{x:n.x+s.w/2,y:n.y+s.h/2}};
 /* Ableger: zusätzliche Karten desselben Knotens */
 const instOf=(n,iid)=>iid&&n&&n.inst?n.inst.find(i=>i.id===iid)||null:null;
 const centerI=(n,iid)=>{const p=instOf(n,iid)||n,s=sizeOf(n);return{x:p.x+s.w/2,y:p.y+s.h/2}};
-const cardsOf=n=>[{id:null,name:'Hauptkarte',x:n.x,y:n.y},...(n.inst||[])];
+const cardsOf=n=>[{id:null,name:n.cardName||'Karte 1',x:n.x,y:n.y},...(n.inst||[])];
+const cardName=(n,cid)=>{const c=cardsOf(n).find(c=>(c.id||null)===(cid||null));return c?c.name:''};
+function removeCard(n,cid){
+  if(!(n.inst||[]).length)return;
+  if(cid){P.edges.forEach(x=>{if(x.fi===cid)delete x.fi;if(x.ti===cid)delete x.ti});n.inst=n.inst.filter(i=>i.id!==cid)}
+  else{const I=n.inst[0];n.x=I.x;n.y=I.y;n.cardName=I.name;P.edges.forEach(x=>{if(x.fi===I.id)delete x.fi;if(x.ti===I.id)delete x.ti});n.inst=n.inst.slice(1)}
+  if(!n.inst.length){delete n.inst;delete n.cardName}
+}
+const removeTarget=(n,cid)=>cid?cardsOf(n)[0].name:(n.inst&&n.inst[0]?n.inst[0].name:'');
 const endInst=(e,nid)=>(e.from===nid?e.fi:e.ti)||null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 
@@ -613,15 +621,15 @@ function viewCenter(){const r=stage.getBoundingClientRect();return toWorld(r.lef
 function nodeHTML(n,inst){
   const t=typeOf(n.type),o=P.opts,k=(n.inst||[]).length;
   let h=`<div class="tab">${esc(t.name)}</div><div class="nt">${rich(n.title||'Ohne Titel',true)}</div>`;
-  if(inst)h+=`<div class="ibadge" title="Ableger von „${esc(plain(n.title))}“ – gleicher Begriff, eigene Verbindungen">⧉ ${esc(inst.name||'Ableger')}</div>`;
-  else if(k)h+=`<div class="ibadge main" title="Hauptkarte · ${k} Ableger">⧉ Haupt +${k}</div>`;
+  if(k){const cs=cardsOf(n),idx=cs.findIndex(c=>(c.id||null)===(inst?inst.id:null));
+    h+=`<div class="ibadge" title="„${esc(plain(n.title))}“ ist auf ${k+1} Karten aufgeteilt – gleicher Begriff, jede Karte hat eigene Verbindungen">⧉ ${esc(cs[idx].name)}<small>${idx+1}/${k+1}</small></div>`}
   if(o.formula&&n.formula&&n.formula.trim())h+=`<div class="nf">${formulaBlock(n.formula)}</div>`;
   if(o.image&&n.img&&P.images[n.img])h+=`<div class="ni"><img src="${P.images[n.img]}" style="width:${n.imgW||220}px" draggable="false" alt=""></div>`;
   if(o.desc&&n.desc)h+=`<div class="nd">${rich(n.desc)}</div>`;
   return h+`<div class="handle" title="Ziehen zum Verbinden">+</div>`;
 }
 function paintNode(el,n,inst){
-  el.className='node'+(inst?' inst':'')+(isNSel(n.id)?' sel':'');
+  el.className='node'+((n.inst||[]).length?' split':'')+(inst?' inst':'')+(isNSel(n.id)?' sel':'');
   const p=inst||n;
   el.dataset.id=n.id;if(inst)el.dataset.inst=inst.id;else delete el.dataset.inst;
   el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.setProperty('--c',typeOf(n.type).color);
@@ -1110,7 +1118,7 @@ function nodeInsp(n){
   const t=typeOf(n.type),out=P.edges.filter(e=>e.from===n.id),inc=P.edges.filter(e=>e.to===n.id);
   const hasInst=(n.inst||[]).length>0;
   const cardSel=e=>{if(!hasInst)return'';const cur=endInst(e,n.id)||'';
-    return `<select class="mvsel" data-mv="${e.id}" title="An welcher Karte dieser Verbindung andockt">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===cur?' selected':''}>${c.id?'⧉ '+esc(c.name):'Haupt'}</option>`).join('')}</select>`};
+    return `<select class="mvsel" data-mv="${e.id}" title="An welcher Karte dieser Verbindung andockt">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`};
   const li=(e,o,arrow)=>{if(!o)return'';const v=arrow==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
     return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a>${cardSel(e)}<button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></li>`};
   const liE=e=>e.from===n.id?li(e,nodeById(e.to),'→'):li(e,nodeById(e.from),'←');
@@ -1118,8 +1126,8 @@ function nodeInsp(n){
   if(!hasInst)conns=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
   else{const all=[...out,...inc.filter(e=>e.from!==n.id)];
     conns=cardsOf(n).map(c=>{const es=all.filter(e=>(endInst(e,n.id)||null)===c.id);
-      return `<li class="cgrp"><b>${c.id?'⧉ '+esc(c.name):'◼ Hauptkarte'}</b><span class="muted">${es.length}</span>
-        <span class="cg-act"><button class="ghost" data-ishow="${c.id||''}" title="Im Graph zeigen">◎</button>${c.id?`<button class="ghost" data-iren="${c.id}" title="Umbenennen">✎</button><button class="ghost" data-idel="${c.id}" title="Ableger auflösen – Verbindungen gehen zurück an die Hauptkarte">⤺</button>`:''}</span></li>`
+      return `<li class="cgrp"><b>⧉ ${esc(c.name)}</b><span class="muted">${es.length}</span>
+        <span class="cg-act"><button class="ghost" data-ishow="${c.id||''}" title="Im Graph zeigen">◎</button><button class="ghost" data-iren="${c.id||''}" title="Umbenennen">✎</button><button class="ghost" data-idel="${c.id||''}" title="Karte auflösen – ihre Verbindungen wandern zu „${esc(removeTarget(n,c.id))}“">⤺</button></span></li>`
         +(es.map(liE).join('')||'<li class="muted cg-empty">keine Verbindungen</li>')}).join('')}
   let h=`<button class="ghost x" data-act="close" title="Schließen (Esc)">✕</button>
     <div class="tabs"><button data-mode="view" class="${inspMode==='view'?'on':''}">Ansicht</button><button data-mode="edit" class="${inspMode==='edit'?'on':''}">Bearbeiten</button></div>`;
@@ -1131,9 +1139,9 @@ function nodeInsp(n){
     const cv=P.opts.connView||'both';
     h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center">Verbindungen (${out.length+inc.length})<span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></label>
       ${cv!=='list'?miniMap(n):''}${cv!=='map'?`<ul class="conns">${conns||'<li class="muted">Keine – ziehe am roten + eines Knotens.</li>'}</ul>`:''}</div>
-      <div class="fld"><label>Aufteilen · Ableger ${hasInst?`(${n.inst.length})`:''}</label>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">Ein Ableger ist eine zusätzliche Karte desselben Begriffs an anderer Stelle. Inhalt bleibt gemeinsam, Verbindungen verteilen sich.</div>
-        <div class="row" style="flex-wrap:wrap"><button data-act="addinst">⧉ Ableger erstellen</button><button data-act="splitlbl" title="Je Beziehungstyp ein Ableger">Aufteilen nach Beziehung</button><button data-act="splittype" title="Je Typ der Nachbarn ein Ableger">nach Nachbar‑Typ</button>
+      <div class="fld"><label>Aufteilen ${hasInst?`· ${n.inst.length+1} Karten`:''}</label>
+        <div class="muted" style="font-size:12px;margin-bottom:6px">Verteilt den Begriff auf mehrere gleichwertige Karten an verschiedenen Stellen. Inhalt bleibt gemeinsam, jede Karte hat eigene Verbindungen.</div>
+        <div class="row" style="flex-wrap:wrap"><button data-act="addinst">⧉ Weitere Karte</button><button data-act="splitlbl" title="Je Beziehungstyp eine Karte">Aufteilen nach Beziehung</button><button data-act="splittype" title="Je Typ der Nachbarn eine Karte">nach Nachbar‑Typ</button>
         ${hasInst?'<button class="ghost" data-act="mergeinst">Alle zusammenführen</button>':''}</div></div>
       <div class="btns"><button data-act="dup">Duplizieren</button><button class="danger" data-act="del">Löschen</button></div>`;
   }else{
@@ -1165,7 +1173,7 @@ function nodeInsp(n){
 }
 function edgeInsp(e){
   const a=nodeById(e.from),b=nodeById(e.to);
-  const dockSel=(n,attr,cur)=>`<select data-dock="${attr}" style="flex:1">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===(cur||'')?' selected':''}>${c.id?'⧉ '+esc(c.name):'Hauptkarte'}</option>`).join('')}</select>`;
+  const dockSel=(n,attr,cur)=>`<select data-dock="${attr}" style="flex:1">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===(cur||'')?' selected':''}>⧉ ${esc(c.name)}</option>`).join('')}</select>`;
   const dock=(a.inst||[]).length||(b.inst||[]).length?`<div class="fld"><label>Andocken an Karte</label>
     ${(a.inst||[]).length?`<div class="row" style="margin-bottom:5px"><span class="muted" style="flex:0 0 auto">${rich(a.title,true)}:</span>${dockSel(a,'fi',e.fi)}</div>`:''}
     ${(b.inst||[]).length?`<div class="row"><span class="muted" style="flex:0 0 auto">${rich(b.title,true)}:</span>${dockSel(b,'ti',e.ti)}</div>`:''}</div>`:'';
@@ -1270,10 +1278,10 @@ function autoSplit(n,mode){
   const key=e=>mode==='label'?(e.label||'(ohne Beschriftung)'):typeOf((other(e)||{}).type).name;
   const g=new Map();inc.forEach(e=>{const k=key(e);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   if(g.size<2)return toast(mode==='label'?'Alle Verbindungen haben dieselbe Beziehung – nichts aufzuteilen':'Alle Nachbarn haben denselben Typ – nichts aufzuteilen');
-  if((n.inst||[]).length&&!confirm('Bestehende Ableger werden ersetzt. Fortfahren?'))return;
+  if((n.inst||[]).length&&!confirm('Die bestehende Aufteilung wird ersetzt. Fortfahren?'))return;
   const groups=[...g.entries()].sort((a,b)=>b[1].length-a[1].length),s=sizeOf(n),mc=center(n);
   change(()=>{
-    P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});n.inst=[];
+    P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});n.inst=[];n.cardName=groups[0][0];
     groups.slice(1).forEach(([k,es],gi)=>{
       let cx=0,cy=0;es.forEach(e=>{const o=other(e),oi=e.from===n.id?e.ti:e.fi,c=centerI(o,oi);cx+=c.x;cy+=c.y});cx/=es.length;cy/=es.length;
       let px=mc.x+(cx-mc.x)*.55,py=mc.y+(cy-mc.y)*.55;
@@ -1281,7 +1289,7 @@ function autoSplit(n,mode){
       const ni={id:'i_'+uid(),name:k,x:Math.round(px-s.w/2),y:Math.round(py-s.h/2)};n.inst.push(ni);
       es.forEach(e=>{if(e.from===n.id)e.fi=ni.id;else e.ti=ni.id})});
   });
-  toast(`${groups.length-1} Ableger erstellt · „${groups[0][0]}“ bleibt an der Hauptkarte`);
+  toast(`Auf ${groups.length} Karten aufgeteilt: ${groups.map(g=>g[0]).join(', ')}`);
 }
 insp.addEventListener('change',ev=>{const s=ev.target.closest('[data-mv]');if(!s||!sel||sel.kind!=='node')return;
   const n=nodeById(sel.id),e=edgeById(s.dataset.mv);if(!e)return;const k=e.from===n.id?'fi':'ti';change(()=>{if(s.value)e[k]=s.value;else delete e[k]})});
@@ -1289,8 +1297,8 @@ insp.addEventListener('click',ev=>{
   if(sel&&sel.kind==='node'){const n=nodeById(sel.id);
     const sh=ev.target.closest('[data-ishow]');if(sh){const iid=sh.dataset.ishow||null,c=centerI(n,iid),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();save();
       const el=nodesEl.querySelector(iid?`.node[data-inst="${iid}"]`:`.node[data-id="${n.id}"]:not(.inst)`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900)}return}
-    const rn=ev.target.closest('[data-iren]');if(rn){const i=instOf(n,rn.dataset.iren),nm=prompt('Name des Ablegers',i.name);if(nm)change(()=>{i.name=nm.trim()||i.name});return}
-    const dl=ev.target.closest('[data-idel]');if(dl){const iid=dl.dataset.idel;change(()=>{P.edges.forEach(x=>{if(x.fi===iid)delete x.fi;if(x.ti===iid)delete x.ti});n.inst=n.inst.filter(i=>i.id!==iid);if(!n.inst.length)delete n.inst});toast('Ableger aufgelöst');return}}
+    const rn=ev.target.closest('[data-iren]');if(rn){const cid=rn.dataset.iren||null,i=instOf(n,cid),nm=prompt('Name der Karte',cardName(n,cid));if(nm&&nm.trim())change(()=>{if(i)i.name=nm.trim();else n.cardName=nm.trim()});return}
+    const dl=ev.target.closest('[data-idel]');if(dl){const cid=dl.dataset.idel||null,to=removeTarget(n,cid);change(()=>removeCard(n,cid));toast(`Karte aufgelöst – Verbindungen jetzt bei „${to}“`);return}}
 });
 insp.addEventListener('click',ev=>{
   const cvb=ev.target.closest('[data-cv]');if(cvb){P.opts.connView=cvb.dataset.cv;save();renderInsp();return}
@@ -1311,11 +1319,11 @@ insp.addEventListener('click',ev=>{
     case 'addconn':{const to=$('#newTo').value,l=$('#newLbl').value.trim(),both=$('#newDir').value==='both';if(!to)return;change(()=>P.edges.push({id:'e_'+uid(),from:n.id,to,label:l,both}));break}
     case 'one':change(()=>{e.both=false});break;
     case 'rcreset':change(()=>setRelColor(e.label,null));break;
-    case 'addinst':{measure();const s=sizeOf(n),k=(n.inst||[]).length,ni={id:'i_'+uid(),name:'Ableger '+(k+1),x:n.x+s.w+90,y:n.y+k*40};
-      change(()=>{n.inst=[...(n.inst||[]),ni]});toast('Ableger erstellt – zieh Verbindungen daran oder wähle im Listen-Menü die Karte');break}
+    case 'addinst':{measure();const s=sizeOf(n),k=(n.inst||[]).length,ni={id:'i_'+uid(),name:'Karte '+(k+2),x:n.x+s.w+90,y:n.y+k*40};
+      change(()=>{n.inst=[...(n.inst||[]),ni]});toast('Weitere Karte erstellt – zieh Verbindungen daran oder wähle im Listen-Menü die Karte');break}
     case 'splitlbl':autoSplit(n,'label');break;
     case 'splittype':autoSplit(n,'type');break;
-    case 'mergeinst':if(confirm('Alle Ableger auflösen? Ihre Verbindungen gehen zurück an die Hauptkarte.'))change(()=>{P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});delete n.inst});break;
+    case 'mergeinst':if(confirm('Alle Karten zu einer zusammenführen? Alle Verbindungen docken dann an einer Karte an.'))change(()=>{P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti});delete n.inst;delete n.cardName});break;
     case 'both':change(()=>{e.both=true});break;
     case 'rev':change(()=>{const f=e.from;e.from=e.to;e.to=f});break;
   }
@@ -1477,7 +1485,7 @@ function helpModal(){
    <tr><td>Zoomen</td><td>Pinch · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + Scrollen · <kbd>F</kbd> einpassen</td></tr>
    <tr><td>Löschen / Undo</td><td><kbd>⌫</kbd> · <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td></tr>
    <tr><td>Tabelle</td><td><kbd>T</kbd> wechselt zwischen Graph und Tabelle (Begriffe, Relationen, Beziehungstypen) · Spaltenköpfe sortieren</td></tr>
-   <tr><td>Aufteilen</td><td>Im Seitenfenster „⧉ Ableger erstellen“ oder „Aufteilen nach Beziehung / Nachbar‑Typ“ · Ableger = gleiche Karte an anderer Stelle mit eigenen Verbindungen</td></tr>
+   <tr><td>Aufteilen</td><td>Im Seitenfenster „⧉ Weitere Karte“ oder „Aufteilen nach Beziehung / Nachbar‑Typ“ · derselbe Begriff auf mehreren gleichwertigen Karten, jede mit eigenen Verbindungen</td></tr>
    <tr><td>Mehrfachauswahl</td><td><kbd>R</kbd> bzw. „⬚ Auswählen“ oder <kbd>⇧</kbd> + Ziehen = Auswahlrechteck · <kbd>⇧</kbd>/<kbd>⌘</kbd>-Klick fügt hinzu · <kbd>⌘A</kbd> alles</td></tr>
    <tr><td>Legende</td><td>Klick auf einen Typ blendet ihn aus</td></tr></table>
    <p class="muted" style="margin-top:12px"><b>LaTeX:</b> Formelfeld = eine Formel pro Zeile. In Titel, Text und Kanten: <code>$…$</code> inline, <code>$$…$$</code> abgesetzt.<br>
