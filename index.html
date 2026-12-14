@@ -2,7 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wissensgraph"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f4f0e4">
 <title>Wissensgraph · Formeln und Bilder</title>
 <style>
 :root{
@@ -1659,9 +1661,10 @@ async function download(name,text,mime){
     catch(e){if(e&&e.name==='AbortError')return}}
   // 2) klassischer Download + Ausweich-Dialog, falls die Umgebung Downloads blockiert
   if(_dlUrl)URL.revokeObjectURL(_dlUrl);_dlUrl=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=_dlUrl;a.download=name;document.body.appendChild(a);try{a.click()}catch(e){}a.remove();
+  const mob=matchMedia('(pointer:coarse)').matches;
+  if(!mob){const a=document.createElement('a');a.href=_dlUrl;a.download=name;document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
   const isText=typeof text==='string';
-  openModal(`<h3 style="margin:0 0 6px">Datei bereit</h3><div class="muted" style="margin-bottom:14px">${esc(name)} · ${(blob.size/1024).toFixed(0)} KB<br>Wurde nichts heruntergeladen? Manche Vorschau-Fenster blockieren Downloads – dann hier:</div>
+  openModal(`<h3 style="margin:0 0 6px">Datei bereit</h3><div class="muted" style="margin-bottom:14px">${esc(name)} · ${(blob.size/1024).toFixed(0)} KB<br>${mob?'Tippe auf Speichern, um die Datei herunterzuladen.':'Wurde nichts heruntergeladen? Manche Vorschau-Fenster blockieren Downloads – dann hier:'}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="${_dlUrl}" download="${esc(name)}" data-dl style="text-decoration:none"><button class="primary">⤓ Speichern</button></a><button data-dltab>In neuem Tab öffnen</button>${isText?'<button data-dlcopy>In Zwischenablage kopieren</button>':''}</div>`);
   const b=$('#modal .box');
   b.querySelector('[data-dl]').onclick=()=>setTimeout(closeModal,300);
@@ -2035,6 +2038,114 @@ S = k_B \ln \Omega`,R`Maß für die Zahl der Mikrozustände $\Omega$.`);
   switchTo(projects.find(p=>p.id===last)||projects[0],true);
   if(fresh)setTimeout(()=>toast('Neuer leerer Graph – Doppelklick auf die Fläche legt einen Knoten an. Beispiel unter „Graphen ▾“'),600);
   tryKatex();
+})();
+</script>
+<style>
+/* ===== Mobil / Touch ===== */
+#app{height:100vh;height:100dvh}
+#stage{-webkit-touch-callout:none}
+*{-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){
+  button{min-height:34px}
+  .seg button{padding:6px 12px}
+  .handle{width:30px;height:30px;margin-top:-15px;right:-16px;font-size:16px}
+  .node.sel .handle{opacity:1}
+  #zoom button{min-width:38px;min-height:36px}
+  /* iOS zoomt sonst beim Fokussieren von Feldern hinein */
+  input,select,textarea{font-size:16px!important}
+  .hint{width:20px;height:20px;font-size:11px}
+  #legend .lg{padding:4px 5px}
+}
+@media (max-width:760px){
+  #bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;padding:6px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #bar::-webkit-scrollbar{display:none}
+  #bar>*{flex:none}
+  #bar .tools,#bar .right{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}
+  #bar .sep{display:none}
+  #search{width:120px}
+  #projSel{max-width:130px}
+  .seg button{padding:6px 9px}
+  /* Seitenkarte als Bottom-Sheet */
+  #insp:not(.docked){left:0;right:0;top:auto;bottom:0;width:auto;height:56%;max-height:none;border-radius:14px 14px 0 0;border-width:1.5px 0 0;box-shadow:0 -6px 24px rgba(27,35,64,.22);padding:22px 14px calc(18px + env(safe-area-inset-bottom));transition:height .2s}
+  #insp:not(.docked).full{height:calc(100% - 8px)}
+  #insp:not(.docked)::before{content:"";position:absolute;left:50%;top:7px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line)}
+  #insp .x{top:6px;right:6px}
+  #insp h2{font-size:21px}
+  #insp .mmap{height:230px}
+  #tableView{padding:10px 8px 90px}
+  #tableView.withInsp{padding-right:8px;padding-bottom:60vh}
+  #legend{left:8px;bottom:calc(10px + env(safe-area-inset-bottom));max-height:40%;min-width:0}
+  #zoom{right:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+  body.insp-open #legend,body.insp-open #zoom{display:none}
+  #layoutPanel{left:6px;right:6px;top:6px;width:auto;max-height:calc(100% - 20px)}
+  #detailView{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #dvList{border-right:none;border-bottom:3px double var(--ink);max-height:32vh;padding:8px 8px 10px}
+  #dvMain{padding:12px 8px 80px}
+  #insp.docked{padding:16px 14px 20px}
+  #insp.docked h2{font-size:25px}
+  #insp.docked .mmap{height:280px}
+  #modal .box{width:calc(100vw - 16px);max-height:88vh;padding:18px 14px}
+  #hint{font-size:17px;width:85%}
+}
+</style>
+<script>
+/* ============ Touch: Pinch-Zoom, Doppeltippen, Bottom-Sheet ============ */
+(function(){
+  const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+  const pts=new Map();let pinch=null,lastTap=null,lastTouchTs=0;
+  const skip=t=>t.closest('#insp,#legend,#zoom,#layoutPanel,#detailView,#tableView,.mmap');
+  const endDrag=()=>{if(typeof drag==='undefined'||!drag)return;const d=drag;drag=null;stage.classList.remove('panning');
+    try{tmpPath.setAttribute('d','')}catch(_){}selRect.hidden=true;
+    nodesEl.querySelectorAll('.node.dragging,.node.pre').forEach(el=>el.classList.remove('dragging','pre'));
+    if((d.type==='node'||d.type==='group')&&d.moved){pushHist(d.before);save()}};
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch')return;lastTouchTs=Date.now();
+    if(skip(e.target))return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){endDrag();const [a,b]=[...pts.values()];
+      pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};lastTap=null;
+      e.stopImmediatePropagation();e.preventDefault()}
+    else if(pts.size>2){e.stopImmediatePropagation()}
+  },true);
+  window.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(!pinch||pts.size<2)return;e.stopImmediatePropagation();
+    const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    P.view.x+=mx-pinch.mx;P.view.y+=my-pinch.my;applyView();
+    zoomAt(d/pinch.d,mx,my);pinch={d,mx,my};
+  },true);
+  const up=e=>{
+    if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);lastTouchTs=Date.now();
+    if(pinch){e.stopImmediatePropagation();if(pts.size<2){pinch=null;drag=null;stage.classList.remove('panning');save()}return}
+    if(e.type==='pointercancel'){endDrag();return}
+    // Doppeltippen = Doppelklick (neuer Knoten / Knoten bearbeiten)
+    const now=Date.now(),wasTap=typeof drag!=='undefined'&&drag&&!drag.moved&&drag.type!=='link';
+    if(!wasTap){lastTap=null;return}
+    if(lastTap&&now-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){
+      lastTap=null;const x=e.clientX,y=e.clientY,t=document.elementFromPoint(x,y)||stage;
+      setTimeout(()=>t.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,clientX:x,clientY:y})),0)}
+    else lastTap={t:now,x:e.clientX,y:e.clientY};
+  };
+  window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
+  // echte Doppelklicks direkt nach Touch ignorieren (sonst doppelt)
+  stage.addEventListener('dblclick',e=>{if(e.isTrusted&&Date.now()-lastTouchTs<800)e.stopImmediatePropagation()},true);
+  // Safari-Gesten (Seiten-Zoom) im Graph unterdrücken
+  ['gesturestart','gesturechange'].forEach(n=>stage.addEventListener(n,e=>e.preventDefault()));
+
+  // Bottom-Sheet: Griff oben antippen = groß/klein
+  insp.addEventListener('click',e=>{if(insp.classList.contains('docked')||innerWidth>760)return;
+    const r=insp.getBoundingClientRect();if(e.clientY-r.top<20&&!e.target.closest('button,input,select,textarea,a'))insp.classList.toggle('full')});
+  const mo=new MutationObserver(()=>{const open=!insp.classList.contains('hidden')&&!insp.classList.contains('docked');
+    if(document.body.classList.contains('insp-open')!==open)document.body.classList.toggle('insp-open',open);if(!open&&insp.classList.contains('full'))insp.classList.remove('full')});
+  mo.observe(insp,{attributes:true,attributeFilter:['class']});
+
+  // Texte für Touch
+  if(touch){const h=$('#hint small');if(h)h.textContent='Doppeltippen, um einen Knoten anzulegen · zwei Finger zum Zoomen';
+    const _t=toast;window.toast=m=>_t(String(m).replace(/Doppelklick/g,'Doppeltippen'))}
+  // Kleine Bildschirme: Legende eingeklappt starten
+  if(innerWidth<=760&&P&&P.opts&&P.opts.legendCollapsed===undefined){P.opts.legendCollapsed=true;try{renderLegend()}catch(_){}}
+  // iOS: JSON-Dateien aus iCloud sonst teils ausgegraut
+  const f=$('#importFile');if(f&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&touch)f.removeAttribute('accept');
 })();
 </script>
 </body>
