@@ -424,6 +424,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 .td{max-width:360px;max-height:11em;overflow:auto;font-size:12.5px;line-height:1.5;color:#4a5068}
 .td p{margin:.15em 0}.td ul{margin:.2em 0;padding-left:1.2em}.td h4{margin:.3em 0;font-size:13px}
 .typetag{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;border-left:4px solid var(--c);padding:2px 7px;white-space:nowrap}
+
 @media print{
   body.table-mode #app{height:auto;display:block}
   body.table-mode #stage{overflow:visible}
@@ -1945,6 +1946,7 @@ $('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c
   o.id='p_'+uid();o.updated=Date.now();o.types=o.types||DEFAULT_TYPES();o.images=o.images||{};o.edges=o.edges||[];o.view=o.view||{x:300,y:250,k:1};o.opts=Object.assign({formula:true,image:true,desc:false,cond:true},o.opts||{});
   await DB.put(o);await loadProject(o.id);toast('Graph importiert')}catch(err){toast('Import fehlgeschlagen: '+err.message)}e.target.value=''};
 
+
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(rectMode)setRectMode(false);if(!$('#modal').classList.contains('hidden'))closeModal();else select(null);return}
   if(e.target.matches('input,textarea,select')||!$('#modal').classList.contains('hidden'))return;
@@ -1957,6 +1959,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='t'||e.key==='T')setView('table');
   if(e.key==='d'||e.key==='D')setView('detail');
   if(e.key==='r'||e.key==='R')setRectMode(!rectMode);
+
 });
 
 /* ============ table view (v2) ============ */
@@ -2098,6 +2101,7 @@ function renderTable(){
   }
   tableView.innerHTML=h;markTableSel();wireTable();
 }
+
 
 function wireTable(){
   tableView.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tableTab=b.dataset.tab;colMenuOpen=false;sortBy={col:tableTab==='nodes'?'title':tableTab==='rels'?'from':'name',dir:1};renderTable()});
@@ -2342,6 +2346,7 @@ document.addEventListener('click',e=>{
 })();
 
 (async()=>{await DB.open();const all=await DB.all();await loadProject(all.sort((a,b)=>b.updated-a.updated)[0]?.id)})();
+
 </script>
 </body>
 </html>
