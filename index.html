@@ -25,8 +25,6 @@ button.ghost{border-color:transparent;box-shadow:none;background:transparent}
 button.ghost:hover{background:rgba(27,35,64,.08);color:var(--ink)}
 button.danger{border-color:var(--red);color:var(--red)} button.danger:hover{background:var(--red);color:#fff}
 button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
-
-/* header */
 #bar{display:flex;align-items:center;gap:14px;padding:9px 16px;border-bottom:3px double var(--ink);background:var(--paper);flex-wrap:wrap;position:relative;z-index:5}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{font-family:var(--serif);font-size:22px;color:var(--red);line-height:1}
@@ -38,8 +36,6 @@ button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 .tog:hover{background:rgba(27,35,64,.06)}
 .tog input{accent-color:var(--red)}
 #search{border:1.5px solid var(--ink);border-radius:20px;padding:5px 12px;width:170px;background:var(--card);font-size:13px}
-
-/* stage */
 #stage{position:relative;overflow:hidden;background-color:var(--paper);
   background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);
   cursor:default;touch-action:none}
@@ -67,7 +63,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .el.hi{opacity:1;border-color:var(--red);box-shadow:0 0 0 2px rgba(217,72,28,.16)}
 .el .ctag{font:700 11px/1 var(--mono);font-style:normal;color:#b85d19;margin-right:4px}
 .el.off .ctag{color:var(--mut)}
-
 .node{position:absolute;background:var(--card);border:1.5px solid var(--ink);border-top:5px solid var(--c);border-radius:4px;
   box-shadow:3px 3px 0 rgba(27,35,64,.16);min-width:150px;max-width:360px;padding:12px 14px 10px;cursor:grab;user-select:none;-webkit-user-select:none}
 .node:hover{box-shadow:4px 4px 0 rgba(27,35,64,.22)}
@@ -86,7 +81,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
   display:grid;place-items:center;font:700 15px/1 var(--sans);opacity:0;cursor:crosshair;transition:opacity .15s,transform .15s;border:2px solid var(--card)}
 .node:hover .handle,.node.sel .handle{opacity:1}
 .handle:hover{transform:scale(1.2)}
-
 #legend{position:absolute;left:14px;bottom:62px;display:flex;flex-direction:column;gap:4px;max-height:calc(100% - 140px);overflow:auto;min-width:150px;background:rgba(255,253,248,.9);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px}
 #legend:empty{display:none}
 #legend .lg{display:flex;align-items:center;gap:7px;cursor:pointer;padding:1px 3px;border-radius:3px}
@@ -98,8 +92,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 #zoom button{padding:2px 9px}
 #hint{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;color:var(--mut);font-family:var(--serif);font-size:20px;pointer-events:none}
 #hint small{display:block;font-family:var(--sans);font-size:13px;margin-top:6px}
-
-/* inspector */
 #insp{position:absolute;right:14px;top:70px;bottom:62px;width:min(410px,calc(100vw - 28px));background:var(--card);border:1.5px solid var(--ink);border-radius:6px;
   box-shadow:5px 5px 0 rgba(27,35,64,.15);overflow:auto;z-index:4;padding:16px 18px 20px}
 #insp.hidden{display:none}
@@ -134,8 +126,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .sec-sub:first-child{margin-top:4px}
 .cond-tag{display:inline-block;font:700 10px/1 var(--mono);padding:2px 5px;border-radius:3px;background:#fff1e6;color:#b85d19;border:1px solid #f0c9ad;vertical-align:middle}
 .cond-tag.off{background:#f1f2f6;color:var(--mut);border-color:var(--line)}
-
-/* Strukturierte Wenn–Dann-Regelkarten */
 .rule-list{display:flex;flex-direction:column;gap:7px;margin-top:4px}
 .rule-card{background:#faf7ee;border:1.3px solid #e3ccb8;border-left:4px solid #b85d19;border-radius:5px;padding:7px 9px;font-size:13px;line-height:1.45;transition:opacity .15s,border-color .15s}
 .rule-card.off{opacity:.58;border-color:var(--line);border-left-color:var(--mut);background:#f6f5f0}
@@ -156,7 +146,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .t-rule.off{opacity:.55;border-left-color:var(--mut);background:#f6f5f0}
 .t-rule>div{white-space:nowrap}
 .t-rule .rk{width:38px;margin-right:4px}
-
 .cond-box{background:#faf7ee;border:1.5px dashed #b85d19;border-radius:6px;padding:10px 11px;margin-top:8px}
 .cond-box .cb-title{font:700 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#b85d19;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
 .cond-box .cb-row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12.5px}
@@ -168,8 +157,6 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .view-img img{max-width:100%;border:1px solid var(--line);border-radius:3px;margin:8px 0}
 .muted{color:var(--mut);font-size:12.5px}
 .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-
-/* modal + toast */
 #modal{position:fixed;inset:0;background:rgba(27,35,64,.35);display:grid;place-items:center;z-index:20}
 #modal.hidden{display:none}
 #modal .box{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(27,35,64,.25);padding:20px 22px;width:min(520px,92vw);max-height:84vh;overflow:auto;position:relative}
@@ -182,12 +169,9 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .plist .pi span{flex:1;cursor:pointer;font-family:var(--serif);font-size:16px}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--card);padding:8px 14px;border-radius:5px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* math (built-in renderer) */
 .mt{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","Times New Roman",Times,serif;font-size:1.1em;white-space:nowrap;display:inline-block;line-height:1.25;vertical-align:middle;padding:.06em .22em .06em .1em}
 .mt.display{display:block;text-align:center;margin:.25em 0;font-size:1.22em;padding:.18em .4em .22em .3em}
 .nf,.view-f,.prev,.tf{padding-bottom:4px;padding-right:6px}
-/* keine Textauswahl beim Pannen/Ziehen im Graphen */
 #stage,#world,#legend,#zoom,#bar{-webkit-user-select:none;user-select:none}
 #insp,#tableView,#modal .box,#layoutPanel{-webkit-user-select:text;user-select:text}
 #stage input,#stage textarea,#bar input,#modal input,#modal textarea{-webkit-user-select:text;user-select:text}
@@ -234,8 +218,6 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mt .delim{font-size:1.25em;vertical-align:-.08em}
 .mt .err{color:var(--red);font-family:var(--mono);font-size:.8em}
 .katex-display{margin:.3em 0!important}
-
-/* Tooltips (?) */
 .lp-sep{border-top:1px solid var(--line);margin:12px 0 6px}
 #layoutPanel .btns{margin-top:10px}
 #layoutPanel .btns button{box-shadow:none}
@@ -250,7 +232,6 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .hint:hover::after,.hint:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);width:max-content;max-width:240px;background:var(--ink);color:var(--card);font:500 11.5px/1.4 var(--sans);padding:6px 9px;border-radius:5px;white-space:normal;z-index:60;box-shadow:2px 2px 0 rgba(27,35,64,.2);text-align:left}
 #insp .hint:hover::after{left:auto;right:-8px;transform:none}
 .cnt-pill{font:600 10px var(--mono);background:var(--line);color:var(--ink);border-radius:9px;padding:1px 6px;margin-left:4px;letter-spacing:0}
-/* Aufgeräumte Aktionsleiste */
 .actbar{display:flex;gap:6px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .actbar button{box-shadow:none;font-size:12.5px}
 .icon-danger{color:var(--red)!important}.icon-danger:hover{background:#fff0ea!important}
@@ -262,7 +243,6 @@ input.rcpick{width:40px;height:28px;border:1.5px solid var(--line);border-radius
 .mwrap .menu hr{border:none;border-top:1px solid var(--line);margin:3px 0}
 #insp .tabs{margin-bottom:14px}
 #insp .fld>label{display:flex;align-items:center;gap:2px}
-/* Detail-Ansicht */
 #detailView{position:absolute;inset:0;z-index:3;background:var(--paper);display:grid;grid-template-columns:270px minmax(0,1fr)}
 #detailView[hidden]{display:none}
 body.detail-mode #layoutPanel{display:none}
@@ -288,7 +268,6 @@ body.detail-mode #layoutPanel{display:none}
 #insp.docked .mmap{height:400px}
 #insp.docked .view-img img{max-height:480px;width:auto;max-width:100%}
 .dv-ph{color:var(--mut);font-family:var(--serif);font-size:20px;text-align:center;padding:80px 20px}
-/* Legende einklappbar + Vorschlagsliste */
 .lg-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;margin:-2px -3px 0;padding:1px 3px;border-radius:3px}
 .lg-head:hover{background:rgba(27,35,64,.06)}
 .lg-head b{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
@@ -304,7 +283,6 @@ body.detail-mode #layoutPanel{display:none}
 #sugg .sg i{width:14px;height:0;border-top:3px solid var(--c);flex:0 0 auto}
 #sugg .sg small{margin-left:auto;color:var(--mut);font-size:11px;font-style:normal;font-family:var(--sans);white-space:nowrap}
 .nd p,.view-d p,.td p,.prev p{white-space:normal}
-/* Aufgeteilte Knoten: alle Karten gleichwertig */
 .node.split{border-style:dashed;border-top-style:solid}
 .ibadge{position:absolute;bottom:-11px;right:10px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;background:var(--card);color:var(--ink);border:1.2px dashed var(--ink);border-radius:3px;padding:3px 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
 .ibadge small{color:var(--mut);font-size:9px;margin-left:3px}
@@ -319,7 +297,6 @@ body.detail-mode #layoutPanel{display:none}
 .conns li.cg-empty{font-size:12px;padding-left:10px}
 .mvsel{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:3px;background:#fff;padding:1px 3px;max-width:110px}
 .mvsel+button{margin-left:2px!important}
-/* Mehrfachauswahl */
 #rectBtn.on{background:var(--red);border-color:var(--red);color:#fff}
 #stage.rectmode{cursor:crosshair}
 #selRect{position:absolute;border:1.5px dashed var(--red);background:rgba(217,72,28,.07);border-radius:3px;pointer-events:none;z-index:3}
@@ -331,7 +308,6 @@ body.detail-mode #layoutPanel{display:none}
 .bsel a{cursor:pointer;text-decoration:none;color:var(--ink)}
 .bsel a:hover{text-decoration:line-through;color:var(--red)}
 .bsel .bedge{display:block;width:100%;font-size:12px;color:#4a5068}
-/* Mini-Karte der Nachbarn */
 .lbl.inv{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line)}
 .cvseg{margin-left:6px;text-transform:none;letter-spacing:0}
 .cvseg button{font:600 11px var(--sans);padding:2px 8px}
@@ -354,7 +330,6 @@ body.detail-mode #layoutPanel{display:none}
 .mm-l .mt{font-size:1em;padding:0}
 .mm-clbl{position:absolute;transform:translate(-50%,-50%);font:700 10px/1 var(--mono);background:var(--card);color:#b85d19;border:1px solid #b85d19;border-radius:8px;padding:1px 4px;z-index:2;pointer-events:none}
 .mm-clbl.off{color:var(--mut);border-color:var(--line)}
-/* layout panel */
 .pseg{display:flex;flex-wrap:wrap;width:100%;margin-left:0}.pseg button{flex:1;white-space:nowrap;padding:6px 8px}
 #modal .seg button.on{background:var(--ink);color:var(--card)}
 .dirbtn{font-size:16px;padding:1px 10px;min-width:42px}
@@ -376,7 +351,6 @@ body.table-mode #layoutPanel{display:none}
 .lseg{display:flex;width:100%;margin-left:0}.lseg button{flex:1}
 .lc{display:flex;gap:7px;align-items:flex-start;margin:8px 0;cursor:pointer;line-height:1.35}
 .lc input{accent-color:var(--red);margin-top:2px}
-/* table view */
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden;box-shadow:2px 2px 0 rgba(27,35,64,.15);margin-left:4px}
 .seg button{border:none;border-radius:0;box-shadow:none;padding:5px 13px}
 .seg button+button{border-left:1.5px solid var(--ink)}
@@ -419,7 +393,6 @@ table.tt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
 .tpv{white-space:nowrap;vertical-align:middle!important}
 .tt .cnt{font:600 14px var(--mono);display:block;text-align:right;width:70px}
 .tprev{font-size:12px;padding-left:6px;color:var(--mut)}.tprev:empty{display:none}
-/* table v2 */
 .mt .env td{padding:.12em .25em!important;border:none!important;vertical-align:middle!important;box-shadow:none!important;background:transparent!important}
 .tt>tbody>tr>td{vertical-align:middle}
 .tt .c-formula,.tt .c-desc,.tt .c-out,.tt .c-inc,.tt .c-conds,.tt .c-used{vertical-align:top}
@@ -451,7 +424,6 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 .td{max-width:360px;max-height:11em;overflow:auto;font-size:12.5px;line-height:1.5;color:#4a5068}
 .td p{margin:.15em 0}.td ul{margin:.2em 0;padding-left:1.2em}.td h4{margin:.3em 0;font-size:13px}
 .typetag{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;border-left:4px solid var(--c);padding:2px 7px;white-space:nowrap}
-
 @media print{
   body.table-mode #app{height:auto;display:block}
   body.table-mode #stage{overflow:visible}
@@ -518,7 +490,6 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 <div id="toast"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script>
-/* ============ Mini LaTeX renderer (fallback, offline) ============ */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hint=t=>`<span class="hint" tabindex="0" data-tip="${esc(t)}">?</span>`;
 const MiniTeX=(()=>{
@@ -537,7 +508,6 @@ const MiniTeX=(()=>{
   const ACC={hat:'ˆ',widehat:'ˆ',tilde:'˜',widetilde:'˜',dot:'˙',ddot:'¨',vec:'→',check:'ˇ',breve:'˘',acute:'´',grave:'`'};
   const SPACE={',':'<span style="margin-left:.17em"></span>',';':'<span style="margin-left:.28em"></span>',':':'<span style="margin-left:.22em"></span>','!':'',' ':'<span style="margin-left:.25em"></span>',quad:'<span style="margin-left:1em"></span>',qquad:'<span style="margin-left:2em"></span>'};
   const op=x=>`<span class="op">${x}</span>`;
-
   function parse(s,disp){
     let i=0,limFlag=false;
     const ws=()=>{while(i<s.length&&/\s/.test(s[i]))i++};
@@ -630,8 +600,6 @@ const MiniTeX=(()=>{
   }
   return {render:(tex,display)=>`<span class="mt${display?' display':''}">${parse(tex,!!display)}</span>`};
 })();
-
-/* ============ math + rich text ============ */
 const mathCache=new Map();
 function renderMath(tex,display){
   const key=(display?'D':'I')+tex+(window.katex?'K':'');
@@ -644,7 +612,6 @@ function renderMath(tex,display){
 function formulaBlock(src){
   return src.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>renderMath(l.replace(/^\$+|\$+$/g,''),true)).join('');
 }
-/* Markdown light: **fett**, *kursiv*, `code`, # Überschrift, - Liste, $inline$, $$display$$, [Link](url) */
 function rich(text,inline){
   if(!text)return'';
   const slots=[];
@@ -672,7 +639,6 @@ function rich(text,inline){
 }
 </script>
 <script>
-/* ============ state + storage ============ */
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const stage=$('#stage'),world=$('#world'),nodesEl=$('#nodes'),edgeG=$('#edgeG'),labelsEl=$('#labels'),insp=$('#insp'),tmpPath=$('#tmpPath');
@@ -695,7 +661,6 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{P.updated=Date.now();D
 const snap=()=>JSON.stringify({nodes:P.nodes,edges:P.edges,types:P.types,relColors:P.relColors||{},relInv:P.relInv||{}});
 const relInv=l=>((P.relInv||{})[l||'']||'').trim();
 function setRelInv(l,v){P.relInv=P.relInv||{};v=(v||'').trim();if(!v)delete P.relInv[l||''];else P.relInv[l||'']=v}
-/* Eingehende Kante aus Sicht des Ziels: mit Rückwärts-Beschriftung "→ inv", sonst "← label" */
 function incView(e){if(e.both)return{ar:'↔',lbl:relInv(e.label)||e.label||'—',inv:false};const v=relInv(e.label);return v?{ar:'→',lbl:v,inv:true}:{ar:'←',lbl:e.label||'—',inv:false}}
 const REL_DEFAULT='#3a4466';
 const relColor=l=>(P.relColors||{})[l||'']||REL_DEFAULT;
@@ -712,10 +677,9 @@ const typeOf=id=>P.types.find(t=>t.id===id)||P.types[0]||{id:'',name:'—',color
 const sizeOf=n=>sizes.get(n.id)||{w:180,h:60};
 const center=n=>{const s=sizeOf(n);return{x:n.x+s.w/2,y:n.y+s.h/2}};
 
-/* ============ Wenn–Dann-Logik (Bedingungen & Kaskaden) ============ */
+/* ============ Wenn–Dann-Logik (Regeln immer aktiv) ============ */
 function edgeStatus(e,seen){
   if(!e)return{valid:false,cond:null,reason:'Verbindung fehlt'};
-  if(e.disabled)return{valid:false,cond:e.ifEdge?edgeById(e.ifEdge):null,reason:'Deaktiviert (nicht erfüllt)'};
   if(!e.ifEdge)return{valid:true,cond:null,reason:''};
   seen=seen||new Set();
   if(seen.has(e.id))return{valid:false,cond:null,reason:'Zyklische Bedingung'};
@@ -723,18 +687,12 @@ function edgeStatus(e,seen){
   const parent=edgeById(e.ifEdge);
   if(!parent)return{valid:false,cond:null,reason:'Voraussetzung entfernt'};
   const ps=edgeStatus(parent,seen);
-  return{valid:ps.valid,cond:parent,reason:ps.valid?'':(parent.disabled?`Voraussetzung „${edgeText(parent)}“ deaktiviert`:ps.reason)};
+  return{valid:ps.valid,cond:parent,reason:ps.valid?'':ps.reason};
 }
 function edgeText(e){
   if(!e)return'—';
   const a=nodeById(e.from),b=nodeById(e.to);
   return `${a?plain(a.title):'?'} ${e.label||'—'} ${e.both?'↔':'→'} ${b?plain(b.title):'?'}`;
-}
-function edgeHTML(e,withStatus){
-  if(!e)return'<span class="muted">—</span>';
-  const a=nodeById(e.from),b=nodeById(e.to),st=edgeStatus(e);
-  const prefix=withStatus&&e.ifEdge?`<span class="cond-tag${st.valid?'':' off'}">${st.valid?'⇒':'⊘'}</span> `:'';
-  return `${prefix}${a?rich(a.title,true):'?'} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${b?rich(b.title,true):'?'}`;
 }
 function renderEdgeExpr(e,focusNodeId){
   if(!e)return'<span class="muted">—</span>';
@@ -758,14 +716,11 @@ function renderRuleCard(thenEdge,focusNodeId){
     else if(inIf)role='hier: Bedingung';
     else if(inThen)role='hier: Folge';
   }
-  const statusLabel=st.valid
-    ?`⇒ Regel · aktiv${role?` (${role})`:''}`
-    :`⊘ Nicht erfüllt${role?` (${role})`:''}`;
+  const statusLabel=st.valid?`⇒ Regel${role?` (${role})`:''}`:`⊘ ${st.reason}${role?` (${role})`:''}`;
   return `<div class="rule-card${st.valid?'':' off'}">
     <div class="rc-top">
       <span>${esc(statusLabel)}</span>
       <span class="rc-act">
-        <button class="ghost" data-toge="${ifEdge.id}" title="${ifEdge.disabled?'Bedingung aktivieren (gilt)':'Bedingung testweise deaktivieren (Was-wäre-wenn)'}">${ifEdge.disabled?'⊘':'✓'}</button>
         <button class="ghost" data-goe="${thenEdge.id}" title="Wenn–Dann-Regel bearbeiten">✎</button>
         <button class="ghost" data-dele="${thenEdge.id}" title="Folge-Verbindung löschen">×</button>
       </span>
@@ -792,10 +747,9 @@ function rulesForNode(nid){
   });
 }
 function condFullTip(e){
-  const st=edgeStatus(e);
-  if(!e.ifEdge)return e.disabled?'Diese Verbindung ist aktuell deaktiviert (nicht erfüllt).':'';
+  if(!e.ifEdge)return'';
   const c=edgeById(e.ifEdge);
-  return `Wenn „${edgeText(c)}“, dann „${edgeText(e)}“ (${st.valid?'erfüllt':'Bedingung nicht erfüllt'})`;
+  return `Wenn „${edgeText(c)}“, dann „${edgeText(e)}“`;
 }
 function cleanEdgeRefs(removedIds){
   const rm=new Set(removedIds);
@@ -807,7 +761,6 @@ function wouldCycleCond(targetEdgeId,candidateIfId){
   return false;
 }
 
-/* Ableger: zusätzliche Karten desselben Knotens */
 const instOf=(n,iid)=>iid&&n&&n.inst?n.inst.find(i=>i.id===iid)||null:null;
 const centerI=(n,iid)=>{const p=instOf(n,iid)||n,s=sizeOf(n);return{x:p.x+s.w/2,y:p.y+s.h/2}};
 const cardsOf=n=>[{id:null,name:n.cardName||'Karte 1',x:n.x,y:n.y},...(n.inst||[])];
@@ -822,7 +775,6 @@ const removeTarget=(n,cid)=>cid?cardsOf(n)[0].name:(n.inst&&n.inst[0]?n.inst[0].
 const endInst=(e,nid)=>(e.from===nid?e.fi:e.ti)||null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
 
-/* ============ view ============ */
 function applyView(){
   const v=P.view;world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`;
   const a=120*v.k,b=24*v.k;
@@ -843,7 +795,6 @@ function fit(){
 }
 function viewCenter(){const r=stage.getBoundingClientRect();return toWorld(r.left+r.width/2-(insp.classList.contains('hidden')?0:200),r.top+r.height/2)}
 
-/* ============ rendering ============ */
 function nodeHTML(n,inst){
   const t=typeOf(n.type),o=P.opts,k=(n.inst||[]).length;
   let h=`<div class="tab">${esc(t.name)}</div><div class="nt">${rich(n.title||'Ohne Titel',true)}</div>`;
@@ -915,9 +866,9 @@ function renderEdges(){
     const cls=`e${s?' sel':''}${isCond?' cond':''}${isOff?' off':''}${isHi?' hi':''}`;
     svg+=`<path class="eh" data-id="${e.id}" d="${d}"/><path class="${cls}" d="${d}"${s?'':` style="stroke:${col}"`} marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
     const tip=condFullTip(e);
-    if(e.label||isCond||e.disabled){
+    if(e.label||isCond){
       const lc=relColor(e.label),cst=!s&&lc!==REL_DEFAULT?`;color:${lc};border-color:${lc}55`:'';
-      const badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:(e.disabled?`<span class="ctag">⊘</span>`:'');
+      const badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:'';
       lab+=`<div class="el${s?' sel':''}${isCond?' cond':''}${isOff?' off':''}${isHi?' hi':''}" data-id="${e.id}"${tip?` title="${esc(tip)}"`:''} style="left:${lx}px;top:${ly}px${cst}">${badge}${e.label?rich(e.label,true):'<span class="muted">dann</span>'}</div>`}
   }
   let condSvg='';
@@ -975,8 +926,6 @@ $('#search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=$(
   const hits=P.nodes.filter(n=>[n.title,n.desc,n.formula].join(' ').toLowerCase().includes(q));if(!hits.length)return toast('Keine Treffer');
   focusSearch.i=((focusSearch.i||0)+1)%hits.length;focusSearch(hits[focusSearch.i])});
 function focusSearch(n){if(window.detailOn){select('node',n.id);return}const c=center(n),v=P.view;v.x=stage.clientWidth/2-200-c.x*v.k;v.y=stage.clientHeight/2-c.y*v.k;applyView();select('node',n.id)}
-
-/* ============ Auswahl (einzeln + mehrfach) ============ */
 let msel={n:new Set(),e:new Set()},rectMode=false;
 const multiOn=()=>msel.n.size+msel.e.size>0;
 const isNSel=id=>(sel&&sel.kind==='node'&&sel.id===id)||msel.n.has(id);
@@ -1005,7 +954,6 @@ function toggleMulti(kind,id){
 function selectAll(){setMulti(P.nodes.filter(n=>!hiddenTypes.has(n.type)).map(n=>n.id),P.edges.map(e=>e.id),false)}
 function setRectMode(on){rectMode=on;$('#rectBtn').classList.toggle('on',on);stage.classList.toggle('rectmode',on);if(on)toast('Auswahlrechteck: auf der Fläche ziehen · ⇧ ergänzt die Auswahl')}
 
-/* ============ pointer interaction ============ */
 let drag=null;
 const selRect=document.createElement('div');selRect.id='selRect';selRect.hidden=true;stage.appendChild(selRect);
 stage.addEventListener('pointerdown',e=>{
@@ -1068,8 +1016,6 @@ window.addEventListener('pointerup',e=>{
     else if(!tEl&&t&&t.closest('#stage')){const w=toWorld(e.clientX,e.clientY);const n=addNode(w.x-80,w.y-25,{type:nodeById(d.from).type});
       change(()=>{const ne={id:'e_'+uid(),from:d.from,to:n.id,label:''};if(d.fi)ne.fi=d.fi;P.edges.push(ne)});select('node',n.id,'edit');focusTitle()}}
 });
-
-/* Hover-Hervorhebung für Wenn–Dann-Ketten */
 stage.addEventListener('mouseover',e=>{
   const cEl=e.target.closest('[data-cond]'),eEl=e.target.closest('.eh,.el'),nEl=e.target.closest('.node');
   const next=cEl?{kind:'edge',id:cEl.dataset.cond}:eEl?{kind:'edge',id:eEl.dataset.id}:nEl?{kind:'node',id:nEl.dataset.id}:null;
@@ -1078,7 +1024,6 @@ stage.addEventListener('mouseover',e=>{
 });
 stage.addEventListener('mouseleave',()=>{if(hoverItem){hoverItem=null;renderEdges()}});
 
-/* ============ Sammel-Bearbeitung ============ */
 function bulkInsp(){
   const N=[...msel.n].map(nodeById).filter(Boolean),E=[...msel.e].map(edgeById).filter(Boolean);
   msel.n=new Set(N.map(n=>n.id));msel.e=new Set(E.map(e=>e.id));
@@ -1088,15 +1033,14 @@ function bulkInsp(){
     <span class="chip" style="--c:var(--red)">Mehrfachauswahl</span><h2>${N.length} Knoten · ${E.length} Verbindung${E.length===1?'':'en'}</h2>`;
   if(N.length){
     h+=`<div class="fld"><label>Knoten · Typ für alle setzen</label><div class="row"><select data-bk="type"><option value="">${types.length===1?esc(typeOf(types[0]).name)+' (alle)':'— gemischt —'}</option>${P.types.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div></div>
-    ${N.length>1?`<div class="fld"><label>Ausrichten & verteilen</label><div class="algn">
+    ${N.length>1?`<div class="fld"><label>Ausrichten &amp; verteilen</label><div class="algn">
       <button data-al="left" title="Linke Kanten bündig">⇤ Links</button><button data-al="hc" title="Horizontal zentrieren">⇹ Mitte</button><button data-al="right" title="Rechte Kanten bündig">⇥ Rechts</button>
       <button data-al="top" title="Oberkanten bündig">⤒ Oben</button><button data-al="vc" title="Vertikal zentrieren">⇳ Mitte</button><button data-al="bottom" title="Unterkanten bündig">⤓ Unten</button>
       ${N.length>2?'<button data-al="dh" title="Gleiche Abstände horizontal">↔ Verteilen</button><button data-al="dv" title="Gleiche Abstände vertikal">↕ Verteilen</button>':''}</div></div>`:''}
     ${between?`<div class="fld"><button data-bact="addbetween">+ ${between} Verbindung${between===1?'':'en'} zwischen diesen Knoten mit auswählen</button></div>`:''}`}
   if(E.length){
     h+=`<div class="fld"><label>Verbindungen · Beziehung für alle setzen</label><div class="row"><input type="text" id="bkLbl" data-sugg placeholder="${labels.length===1?esc(labels[0]||'(ohne Beschriftung)'):'— gemischt —'}" style="flex:1"><button data-bact="setlbl">Übernehmen</button></div><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="fld"><label>Richtung & Status</label><div class="row"><button data-bact="one">→ Eine Richtung</button><button data-bact="both">↔ Beide</button><button data-bact="rev" title="Bei allen umkehren">⇄ Umkehren</button></div>
-    <div class="row" style="margin-top:5px"><button data-bact="enable">✓ Aktivieren</button><button data-bact="disable">⊘ Deaktivieren</button></div></div>`}
+    <div class="fld"><label>Richtung</label><div class="row"><button data-bact="one">→ Eine Richtung</button><button data-bact="both">↔ Beide</button><button data-bact="rev" title="Bei allen umkehren">⇄ Umkehren</button></div></div>`}
   h+=`<div class="fld"><label>Ausgewählt</label><div class="bsel">${N.map(n=>`<a data-bgo="n:${n.id}" style="--c:${typeOf(n.type).color}" class="chipmini">${rich(n.title,true)}</a>`).join('')}
       ${E.map(e=>{const a=nodeById(e.from),b=nodeById(e.to);return a&&b?`<a data-bgo="e:${e.id}" class="bedge">${rich(plain(a.title),true)} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${rich(plain(b.title),true)}</a>`:''}).join('')}</div>
     </div></div>
@@ -1129,8 +1073,6 @@ insp.addEventListener('click',ev=>{
     case 'setlbl':{const v=$('#bkLbl').value.trim();change(()=>E.forEach(e=>e.label=v));toast(`Beziehung bei ${E.length} Verbindungen gesetzt`);break}
     case 'one':change(()=>E.forEach(e=>e.both=false));break;
     case 'both':change(()=>E.forEach(e=>e.both=true));break;
-    case 'enable':change(()=>E.forEach(e=>delete e.disabled));break;
-    case 'disable':change(()=>E.forEach(e=>e.disabled=true));break;
     case 'rev':change(()=>E.forEach(e=>{if(!e.both){const f=e.from;e.from=e.to;e.to=f}}));break;
     case 'addbetween':{const nb=new Set(N.map(n=>n.id));P.edges.forEach(e=>{if(nb.has(e.from)&&nb.has(e.to))msel.e.add(e.id)});refreshSel();break}
     case 'dup':{const map=new Map(),copies=N.map(n=>{const c=Object.assign({},n,{id:'n_'+uid(),x:n.x+50,y:n.y+50});delete c.inst;map.set(n.id,c.id);return c});
@@ -1170,7 +1112,6 @@ function deleteSel(){
   else{const id=sel.id;change(()=>{P.edges=P.edges.filter(e=>e.id!==id);cleanEdgeRefs([id])})}
   select(null)}
 
-/* ============ images ============ */
 function loadImage(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{
   if(/svg|gif/.test(file.type)){res(fr.result);return}
   const im=new Image();im.onerror=rej;im.onload=()=>{const max=1600;if(im.width<=max&&im.height<=max&&file.size<1.2e6){res(fr.result);return}
@@ -1189,8 +1130,6 @@ document.addEventListener('paste',e=>{
 stage.addEventListener('dragover',e=>{e.preventDefault()});
 stage.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>/^image\//.test(f.type));if(!f)return;
   const nEl=e.target.closest('.node');attachImage(f,nEl?nodeById(nEl.dataset.id):null,toWorld(e.clientX,e.clientY))});
-
-/* ============ Anordnen: Algorithmen + Panel (v2, kartenbasiert) ============ */
 const LAYOUT_DEF={algo:'stress',live:false,onlySel:false,
   stress:{edgeLen:110,gap:34,keep:false},
   hier:{dir:'TB',invert:true,compact:true,layerGap:110,nodeGap:40},
@@ -1202,7 +1141,6 @@ function lopts(){P.opts.layout=P.opts.layout||{};const L=P.opts.layout;
   for(const k in LAYOUT_DEF){if(LAYOUT_DEF[k]&&typeof LAYOUT_DEF[k]==='object')L[k]=Object.assign({},LAYOUT_DEF[k],L[k]||{});else if(L[k]===undefined)L[k]=LAYOUT_DEF[k]}
   if(!LAYOUT_DEF[L.algo]||typeof LAYOUT_DEF[L.algo]!=='object')L.algo='stress';return L}
 const selNodeIds=()=>{const s=new Set(msel.n);if(sel&&sel.kind==='node')s.add(sel.id);return s};
-
 function layoutGraph(onlySel){
   measure();
   let N=P.nodes.filter(n=>!hiddenTypes.has(n.type));
@@ -1232,7 +1170,6 @@ function bfsOrder(I,adj){const seen=new Array(I.length).fill(false),order=[];
   const starts=[...I].sort((a,b)=>b.deg-a.deg);
   for(const s of starts){if(seen[s.i])continue;seen[s.i]=true;const q=[s.i];for(let h=0;h<q.length;h++){const u=q[h];order.push(u);
     [...adj[u]].sort((a,b)=>I[b].deg-I[a].deg).forEach(v=>{if(!seen[v]){seen[v]=true;q.push(v)}})}}return order}
-
 function layStress(I,L,o){
   const n=I.length,{D,adj}=bfsAll(I,L);
   const avg=I.reduce((s,it)=>s+it.r,0)/n,unit=o.edgeLen+avg*1.6;
@@ -1280,7 +1217,6 @@ function layHier(I,L,o){
   const horiz=o.dir==='LR'||o.dir==='RL',cs=b=>horiz?b.h:b.w,ms=b=>horiz?b.w:b.h;
   if(C.length){
     const id=it=>it.key;let ed=L.map(l=>o.invert?[id(l.t),id(l.s)]:[id(l.s),id(l.t)]);
-    const B=new Map(C.map(it=>[it.key,it]));
     const out=new Map(C.map(it=>[it.key,[]]));ed.forEach(([a,b])=>out.get(a).push(b));
     const st=new Map(),rev=new Set();
     const dfs=u=>{st.set(u,1);for(const v of out.get(u)){if(st.get(v)===1)rev.add(u+'>'+v);else if(!st.get(v))dfs(v)}st.set(u,2)};
@@ -1416,7 +1352,6 @@ function untangle(){
   const L=lopts(),only=L.onlySel&&selNodeIds().size>1,{items}=layoutGraph(only);if(items.length<2)return;
   const g=(L[L.algo]&&L[L.algo].gap)||30;deOverlap(items,g);animateTo(items,new Map(items.map(it=>[it.key,{x:it.x,y:it.y}])),{x:0,y:0});
 }
-
 function autoLayout(){layoutPanel(!document.getElementById('layoutPanel'))}
 function layoutPanel(open){
   let p=document.getElementById('layoutPanel');
@@ -1478,10 +1413,8 @@ function onLayoutChange(e){const el=e.target;if(!el.dataset.k)return;
   const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;setOpt(el.dataset.k,v)}
 </script>
 <script>
-/* ============ inspector ============ */
 const R=String.raw;
 let condBuilderOpen=false;
-
 function condBuilderHTML(n){
   const allEdges=P.edges.filter(e=>nodeById(e.from)&&nodeById(e.to));
   if(!allEdges.length)return `<div class="cond-box"><div class="cb-title"><span>⇒ Wenn–Dann-Logik</span><button class="ghost" data-act="togglecond" style="padding:0 5px">✕</button></div><div class="muted">Lege zuerst eine Verbindung an (z. B. A hat → B), aus der eine Folge-Verbindung abgeleitet werden soll.</div></div>`;
@@ -1501,7 +1434,6 @@ function condBuilderHTML(n){
     <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="primary" data-act="addcond">⇒ Wenn–Dann erstellen</button></div>
   </div>`;
 }
-
 function renderInsp(){
   if(window.detailOn&&!sel&&!multiOn()){insp.classList.remove('hidden');insp.innerHTML=`<div class="dv-ph">${P.nodes.length?'Wähle links einen Begriff':'Noch keine Begriffe – leg mit + den ersten an'}</div>`;return}
   if(multiOn()){msel.n.forEach(id=>{if(!nodeById(id))msel.n.delete(id)});msel.e.forEach(id=>{if(!edgeById(id))msel.e.delete(id)})}
@@ -1523,10 +1455,9 @@ function nodeInsp(n){
     return `<select class="mvsel" data-mv="${e.id}" title="An welcher Karte dieser Verbindung andockt">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`};
   const li=(e,o,arrow)=>{if(!o)return'';
     const v=arrow==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
-    const st=edgeStatus(e),triggers=P.edges.filter(x=>x.ifEdge===e.id);
-    const badge=e.disabled?`<span class="cond-tag off" title="Deaktiviert">⊘</span>`:(triggers.length?`<span class="cond-tag" title="Voraussetzung für ${triggers.length} Wenn–Dann-Regel(n)">⇒ ${triggers.length} Regel${triggers.length>1?'n':''}</span>`:'');
-    const togBtn=(triggers.length||e.disabled)?`<button class="ghost" data-toge="${e.id}" title="${e.disabled?'Voraussetzung aktivieren (gilt)':'Voraussetzung testweise deaktivieren (Was-wäre-wenn)'}">${e.disabled?'⊘':'✓'}</button>`:'';
-    return `<li class="${!st.valid?'edge-off':''}">${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a> ${badge}<span class="c-right">${cardSel(e)}${togBtn}<button class="ghost" data-goe="${e.id}" title="Verbindung bearbeiten">✎</button><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></span></li>`};
+    const triggers=P.edges.filter(x=>x.ifEdge===e.id);
+    const badge=triggers.length?`<span class="cond-tag" title="Voraussetzung für ${triggers.length} Wenn–Dann-Regel(n)">⇒ ${triggers.length} Regel${triggers.length>1?'n':''}</span>`:'';
+    return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a> ${badge}<span class="c-right">${cardSel(e)}<button class="ghost" data-goe="${e.id}" title="Verbindung bearbeiten">✎</button><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></span></li>`};
   const liE=e=>e.from===n.id?li(e,nodeById(e.to),'→'):li(e,nodeById(e.from),'←');
   let directHTML;
   if(!hasInst)directHTML=out.map(e=>li(e,nodeById(e.to),'→')).join('')+inc.map(e=>li(e,nodeById(e.from),'←')).join('');
@@ -1586,7 +1517,7 @@ function nodeInsp(n){
     dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('over');attachImage([...e.dataTransfer.files][0],n)})}
 }
 function edgeInsp(e){
-  const a=nodeById(e.from),b=nodeById(e.to),st=edgeStatus(e);
+  const a=nodeById(e.from),b=nodeById(e.to);
   const dockSel=(n,attr,cur)=>`<select data-dock="${attr}" style="flex:1">${cardsOf(n).map(c=>`<option value="${c.id||''}"${(c.id||'')===(cur||'')?' selected':''}>⧉ ${esc(c.name)}</option>`).join('')}</select>`;
   const dock=(a.inst||[]).length||(b.inst||[]).length?`<div class="fld"><label>Karte ${hint('An welcher Karte eines aufgeteilten Begriffs diese Verbindung andockt')}</label>
     ${(a.inst||[]).length?`<div class="row" style="margin-bottom:5px"><span class="muted" style="flex:0 0 auto">${rich(a.title,true)}:</span>${dockSel(a,'fi',e.fi)}</div>`:''}
@@ -1599,7 +1530,7 @@ function edgeInsp(e){
   insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:${e.ifEdge?'#b85d19':'#3a4466'}">${e.ifEdge?'Wenn–Dann-Verbindung':'Verbindung'}</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
     <div class="fld"><label>Beziehung ${hint('Text, $LaTeX$ möglich · Klick zeigt vorhandene Beziehungen')}</label><input type="text" data-ef="label" data-sugg value="${esc(e.label||'')}" placeholder="z.B. ist ein"><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="fld"><label>Bedingung (Wenn…) ${hint('Diese Verbindung gilt nur als Folge, wenn die gewählte Voraussetzungs-Kante erfüllt ist.')}</label>
+    <div class="fld"><label>Bedingung (Wenn…) ${hint('Diese Verbindung ist eine Folge der gewählten Voraussetzungs-Kante.')}</label>
       <select data-econd>
         <option value="">Keine (gilt immer)</option>
         ${localCand.length?`<optgroup label="Am gleichen Begriff">${localCand.map(optE).join('')}</optgroup>`:''}
@@ -1607,8 +1538,6 @@ function edgeInsp(e){
       </select>
       ${e.ifEdge?`<div style="margin-top:8px">${renderRuleCard(e,null)}</div>`:''}
     </div>
-    <div class="fld"><label>Status (Was-wäre-wenn) ${hint('Deaktivierst du diese Verbindung, werden alle davon abhängigen Dann-Verbindungen im Graphen als unerfüllt markiert.')}</label>
-      <label class="lc" style="margin:2px 0"><input type="checkbox" data-eactive${!e.disabled?' checked':''}>Verbindung ist aktiv / erfüllt</label></div>
     ${triggers.length?`<div class="fld"><label>Löst aus (Wenn–Dann-Regeln) <span class="cnt-pill">${triggers.length}</span></label><div class="rule-list">${triggers.map(te=>renderRuleCard(te,null)).join('')}</div></div>`:''}
     ${dock}<div class="fld"><label>Rückwärts ${hint(`So liest es sich bei „${plain(b.title)}“. Gilt für alle Verbindungen „${e.label||''}“.`)}</label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
       </div>
@@ -1617,8 +1546,6 @@ function edgeInsp(e){
     <div class="btns"><button data-act="derive">⇒ Folge-Kante (Dann)</button>${e.both?'':'<button data-act="rev">Richtung umkehren</button>'}<button class="danger" data-act="dele">Löschen</button></div>`;
   const ecSel=insp.querySelector('[data-econd]');
   ecSel.onchange=()=>{const v=ecSel.value;change(()=>{if(v)e.ifEdge=v;else delete e.ifEdge})};
-  const eaChk=insp.querySelector('[data-eactive]');
-  eaChk.onchange=()=>{change(()=>{if(eaChk.checked)delete e.disabled;else e.disabled=true})};
   const iv=insp.querySelector('[data-einv]');
   insp.querySelectorAll('[data-dock]').forEach(s=>s.onchange=()=>{const k=s.dataset.dock;change(()=>{if(s.value)e[k]=s.value;else delete e[k]})});
   iv.addEventListener('change',()=>{change(()=>setRelInv(e.label,iv.value))});
@@ -1632,7 +1559,6 @@ function edgeInsp(e){
   i.addEventListener('change',()=>{if(pending){pushHist(pending);pending=null}});
   i.addEventListener('keydown',ev=>{if(ev.key==='Enter')i.blur()});
 }
-
 let _mm=null;
 function miniMap(n){
   const nb=new Map();
@@ -1651,7 +1577,6 @@ function miniMap(n){
   }
   const allList=[...nb.values()];_mm=null;
   if(!allList.length)return `<div class="mmap empty muted">Noch keine direkten Nachbarn.</div>`;
-
   const directList=allList.filter(r=>!r.ctx);
   const ctxList=allList.filter(r=>r.ctx);
   directList.sort((a,b)=>(a.out===b.out?0:a.out?-1:1)||typeOf(nodeById(a.id).type).name.localeCompare(typeOf(nodeById(b.id).type).name));
@@ -1666,7 +1591,6 @@ function miniMap(n){
     }
     r.x=Math.cos(ang)*rx*1.58;r.y=Math.sin(ang)*ry*1.58;
   });
-
   const presentIds=new Set([n.id,...allList.map(r=>r.id)]);
   const mmEdges=[];
   for(const e of P.edges){
@@ -1677,7 +1601,6 @@ function miniMap(n){
     if(!isDirect&&!isCondRel&&!extraEdges.has(e.id))continue;
     mmEdges.push(e);
   }
-
   let html='';
   for(const r of allList){const o=nodeById(r.id),t=typeOf(o.type);
     html+=`<div class="mm-n${r.ctx?' mm-ctx':''}" data-mgo="${o.id}" data-mid="${o.id}" style="left:${r.x}px;top:${r.y}px;--c:${t.color}" title="${esc(plain(o.title))}${r.ctx?' (Wenn–Dann-Kontext)':''} öffnen">${rich(o.title,true)}</div>`}
@@ -1699,7 +1622,7 @@ function initMiniMap(){
   for(const e of data.edges){
     const st=edgeStatus(e),isCond=!!e.ifEdge,isOff=!st.valid;
     if(!showLbl&&!isCond)continue;
-    const col=relColor(e.label),badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:(e.disabled?`<span class="ctag">⊘</span>`:'');
+    const col=relColor(e.label),badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:'';
     const lblText=e.label?rich(e.label,true):(isCond?'<span class="muted">dann</span>':'');
     if(!lblText&&!badge)continue;
     labHtml+=`<div class="mm-l${isCond?' cond':''}${isOff?' off':''}" data-le="${e.id}" style="left:0;top:0;${col!==REL_DEFAULT?`color:${col};border-color:${col}55`:''}">${badge}${lblText}</div>`;
@@ -1769,7 +1692,6 @@ function initMiniMap(){
   mm.addEventListener('click',e=>{const z=e.target.closest('[data-mmz]');if(z){e.stopPropagation();zoom(+z.dataset.mmz,mm.clientWidth/2,mm.clientHeight/2)}
     if(e.target.closest('[data-mmfit]')){e.stopPropagation();fitMM()}});
 }
-
 function splitNodeBy(n,fn,names){
   const es=P.edges.filter(e=>e.from===n.id||e.to===n.id);if(!es.length)return toast('Keine Verbindungen zum Aufteilen');
   const gs=new Map();es.forEach(e=>{const k=fn(e);if(!gs.has(k))gs.set(k,[]);gs.get(k).push(e)});
@@ -1800,7 +1722,6 @@ insp.addEventListener('click',e=>{
   const mgo=e.target.closest('[data-mgo]');if(mgo){const n=nodeById(mgo.dataset.mgo);if(n)select('node',n.id);return}
   const mc=e.target.closest('[data-mcenter]');if(mc){if(window.detailOn)setView('graph');focusSearch(nodeById(mc.dataset.mcenter));return}
   const goe=e.target.closest('[data-goe]');if(goe){select('edge',goe.dataset.goe);return}
-  const toge=e.target.closest('[data-toge]');if(toge){const ed=edgeById(toge.dataset.toge);if(ed)change(()=>{if(ed.disabled)delete ed.disabled;else ed.disabled=true});return}
   const de=e.target.closest('[data-dele]');if(de){const id=de.dataset.dele;change(()=>{P.edges=P.edges.filter(x=>x.id!==id);cleanEdgeRefs([id])});return}
   const sh=e.target.closest('[data-ishow]');if(sh){flashInst(sel.id,sh.dataset.ishow||null);return}
   const rn=e.target.closest('[data-iren]');if(rn){const n=nodeById(sel.id),cid=rn.dataset.iren||null,cur=cardName(n,cid),v=prompt('Name der Karte:',cur);
@@ -1851,7 +1772,6 @@ insp.addEventListener('click',e=>{
 });
 $('#imgFile').onchange=e=>{const f=e.target.files[0];if(f&&sel&&sel.kind==='node')attachImage(f,nodeById(sel.id));e.target.value=''};
 
-/* ============ Detail-Ansicht ============ */
 window.detailOn=false;
 function setView(mode){
   tableOn=mode==='table';window.detailOn=mode==='detail';
@@ -1892,7 +1812,6 @@ $('#dvList').addEventListener('click',e=>{
   const it=e.target.closest('[data-dvid]');if(it)select('node',it.dataset.dvid);
 });
 $('#vDetail').onclick=()=>setView('detail');
-
 /* ============ modal: projects, types, help ============ */
 function modal(html){$('#modal .box').innerHTML=html;$('#modal').classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden')}
@@ -1966,7 +1885,6 @@ function openHelp(){
       <tr><td><kbd>Doppelklick</kbd> Fläche</td><td>Neuen Knoten anlegen</td></tr>
       <tr><td><kbd>Ziehen</kbd> am roten <b>+</b></td><td>Knoten verbinden (oder ins Leere → neuer Zielknoten)</td></tr>
       <tr><td><kbd>⇒ + Wenn–Dann</kbd></td><td>Regel anlegen: z. B. Wenn <i>Apfel —ist→ rot</i>, dann <i>Apfel —ist→ roter Apfel</i></td></tr>
-      <tr><td><kbd>✓ / ⊘</kbd> in der Liste / Regelkarte</td><td>Was-wäre-wenn: Voraussetzung testweise deaktivieren</td></tr>
       <tr><td><kbd>Ziehen</kbd> / <kbd>Scrollen</kbd></td><td>Fläche verschieben · <kbd>⌘/Strg</kbd> + Scrollen zoomt</td></tr>
       <tr><td><kbd>⇧</kbd> + Knoten ziehen</td><td>Am Raster ausrichten</td></tr>
       <tr><td><kbd>⌘V</kbd> / Datei auf Fläche</td><td>Bild einfügen (in markierten Knoten oder als neuen)</td></tr>
@@ -2045,11 +1963,11 @@ document.addEventListener('keydown',e=>{
 var tableOn=false;let tableTab='nodes',sortBy={col:'title',dir:1},colMenuOpen=false,dragCol=null;
 const tableView=$('#tableView');
 const COLS={
-  nodes:[['title','Begriff',1],['type','Typ',1],['formula','Formeln',0],['img','Bild',0],['desc','Beschreibung',0],['out','Ausgehend →',0],['inc','Eingehend ←',0],['conds','Wenn–Dann-Regeln',0],['deg','Grad',1]],
+  nodes:[['title','Begriff',1],['type','Typ',1],['formula','Formeln',0],['img','Bild',0],['desc','Beschreibung',0],['out','Ausgehend →',0],['inc','Eingehend ←',0],['deg','Grad',1]],
   rels:[['from','Von',1],['label','Beziehung',1],['both','Richtung',0],['to','Nach',1],['cond','Wenn (Bedingung)',0],['read','Lesart',0]],
   types:[['color','Farbe',0],['name','Typ',1],['count','Knoten',1],['used','Verwendete Begriffe',0]]
 };
-const DEF_VIS={nodes:['title','type','formula','img','desc','out','inc','conds','deg'],rels:['from','label','both','to','cond','read'],types:['color','name','count','used']};
+const DEF_VIS={nodes:['title','type','formula','img','desc','out','inc','deg'],rels:['from','label','both','to','cond','read'],types:['color','name','count','used']};
 function colCfg(tab){
   P.opts.tcols=P.opts.tcols||{};const all=COLS[tab].map(c=>c[0]);
   let c=P.opts.tcols[tab];
@@ -2106,9 +2024,15 @@ function renderTable(){
       if(k==='formula')return `<td class="c-formula"><div class="tf" data-open="edit" title="Klicken zum Bearbeiten">${n.formula?formulaBlock(n.formula):'<span class="muted">+ Formel</span>'}</div></td>`;
       if(k==='img')return `<td>${n.img&&P.images[n.img]?`<img class="thumb" data-zoom src="${P.images[n.img]}" alt="">`:'<button class="ghost" data-nimg>+ Bild</button>'}</td>`;
       if(k==='desc')return `<td class="c-desc td" data-open="edit" style="cursor:pointer" title="Klicken zum Bearbeiten">${n.desc?rich(n.desc):'<span class="muted">—</span>'}</td>`;
-      if(k==='out'){const es=P.edges.filter(e=>e.from===n.id&&!e.ifEdge);return `<td class="c-out trel">${es.map(e=>{const o=nodeById(e.to),st=edgeStatus(e);return o?`<div class="rl"${!st.valid?' style="opacity:.5"':''}>${e.both?'↔':'→'} <span class="lbl">${rich(e.label||'—',true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a></div>`:''}).join('')||'<span class="muted">—</span>'}</td>`}
-      if(k==='inc'){const es=P.edges.filter(e=>e.to===n.id&&!e.ifEdge);return `<td class="c-inc trel">${es.map(e=>{const o=nodeById(e.from),v=incView(e),st=edgeStatus(e);return o?`<div class="rl"${!st.valid?' style="opacity:.5"':''}>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a></div>`:''}).join('')||'<span class="muted">—</span>'}</td>`}
-      if(k==='conds'){const rs=rulesForNode(n.id);return `<td class="c-conds">${rs.map(r=>renderTableRule(r,n.id)).join('')||'<span class="muted">—</span>'}</td>`}
+      if(k==='out'||k==='inc'){
+        const isOut=k==='out';
+        const es=P.edges.filter(e=>(isOut?e.from:e.to)===n.id&&!e.ifEdge);
+        const rs=rulesForNode(n.id).filter(r=>{const c=edgeById(r.ifEdge);const o=r.from===n.id||(c&&c.from===n.id);return isOut?o:!o});
+        const direct=es.map(e=>{const o=nodeById(isOut?e.to:e.from);if(!o)return'';
+          const v=isOut?{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false}:incView(e);
+          return `<div class="rl">${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a></div>`}).join('');
+        const rules=rs.map(r=>renderTableRule(r,n.id)).join('');
+        return `<td class="c-${k} trel">${direct+rules||'<span class="muted">—</span>'}</td>`}
       if(k==='deg')return `<td><span class="cnt">${deg.get(n.id)||0}</span></td>`;
     };
     const addCell=k=>{
@@ -2152,7 +2076,7 @@ function renderTable(){
       <button class="primary" id="tAddEdge">+ Verbinden</button><datalist id="lblList">${labelList()}</datalist></div>
     <table class="tt"><thead><tr>${ths}</tr></thead><tbody>
       ${list.map(e=>`<tr data-id="${e.id}">${visCols.map(k=>cell(e,k)).join('')}
-        <td class="tact"><button class="ghost" data-etog title="${e.disabled?'Aktivieren':'Deaktivieren (Was-wäre-wenn)'}">${e.disabled?'⊘':'✓'}</button><button class="ghost" data-eopen title="Bearbeiten">↗</button><button class="ghost" data-edel title="Löschen">×</button></td></tr>`).join('')}
+        <td class="tact"><button class="ghost" data-eopen title="Bearbeiten">↗</button><button class="ghost" data-edel title="Löschen">×</button></td></tr>`).join('')}
     </tbody></table>`;
   }
   if(tableTab==='types'){
@@ -2227,7 +2151,6 @@ function wireTable(){
       el.onkeydown=ev=>{if(ev.key==='Enter')el.blur()};
     });
     const ec2=tr.querySelector('[data-econd2]');if(ec2)ec2.onchange=()=>{const ed=edgeById(id);change(()=>{if(ec2.value)ed.ifEdge=ec2.value;else delete ed.ifEdge})};
-    const etog=tr.querySelector('[data-etog]');if(etog)etog.onclick=()=>{const ed=edgeById(id);change(()=>{if(ed.disabled)delete ed.disabled;else ed.disabled=true})};
     tr.querySelectorAll('[data-tf2]').forEach(el=>{
       const f=el.dataset.tf2,t=P.types.find(x=>x.id===id);let pend=null;
       el.onfocus=()=>pend=snap();
@@ -2268,7 +2191,7 @@ function exportCSV(){
   else if(tableTab==='rels')rows=[['Von','Beziehung','Richtung','Nach','Bedingung (Wenn)','Status'],
     ...P.edges.map(e=>[(nodeById(e.from)||{}).title||'',e.label||'',e.both?'beide':'gerichtet',(nodeById(e.to)||{}).title||'',e.ifEdge?edgeText(edgeById(e.ifEdge)):'',edgeStatus(e).valid?'aktiv':'nicht erfüllt'])];
   else rows=[['Typ','Farbe','Knoten'],...P.types.map(t=>[t.name,t.color,P.nodes.filter(n=>n.type===t.id).length])];
-  const csv='\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\n');
+  const csv='\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=`${(P.name||'wissensgraph').replace(/[^\w\-äöüÄÖÜß]+/g,'_')}_${tableTab}.csv`;a.click();URL.revokeObjectURL(a.href);
 }
