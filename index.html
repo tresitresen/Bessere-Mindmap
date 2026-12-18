@@ -191,6 +191,11 @@ path.cond-arc{stroke:#5b6380;stroke-dasharray:2 3;opacity:.5}
 .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 #modal{position:fixed;inset:0;background:rgba(27,35,64,.35);display:grid;place-items:center;z-index:20}
 #modal.hidden{display:none}
+#modal .box.wide{width:min(1180px,96vw);max-height:92vh}
+.pr-wrap{display:flex;gap:16px;align-items:stretch}.pr-opts{flex:0 0 250px}.pr-opts .seg{margin-left:0}.lp-sep{border-top:1px dashed #c9cede;margin:10px 0}
+.pr-prev{flex:1;background:#e6e8ee;border-radius:5px;padding:12px;display:flex;justify-content:center;align-items:flex-start;min-height:70vh}
+.pr-prev iframe{background:#fff;border:none;box-shadow:0 2px 10px rgba(0,0,0,.2);width:100%;max-width:640px;aspect-ratio:210/297}.pr-prev.land iframe{max-width:none;aspect-ratio:297/210}
+@media(max-width:760px){.pr-wrap{flex-direction:column}.pr-opts{flex:none}}
 #modal .box{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(27,35,64,.25);padding:20px 22px;width:min(520px,92vw);max-height:84vh;overflow:auto;position:relative}
 #modal h3{font-family:var(--serif);font-size:22px;margin:0 0 12px}
 #modal table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -1974,7 +1979,7 @@ $('#dvList').addEventListener('click',e=>{
 });
 $('#vDetail').onclick=()=>setView('detail');
 /* ============ modal: projects, types, help ============ */
-function modal(html){$('#modal .box').innerHTML=html;$('#modal').classList.remove('hidden')}
+function modal(html){$('#modal .box').classList.remove('wide');$('#modal .box').innerHTML=html;$('#modal').classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden')}
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
 
@@ -2100,7 +2105,7 @@ $('#typesBtn').onclick=openTypes;$('#helpBtn').onclick=openHelp;
 ['formula','image','desc','cond'].forEach(k=>{const el=$('#t'+k[0].toUpperCase()+k.slice(1));el.onchange=()=>{P.opts[k]=el.checked;save();render(true)}});
 
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(P,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(P.name||'wissensgraph').replace(/[^\w\-äöüÄÖÜß]+/g,'_')+'.json';a.click();URL.revokeObjectURL(a.href)};
+  downloadFile(fileBase()+'.json',blob)};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.nodes))throw new Error('Ungültiges Format');
   o.id='p_'+uid();o.updated=Date.now();o.types=o.types||DEFAULT_TYPES();o.images=o.images||{};o.edges=o.edges||[];o.view=o.view||{x:300,y:250,k:1};o.opts=Object.assign({formula:true,image:true,desc:false,cond:true},o.opts||{});
@@ -2283,7 +2288,7 @@ function wireTable(){
       cfg.order.splice(i,1);cfg.order.splice(i+(+d),0,k);save();renderTable()});
   }
   $('#csvBtn').onclick=exportCSV;
-  $('#printBtn').onclick=()=>window.print();
+  $('#printBtn').onclick=()=>openPrintDialog({content:'table',tableKind:tableTab==='rels'?'rels':'nodes'});
   // Klick auf Zelle öffnet Editor
   tableView.querySelectorAll('.ec[data-edit]').forEach(td=>td.addEventListener('click',e=>{
     if(e.target.closest('a,input,select'))return;
@@ -2353,27 +2358,34 @@ function exportCSV(){
     ...P.edges.map(e=>[(nodeById(e.from)||{}).title||'',e.label||'',e.both?'beide':'gerichtet',(nodeById(e.to)||{}).title||'',e.rule?ruleTag(e)+': '+condsOf(e).map(edgeText).join(' UND '):'',edgeStatus(e).valid?'aktiv':'nicht erfüllt'])];
   else rows=[['Typ','Farbe','Knoten'],...P.types.map(t=>[t.name,t.color,P.nodes.filter(n=>n.type===t.id).length])];
   const csv='\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download=`${(P.name||'wissensgraph').replace(/[^\w\-äöüÄÖÜß]+/g,'_')}_${tableTab}.csv`;a.click();URL.revokeObjectURL(a.href);
+  downloadFile(fileBase()+'_'+tableTab+'.csv',csv,'text/csv;charset=utf-8');toast('CSV gespeichert');
 }
 $('#vGraph').onclick=()=>setView('graph');
 $('#vTable').onclick=()=>setView('table');
 
-/* ============ PDF-Export (aktueller Graph) ============ */
-function exportPDF(){
+/* ============ Druck- & PDF-Dialog (eigene Vorschau mit Optionen) ============ */
+const PRINT_DEF={content:'graph',paper:'A4',orient:'auto',grid:true,legend:true,cond:true,formula:true,image:true,desc:false,header:true,tableKind:'nodes'};
+function downloadFile(name,content,type){
+  const blob=content instanceof Blob?content:new Blob([content],{type:type||'application/octet-stream'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
+  try{a.click()}catch(err){window.open(url,'_blank')}
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000);
+}
+const fileBase=()=>(P.name||'wissensgraph').replace(/[^\w\-äöüÄÖÜß]+/g,'_');
+function graphPrintHTML(o){
   const ns=P.nodes.filter(n=>!hiddenTypes.has(n.type));
-  if(!ns.length)return toast('Der Graph ist leer');
-  measure();
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  const boxes=[];
-  for(const n of ns){const s=sizeOf(n);for(const c of cardsOf(n)){
-    boxes.push({n,c,w:s.w,h:s.h});
-    x0=Math.min(x0,c.x);y0=Math.min(y0,c.y);x1=Math.max(x1,c.x+s.w);y1=Math.max(y1,c.y+s.h);
-  }}
+  if(!ns.length)return{html:'<p class="muted">Der Graph ist leer.</p>',W:400,H:200};
+  // Karteninhalt nach Druckoptionen kurz umschalten und neu vermessen
+  const saved=Object.assign({},P.opts);
+  P.opts.formula=o.formula;P.opts.image=o.image;P.opts.desc=o.desc;P.opts.cond=o.cond;
+  render(true);measure();
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const boxes=[];
+  for(const n of ns){const s=sizeOf(n);for(const c of cardsOf(n)){boxes.push({n,c});
+    x0=Math.min(x0,c.x);y0=Math.min(y0,c.y);x1=Math.max(x1,c.x+s.w);y1=Math.max(y1,c.y+s.h)}}
   const pad=54;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
   const W=Math.max(240,Math.ceil(x1-x0)),H=Math.max(180,Math.ceil(y1-y0));
-  const usedCols=new Set(),edgeMids=new Map();
-  let svgEdges='',htmlLabels='';
+  const usedCols=new Set(),edgeMids=new Map();let svgEdges='',htmlLabels='';
   for(const e of P.edges){
     const a=nodeById(e.from),b=nodeById(e.to);
     if(!a||!b||hiddenTypes.has(a.type)||hiddenTypes.has(b.type)||hiddenRels.has(e.label||''))continue;
@@ -2384,81 +2396,134 @@ function exportPDF(){
     const p1=clip(A,sizeOf(a),cx,cy),p2=clip(B,sizeOf(b),cx,cy);
     const d=rev?`M${p1.x-x0},${p1.y-y0} Q${cx-x0},${cy-y0} ${p2.x-x0},${p2.y-y0}`:`M${p1.x-x0},${p1.y-y0} L${p2.x-x0},${p2.y-y0}`;
     const lx=(rev?(p1.x+2*cx+p2.x)/4:(p1.x+p2.x)/2)-x0,ly=(rev?(p1.y+2*cy+p2.y)/4:(p1.y+p2.y)/2)-y0;
-    const st=edgeStatus(e),isCond=!!e.rule,isOff=!st.valid;
+    const st=edgeStatus(e),isCond=!!e.rule,isOff=!st.valid,isIf=rulesAsIf(e.id).length>0;
     edgeMids.set(e.id,{x:lx,y:ly,valid:st.valid});
     const col=relColor(e.label),mk='ar_'+col.slice(1);usedCols.add(col);
+    if(o.cond&&(isCond||isIf))svgEdges+=`<path class="halo ${isCond?'d':'w'}${isOff?' off':''}" d="${d}"/>`;
     svgEdges+=`<path class="e${isCond?' cond':''}${isOff?' off':''}" d="${d}" style="stroke:${col}" marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
-    if(e.label||isCond||e.disabled){
+    if(e.label||isCond||isIf){
       const cst=col!==REL_DEFAULT?`;color:${col};border-color:${col}55`:'';
-      const badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:(e.disabled?`<span class="ctag">⊘</span>`:'');
-      htmlLabels+=`<div class="el${isCond?' cond':''}${isOff?' off':''}" style="left:${lx}px;top:${ly}px${cst}">${badge}${e.label?rich(e.label,true):'<span class="muted">dann</span>'}</div>`;
+      const badge=o.cond?roleBadges(e):'';
+      htmlLabels+=`<div class="el${isCond?' cond':''}${isIf?' ifc':''}${isOff?' off':''}" style="left:${lx}px;top:${ly}px${cst}">${badge}${e.label?rich(e.label,true):'<span class="muted">dann</span>'}</div>`;
     }
   }
   let svgConds='';
-  if(P.opts.cond!==false){
-    for(const e of P.edges){const _cs=condsOf(e);for(const ce of _cs){
+  if(o.cond){
+    for(const e of P.edges){for(const ce of condsOf(e)){
       const m1=edgeMids.get(ce.id),m2=edgeMids.get(e.id);if(!m1||!m2)continue;
       const dx=m2.x-m1.x,dy=m2.y-m1.y,L=Math.hypot(dx,dy);if(L<8)continue;
       const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,bow=Math.min(48,Math.max(18,L*.24));
       const pad1=Math.min(18,L*.22),pad2=Math.min(22,L*.26);
       const sx=m1.x+ux*pad1,sy=m1.y+uy*pad1,ex=m2.x-ux*pad2,ey=m2.y-uy*pad2;
-      const qx=(sx+ex)/2+nx*bow,qy=(sy+ey)/2+ny*bow;
-      const bx=(sx+2*qx+ex)/4,by=(sy+2*qy+ey)/4;
+      const qx=(sx+ex)/2+nx*bow,qy=(sy+ey)/2+ny*bow,bx=(sx+2*qx+ex)/4,by=(sy+2*qy+ey)/4;
       const valid=m2.valid;
       svgConds+=`<path class="cond-arc${valid?'':' off'}" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#arCond)"/>`;
-      htmlLabels+=`<div class="cond-pill${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px">${valid?'':'⊘ '}${ruleTag(e)}</div>`;
+      htmlLabels+=`<div class="cond-pill${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px">${valid?'':'⊘ '}${esc(ruleTag(e))}</div>`;
     }}
   }
   const defs=[...usedCols].map(c=>`<marker id="ar_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('')
-    +`<marker id="arCond" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#b85d19"/></marker>`;
-  const htmlNodes=boxes.map(({n,c})=>{
-    const t=typeOf(n.type),inst=c.id?instOf(n,c.id):null;
-    const cls='node'+((n.inst||[]).length?' split':'')+(inst?' inst':'');
-    return `<div class="${cls}" style="left:${c.x-x0}px;top:${c.y-y0}px;--c:${t.color}">${nodeHTML(n,inst)}</div>`;
-  }).join('');
-  const usedTypes=P.types.filter(t=>ns.some(n=>n.type===t.id));
-  const legendHtml=usedTypes.length?`<div class="pdf-leg">${usedTypes.map(t=>`<span><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>`:'';
+    +`<marker id="arCond" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#5b6380"/></marker>`;
+  const htmlNodes=boxes.map(({n,c})=>{const t=typeOf(n.type),inst=c.id?instOf(n,c.id):null;
+    return `<div class="node${(n.inst||[]).length?' split':''}${inst?' inst':''}" style="left:${c.x-x0}px;top:${c.y-y0}px;--c:${t.color}">${nodeHTML(n,inst)}</div>`}).join('');
+  P.opts=saved;render(true);
+  return{html:`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${svgEdges}${svgConds}</svg>${htmlLabels}${htmlNodes}`,W,H};
+}
+function tablePrintHTML(o){
+  const conn=n=>{
+    const out=P.edges.filter(e=>e.from===n.id&&!e.rule&&!rulesAsIf(e.id).length).map(e=>`${e.both?'↔':'→'} ${rich(e.label||'—',true)} ${rich((nodeById(e.to)||{}).title||'?',true)}`);
+    const inc=P.edges.filter(e=>e.to===n.id&&!e.rule&&!rulesAsIf(e.id).length).map(e=>{const v=incView(e);return `${v.ar} ${rich(v.lbl,true)} ${rich((nodeById(e.from)||{}).title||'?',true)}`});
+    return [...out,...inc].join('<br>')||'—'};
+  const rules=n=>rulesForNode(n.id).map(r=>`<div class="p-rule${edgeStatus(r).valid?'':' off'}"><b>${esc(ruleTag(r))}:</b> ${esc(ruleSentence(r,n.id))}</div>`).join('')||'—';
+  if(o.tableKind==='rels'){
+    const rows=P.edges.filter(e=>!rulesAsIf(e.id).length||e.rule).map(e=>`<tr><td>${rich((nodeById(e.from)||{}).title||'?',true)}</td><td>${rich(e.label||'—',true)}</td><td>${e.both?'↔':'→'}</td><td>${rich((nodeById(e.to)||{}).title||'?',true)}</td><td>${e.rule?`<b>${esc(ruleTag(e))}:</b> wenn ${esc(condsOf(e).map(edgeText).join(' UND '))}`:'immer'}</td></tr>`).join('');
+    return `<table class="p-tab"><thead><tr><th>Von</th><th>Beziehung</th><th></th><th>Nach</th><th>Gilt</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  const ns=[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de'));
+  return `<table class="p-tab"><thead><tr><th>Begriff</th><th>Typ</th>${o.formula?'<th>Formeln</th>':''}${o.desc?'<th>Beschreibung</th>':''}<th>Verbindungen</th>${o.cond?'<th>Wenn–Dann</th>':''}</tr></thead><tbody>${ns.map(n=>{const t=typeOf(n.type);
+    return `<tr><td><b>${rich(n.title,true)}</b></td><td><span class="p-type" style="--c:${t.color}">${esc(t.name)}</span></td>${o.formula?`<td>${n.formula?formulaBlock(n.formula):'—'}</td>`:''}${o.desc?`<td>${n.desc?rich(n.desc):'—'}</td>`:''}<td>${conn(n)}</td>${o.cond?`<td>${rules(n)}</td>`:''}</tr>`}).join('')}</tbody></table>`;
+}
+function buildPrintDoc(o){
+  const g=(o.content!=='table')?graphPrintHTML(o):null;
+  let orient=o.orient;if(orient==='auto')orient=g?(g.W>=g.H?'landscape':'portrait'):'portrait';
+  const mm=o.paper==='A3'?{w:420,h:297}:{w:297,h:210};
+  const pw=(orient==='landscape'?mm.w:mm.h)-20,ph=(orient==='landscape'?mm.h:mm.w)-20-(o.header?18:4);
+  const pxW=pw*3.78,pxH=ph*3.78;
+  const scale=g?Math.min(1.4,pxW/g.W,pxH/g.H):1;
   const styles=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
   const katexLink=document.querySelector('link[href*="katex"]')?document.querySelector('link[href*="katex"]').outerHTML:'';
   const dateStr=new Date().toLocaleDateString('de-DE',{year:'numeric',month:'2-digit',day:'2-digit'});
-  const landscape=W>=H;
-  const targetW=landscape?1030:710,targetH=landscape?650:960;
-  const scale=Math.min(1,targetW/W,targetH/H);
-  const sW=Math.round(W*scale),sH=Math.round(H*scale);
-  const doc=`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(P.name||'Wissensgraph')}</title>${katexLink}
+  const usedTypes=P.types.filter(t=>P.nodes.some(n=>n.type===t.id));
+  const legend=o.legend?`<div class="pdf-leg">${usedTypes.map(t=>`<span><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}${o.cond&&P.edges.some(e=>e.rule)?'<span><span class="rb w">wenn</span>Bedingung</span><span><span class="rb d">dann</span>Folge</span>':''}</div>`:'';
+  const head=o.header?`<div class="pdf-head"><div><h1>${esc(P.name||'Wissensgraph')}</h1>${legend}</div><div class="pdf-meta">${P.nodes.length} Begriffe · ${P.edges.length} Relationen · ${dateStr}</div></div>`:(legend?`<div class="pdf-head">${legend}</div>`:'');
+  const graphBlock=g?`<div class="pdf-fit" style="width:${Math.round(g.W*scale)}px;height:${Math.round(g.H*scale)}px"><div class="pdf-canvas${o.grid?'':' nogrid'}" style="width:${g.W}px;height:${g.H}px;transform:scale(${scale.toFixed(4)})">${g.html.replace('<svg ',`<svg style="width:${g.W}px;height:${g.H}px" `)}</div></div>`:'';
+  const tableBlock=o.content!=='graph'?`<div class="pdf-table${g?' brk':''}">${tablePrintHTML(o)}</div>`:'';
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(P.name||'Wissensgraph')}</title>${katexLink}
 <style>${styles}
-@page{size:A4 ${landscape?'landscape':'portrait'};margin:10mm}
+@page{size:${o.paper} ${orient};margin:10mm}
 *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-html,body{height:auto!important;background:#fff!important;margin:0;padding:0;overflow:visible!important}
-.pdf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#f4f0e4;border-bottom:2px solid #1b2340;font-family:var(--sans)}
-.pdf-bar button{background:#1d3a8a;color:#fff;border:1.5px solid #1d3a8a;border-radius:4px;padding:6px 13px;font-weight:600;cursor:pointer}
-.pdf-page{padding:6px 10px}
+html,body{height:auto!important;background:#fff!important;margin:0;padding:0;overflow:visible!important;-webkit-user-select:text;user-select:text}
+.pdf-page{padding:8px 10px}
 .pdf-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-bottom:2px double #1b2340;padding-bottom:6px;margin-bottom:10px}
 .pdf-head h1{font-family:var(--serif);font-size:20px;margin:0;color:#1b2340}
-.pdf-meta{font:11px var(--mono);color:#6b7286}
-.pdf-leg{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:11px;margin-top:4px}
+.pdf-meta{font:11px var(--mono);color:#6b7286;white-space:nowrap}
+.pdf-leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11px;margin-top:4px;align-items:center}
 .pdf-leg span{display:inline-flex;align-items:center;gap:5px}
 .pdf-leg i{display:inline-block;width:10px;height:10px;border-radius:2px}
-.pdf-fit{width:${sW}px;height:${sH}px;overflow:visible;margin:0 auto}
-.pdf-canvas{position:relative;width:${W}px;height:${H}px;transform:scale(${scale.toFixed(4)});transform-origin:0 0;background-color:#f4f0e4;
+.pdf-fit{overflow:visible;margin:0 auto}
+.pdf-canvas{position:relative;transform-origin:0 0;background-color:#f4f0e4;
   background-image:linear-gradient(rgba(29,58,138,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,138,.10) 1px,transparent 1px),linear-gradient(rgba(29,58,138,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,138,.05) 1px,transparent 1px);
   background-size:120px 120px,120px 120px,24px 24px,24px 24px;border:1px solid #d3d8e3;border-radius:4px}
-.pdf-canvas svg{position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:visible}
+.pdf-canvas.nogrid{background:#fff;background-image:none;border-color:transparent}
+.pdf-canvas svg{position:absolute;left:0;top:0;overflow:visible}
 .pdf-canvas .handle{display:none!important}
 .pdf-canvas .node{box-shadow:2px 2px 0 rgba(27,35,64,.14)}
-@media print{.pdf-bar{display:none!important}.pdf-page{padding:0}.pdf-canvas{border:none}}
-</style></head><body>
-<div class="pdf-bar"><span>Druckvorschau · Wähle im Druckdialog <b>„Als PDF sichern“</b></span><button onclick="window.print()">Jetzt als PDF speichern / drucken</button></div>
-<div class="pdf-page">
-  <div class="pdf-head"><div><h1>${esc(P.name||'Wissensgraph')}</h1>${legendHtml}</div><div class="pdf-meta">${ns.length} Begriffe · ${P.edges.length} Relationen · ${dateStr}</div></div>
-  <div class="pdf-fit"><div class="pdf-canvas"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${svgEdges}${svgConds}</svg>${htmlLabels}${htmlNodes}</div></div>
-</div>
-<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script>
-</body></html>`;
-  const w=window.open('','_blank');
-  if(!w){toast('Pop-up blockiert – bitte Pop-ups für diese Seite erlauben');return}
-  w.document.open();w.document.write(doc);w.document.close();
+.pdf-canvas .el{background:#fffdf8}
+.pdf-table.brk{break-before:page;page-break-before:always}
+.p-tab{width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.4}
+.p-tab th{text-align:left;font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6b7286;border-bottom:2px solid #1b2340;padding:5px 6px}
+.p-tab td{border-bottom:1px solid #e1e4ec;padding:5px 6px;vertical-align:top}
+.p-tab tr{break-inside:avoid}
+.p-type{display:inline-block;background:var(--c);color:#fff;font:600 9px var(--mono);text-transform:uppercase;padding:2px 5px;border-radius:3px}
+.p-rule{border-left:3px solid #23845a;padding-left:6px;margin:2px 0}
+.p-rule.off{border-left-color:#9aa0b0;color:#6b7286}
+@media print{.pdf-page{padding:0}}
+</style></head><body><div class="pdf-page">${head}${graphBlock}${tableBlock}</div></body></html>`;
 }
+function openPrintDialog(preset){
+  const o=Object.assign({},PRINT_DEF,P.opts.print||{},preset||{});
+  const seg=(k,opts)=>`<div class="seg pseg" data-pk="${k}">${opts.map(([v,l])=>`<button data-pv="${v}" class="${String(o[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  const chk=(k,l)=>`<label class="lc"><input type="checkbox" data-pc="${k}"${o[k]?' checked':''}> ${l}</label>`;
+  modal(`<button class="ghost" data-pclose style="position:absolute;right:10px;top:10px">✕</button><h3>Drucken &amp; PDF</h3>
+    <div class="pr-wrap"><div class="pr-opts">
+      <div class="lf"><label>Inhalt</label>${seg('content',[['graph','Graph'],['table','Tabelle'],['both','Beides']])}</div>
+      <div class="lf" data-ptab${o.content==='graph'?' hidden':''}><label>Tabelle</label>${seg('tableKind',[['nodes','Begriffe'],['rels','Relationen']])}</div>
+      <div class="lf"><label>Papier</label>${seg('paper',[['A4','A4'],['A3','A3']])}</div>
+      <div class="lf"><label>Ausrichtung</label>${seg('orient',[['auto','Auto'],['portrait','Hoch'],['landscape','Quer']])}</div>
+      <div class="lp-sep"></div>
+      ${chk('header','Titel &amp; Datum')}${chk('legend','Legende')}${chk('grid','Rasterhintergrund')}${chk('cond','Wenn–Dann-Regeln zeigen')}
+      ${chk('formula','Formeln')}${chk('image','Bilder')}${chk('desc','Beschreibungen')}
+      <div class="btns" style="flex-direction:column;align-items:stretch">
+        <button class="primary" data-pprint>🖨 Drucken / Als PDF sichern</button>
+        <button data-phtml>⬇ Als HTML-Datei speichern</button>
+      </div>
+      <div class="muted" style="margin-top:8px">Zum Speichern als PDF im nächsten Fenster als Ziel <b>„Als PDF sichern“</b> wählen.</div>
+    </div><div class="pr-prev"><iframe id="prFrame" title="Druckvorschau"></iframe></div></div>`);
+  const box=$('#modal .box');box.classList.add('wide');
+  const frame=$('#prFrame');
+  const upd=()=>{P.opts.print=Object.assign({},o);save();
+    const doc=buildPrintDoc(o);frame.srcdoc=doc;frame.dataset.doc='1';
+    box.querySelector('[data-ptab]').hidden=o.content==='graph';
+    const isLand=(o.orient==='landscape')||(o.orient==='auto'&&o.content!=='table');
+    frame.parentElement.classList.toggle('land',isLand)};
+  box.querySelectorAll('[data-pk]').forEach(s=>s.addEventListener('click',ev=>{const b=ev.target.closest('[data-pv]');if(!b)return;
+    o[s.dataset.pk]=b.dataset.pv;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()}));
+  box.querySelectorAll('[data-pc]').forEach(c=>c.onchange=()=>{o[c.dataset.pc]=c.checked;upd()});
+  box.querySelector('[data-pprint]').onclick=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(err){toast('Drucken nicht möglich – nutze „Als HTML-Datei speichern“')}};
+  box.querySelector('[data-phtml]').onclick=()=>{downloadFile(fileBase()+'_druck.html',buildPrintDoc(o),'text/html;charset=utf-8');toast('HTML-Datei gespeichert – im Browser öffnen und drucken')};
+  box.querySelector('[data-pclose]').onclick=closeModal;
+  upd();
+}
+function exportPDF(){openPrintDialog({content:'graph'})}
 $('#pdfBtn').onclick=exportPDF;
 
 /* ============ Vorschlagsliste für Beziehungen ============ */
