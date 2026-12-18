@@ -766,6 +766,8 @@ function renderEdgeExpr(e,focusNodeId){
     if(focusNodeId&&node.id===focusNodeId)return`<span class="cur-node">${rich(node.title,true)}</span>`;
     return`<a data-go="${node.id}">${rich(node.title,true)}</a>`;
   };
+  if(focusNodeId&&e.to===focusNodeId&&e.from!==focusNodeId&&!e.both&&relInv(e.label))
+    return `${fmt(b)} <span class="lbl inv" title="Rückwärts von „${esc(e.label)}“">${rich(relInv(e.label),true)}</span> → ${fmt(a)}`;
   return `${fmt(a)} <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} ${fmt(b)}`;
 }
 function condRowsHTML(cs,focusNodeId,cls){
@@ -795,13 +797,13 @@ function renderRuleCard(thenEdge,focusNodeId){
     ${cs.length?condRowsHTML(cs,focusNodeId,'rule-row'):'<div class="muted">Noch keine Bedingung – im Bearbeiten-Bereich hinzufügen.</div>'}
     <div class="rule-arrow">↓</div>
     <div class="rule-row"><span class="rk d">Dann</span><span class="rule-expr">${renderEdgeExpr(thenEdge,focusNodeId)}</span></div>
-    <div class="rc-sent">${esc(ruleSentence(thenEdge))}</div>
+    <div class="rc-sent">${esc(ruleSentence(thenEdge,focusNodeId))}</div>
   </div>`;
 }
 function renderTableRule(thenEdge,focusNodeId){
   if(!thenEdge.rule)return'';
   const cs=condsOf(thenEdge),st=edgeStatus(thenEdge);
-  return `<div class="t-rule${st.valid?'':' off'}" data-rule="${thenEdge.id}" title="${esc(ruleSentence(thenEdge))}">
+  return `<div class="t-rule${st.valid?'':' off'}" data-rule="${thenEdge.id}" title="${esc(ruleSentence(thenEdge,focusNodeId))}">
     <div><span class="rno">${esc(ruleTag(thenEdge))}</span></div>
     ${cs.map((c,i)=>`<div><span class="rk ${i?'u':'w'}">${i?'und':'Wenn'}</span>${renderEdgeExpr(c,focusNodeId)}</div>`).join('')}
     <div><span class="rk d">Dann</span>${renderEdgeExpr(thenEdge,focusNodeId)}</div>
@@ -816,9 +818,9 @@ function roleBadges(e){
     h+=`<span class="rb w${edgeStatus(r).valid?'':' off'}" title="Bedingung (WENN) von Regel „${esc(ruleTag(r))}“">${esc(ruleTag(r))} wenn</span>`});
   if(e.rule&&ruleById(e.rule))h+=`<span class="rb d${edgeStatus(e).valid?'':' off'}" title="Folge (DANN) von Regel „${esc(ruleTag(e))}“">${esc(ruleTag(e))} dann</span>`;
   return h}
-function ruleSentence(e){
+function ruleSentence(e,fid){
   const cs=condsOf(e);if(!cs.length)return'';
-  const s=x=>{const a=nodeById(x.from),b=nodeById(x.to);return `„${a?plain(a.title):'?'} ${plain(x.label||'—')} ${b?plain(b.title):'?'}“`};
+  const s=x=>{const a=nodeById(x.from),b=nodeById(x.to),iv=relInv(x.label);if(fid&&x.to===fid&&x.from!==fid&&!x.both&&iv)return `„${b?plain(b.title):"?"} ${plain(iv)} ${a?plain(a.title):"?"}“`;return `„${a?plain(a.title):"?"} ${plain(x.label||"—")} ${b?plain(b.title):"?"}“`};
   return `Wenn ${cs.map(s).join(' und ')} gilt, dann gilt auch ${s(e)}.`}
 function rulesForNode(nid){
   return P.edges.filter(e=>{
