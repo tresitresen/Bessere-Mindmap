@@ -151,6 +151,37 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .cond-box .cb-row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12.5px}
 .cond-box .cb-kw{font:700 11px var(--mono);text-transform:uppercase;color:#b85d19;min-width:42px}
 .cond-box select,.cond-box input[type=text]{padding:5px 7px;font-size:13px}
+/* ===== Wenn–Dann: einheitliche Bildsprache (WENN = orange, DANN = grün, Regel = Rn) ===== */
+:root{--wenn:#c8691e;--wenn-bg:#fff1e6;--wenn-bd:#ecc4a5;--dann:#23845a;--dann-bg:#e7f5ee;--dann-bd:#b7decb}
+path.halo{fill:none;stroke-width:9;stroke-linecap:round;opacity:.22;pointer-events:none;transition:opacity .15s}
+path.halo.w{stroke:var(--wenn)} path.halo.d{stroke:var(--dann)}
+path.halo.off{stroke:#9aa0b0;opacity:.12}
+path.halo.hi{opacity:.42}
+path.e.cond{stroke-dasharray:none;stroke-width:2}
+path.cond-arc{stroke:#5b6380;stroke-dasharray:2 3;opacity:.5}
+.cond-pill{border-radius:4px;color:var(--ink);border-color:var(--ink);font-size:10px;padding:2px 5px}
+.rb{display:inline-block;font:700 9.5px/1 var(--mono);font-style:normal;letter-spacing:.03em;text-transform:uppercase;border-radius:3px;padding:2px 4px;margin-right:4px;vertical-align:1px;border:1px solid}
+.rb.w{background:var(--wenn-bg);color:var(--wenn);border-color:var(--wenn-bd)}
+.rb.d{background:var(--dann-bg);color:var(--dann);border-color:var(--dann-bd)}
+.rb.off{background:#eceef3;color:var(--mut);border-color:var(--line)}
+.el.cond{border-style:solid;border-color:var(--dann-bd)}
+.el.ifc{border-color:var(--wenn-bd)}
+.el.off{text-decoration:none}
+.rno{display:inline-block;font:700 10px/1 var(--mono);background:var(--ink);color:var(--card);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:1px}
+.off .rno{background:var(--mut)}
+.rk.w{background:var(--wenn-bg);color:var(--wenn);border-color:var(--wenn-bd)}
+.rk.d{background:var(--dann-bg);color:var(--dann);border-color:var(--dann-bd)}
+.rule-card{border-left:4px solid var(--dann);border-color:#d9e3dc;background:#fbfaf5;cursor:default}
+.rule-card .rc-top{color:var(--ink)}
+.rule-card .rc-role{font:500 11px var(--sans);color:var(--mut)}
+.rule-card .rc-sent{font-size:12.5px;color:#39405a;margin-top:5px;padding-top:5px;border-top:1px dotted var(--line);font-style:italic}
+.rule-card .rule-row{padding:3px 0}
+.rule-card .rule-arrow{padding-left:14px;color:var(--mut);font-size:12px;line-height:1}
+.rule-card:hover,.t-rule:hover{border-color:var(--dann)}
+.t-rule{border-left-color:var(--dann)}
+.sec-sub .rb{margin:0}
+.lg .rb{margin-right:0}
+.rule-help{font-size:12px;color:var(--mut);margin:2px 0 8px;line-height:1.4}
 .view-f{background:#faf7ee;border-radius:4px;padding:8px 10px;margin:10px 0;overflow-x:auto}
 .view-d{font-size:14.5px;line-height:1.6}
 .view-d h3,.view-d h4{font-family:var(--serif);margin:.8em 0 .3em}
@@ -324,8 +355,9 @@ body.detail-mode #layoutPanel{display:none}
 .mm-n .mt{font-size:1em;padding:0 .1em}
 .mm-c{font-size:13.5px;padding:5px 10px;max-width:210px;border-width:1.8px;border-top-width:5px;box-shadow:0 0 0 3px rgba(217,72,28,.35),3px 3px 0 rgba(27,35,64,.15);z-index:1}
 .mm-l{position:absolute;transform:translate(-50%,-50%);width:max-content;font:italic 11.5px/1.3 var(--serif);color:#3a4466;background:var(--paper);border:1px solid var(--line);padding:1px 7px;border-radius:12px;z-index:1;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.mm-l.cond{border-style:dashed;border-color:#b85d1988}
-.mm-l.off{opacity:.48;text-decoration:line-through}
+.mm-l.cond{border-style:solid;border-color:var(--dann-bd)}
+.mm-l.ifc{border-color:var(--wenn-bd)}
+.mm-l.off{opacity:.48}
 .mm-l .ctag{font:700 10px/1 var(--mono);font-style:normal;color:#b85d19;margin-right:3px}
 .mm-l .mt{font-size:1em;padding:0}
 .mm-clbl{position:absolute;transform:translate(-50%,-50%);font:700 10px/1 var(--mono);background:var(--card);color:#b85d19;border:1px solid #b85d19;border-radius:8px;padding:1px 4px;z-index:2;pointer-events:none}
@@ -713,32 +745,47 @@ function renderRuleCard(thenEdge,focusNodeId){
   if(focusNodeId){
     const inIf=ifEdge.from===focusNodeId||ifEdge.to===focusNodeId;
     const inThen=thenEdge.from===focusNodeId||thenEdge.to===focusNodeId;
-    if(inIf&&inThen)role='Bedingung & Folge';
-    else if(inIf)role='hier: Bedingung';
-    else if(inThen)role='hier: Folge';
+    if(inIf&&inThen)role='Begriff ist Bedingung und Folge';
+    else if(inIf)role='Begriff steht im WENN';
+    else if(inThen)role='Begriff steht im DANN';
   }
-  const statusLabel=st.valid?`⇒ Regel${role?` (${role})`:''}`:`⊘ ${st.reason}${role?` (${role})`:''}`;
-  return `<div class="rule-card${st.valid?'':' off'}">
+  return `<div class="rule-card${st.valid?'':' off'}" data-rule="${thenEdge.id}">
     <div class="rc-top">
-      <span>${esc(statusLabel)}</span>
+      <span class="rno">${ruleTag(thenEdge)}</span>
+      <span class="rc-role">${st.valid?esc(role||'Wenn–Dann-Regel'):'⊘ inaktiv: '+esc(st.reason)}</span>
       <span class="rc-act">
-        <button class="ghost" data-goe="${thenEdge.id}" title="Wenn–Dann-Regel bearbeiten">✎</button>
-        <button class="ghost" data-dele="${thenEdge.id}" title="Folge-Verbindung löschen">×</button>
+        <button class="ghost" data-goe="${thenEdge.id}" title="Regel bearbeiten">✎</button>
+        <button class="ghost" data-dele="${thenEdge.id}" title="Folge-Verbindung (DANN) löschen">×</button>
       </span>
     </div>
     <div class="rule-row"><span class="rk w">Wenn</span><span class="rule-expr">${renderEdgeExpr(ifEdge,focusNodeId)}</span></div>
+    <div class="rule-arrow">↓</div>
     <div class="rule-row"><span class="rk d">Dann</span><span class="rule-expr">${renderEdgeExpr(thenEdge,focusNodeId)}</span></div>
+    <div class="rc-sent">${esc(ruleSentence(thenEdge))}</div>
   </div>`;
 }
 function renderTableRule(thenEdge,focusNodeId){
   const ifEdge=edgeById(thenEdge.ifEdge);
   if(!ifEdge)return'';
   const st=edgeStatus(thenEdge);
-  return `<div class="t-rule${st.valid?'':' off'}">
-    <div><span class="rk w">Wenn</span>${renderEdgeExpr(ifEdge,focusNodeId)}</div>
-    <div><span class="rk d">Dann</span>${renderEdgeExpr(thenEdge,focusNodeId)}</div>
+  return `<div class="t-rule${st.valid?'':' off'}" data-rule="${thenEdge.id}" title="${esc(ruleSentence(thenEdge))}">
+    <div><span class="rno">${ruleTag(thenEdge)}</span><span class="rk w">Wenn</span>${renderEdgeExpr(ifEdge,focusNodeId)}</div>
+    <div><span class="rno" style="visibility:hidden">${ruleTag(thenEdge)}</span><span class="rk d">Dann</span>${renderEdgeExpr(thenEdge,focusNodeId)}</div>
   </div>`;
 }
+/* Regelnummern & Rollen – überall gleich (Graph, Tabelle, Minimap, Details) */
+function ruleNo(e){if(!e||!e.ifEdge)return 0;let i=0;for(const x of P.edges){if(x.ifEdge&&edgeById(x.ifEdge))i++;if(x.id===e.id)return edgeById(e.ifEdge)?i:0}return 0}
+function ruleTag(e){const n=ruleNo(e);return n?'R'+n:'R?'}
+function rulesAsIf(eid){return edgeById(eid)?P.edges.filter(x=>x.ifEdge===eid):[]}
+function roleBadges(e){
+  let h='';
+  rulesAsIf(e.id).forEach(r=>{h+=`<span class="rb w${edgeStatus(r).valid?'':' off'}" title="Bedingung (WENN) von Regel ${ruleTag(r)}">${ruleTag(r)} wenn</span>`});
+  if(e.ifEdge&&edgeById(e.ifEdge))h+=`<span class="rb d${edgeStatus(e).valid?'':' off'}" title="Folge (DANN) von Regel ${ruleTag(e)}">${ruleTag(e)} dann</span>`;
+  return h}
+function ruleSentence(e){
+  const c=edgeById(e.ifEdge);if(!c)return'';
+  const s=x=>{const a=nodeById(x.from),b=nodeById(x.to);return `„${a?plain(a.title):'?'} ${plain(x.label||'—')} ${b?plain(b.title):'?'}“`};
+  return `Wenn ${s(c)} gilt, dann gilt auch ${s(e)}.`}
 function rulesForNode(nid){
   return P.edges.filter(e=>{
     if(!e.ifEdge)return false;
@@ -750,7 +797,7 @@ function rulesForNode(nid){
 function condFullTip(e){
   if(!e.ifEdge)return'';
   const c=edgeById(e.ifEdge);
-  return `Wenn „${edgeText(c)}“, dann „${edgeText(e)}“`;
+  return `Regel ${ruleTag(e)}: Wenn „${edgeText(c)}“, dann „${edgeText(e)}“`;
 }
 function cleanEdgeRefs(removedIds){
   const rm=new Set(removedIds);
@@ -849,6 +896,14 @@ function condHighlightSet(){
   return ids;
 }
 var hoverItem=null;
+/* Hover über eine Regelkarte (Details/Tabelle) hebt dieselbe Regel im Graph hervor */
+document.addEventListener('mouseover',ev=>{
+  const r=ev.target.closest?ev.target.closest('#insp [data-rule],#tableView [data-rule],#dvMain [data-rule]'):null;
+  const id=r?r.dataset.rule:null,cur=hoverItem&&hoverItem.rule?hoverItem.id:null;
+  if(id===cur)return;
+  if(id)hoverItem={kind:'edge',id,rule:true};else if(hoverItem&&hoverItem.rule)hoverItem=null;else return;
+  renderEdges();
+});
 
 function renderEdges(){
   let svg='',lab='';const usedCols=new Set(),edgeMids=new Map(),showCond=P.opts.cond!==false,hiIds=condHighlightSet();
@@ -865,12 +920,14 @@ function renderEdges(){
     edgeMids.set(e.id,{x:lx,y:ly,valid:st.valid,e});
     const col=relColor(e.label),mk=s?'arS':'ar_'+col.slice(1);if(!s)usedCols.add(col);
     const cls=`e${s?' sel':''}${isCond?' cond':''}${isOff?' off':''}${isHi?' hi':''}`;
-    svg+=`<path class="eh" data-id="${e.id}" d="${d}"/><path class="${cls}" d="${d}"${s?'':` style="stroke:${col}"`} marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
-    const tip=condFullTip(e);
-    if(e.label||isCond){
+    const isIf=rulesAsIf(e.id).length>0;
+    const halo=showCond&&(isCond||isIf)?`<path class="halo ${isCond?'d':'w'}${isOff?' off':''}${hiIds.has(e.id)?' hi':''}" d="${d}"/>`:'';
+    svg+=`${halo}<path class="eh" data-id="${e.id}" d="${d}"/><path class="${cls}" d="${d}"${s?'':` style="stroke:${col}"`} marker-end="url(#${mk})"${e.both?` marker-start="url(#${mk})"`:''}/>`;
+    const tip=isCond?condFullTip(e):(isIf?rulesAsIf(e.id).map(condFullTip).join('\n'):'');
+    if(e.label||isCond||isIf){
       const lc=relColor(e.label),cst=!s&&lc!==REL_DEFAULT?`;color:${lc};border-color:${lc}55`:'';
-      const badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:'';
-      lab+=`<div class="el${s?' sel':''}${isCond?' cond':''}${isOff?' off':''}${isHi?' hi':''}" data-id="${e.id}"${tip?` title="${esc(tip)}"`:''} style="left:${lx}px;top:${ly}px${cst}">${badge}${e.label?rich(e.label,true):'<span class="muted">dann</span>'}</div>`}
+      const badge=showCond?roleBadges(e):(isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:'');
+      lab+=`<div class="el${s?' sel':''}${isCond?' cond':''}${isIf?' ifc':''}${isOff?' off':''}${isHi?' hi':''}" data-id="${e.id}"${tip?` title="${esc(tip)}"`:''} style="left:${lx}px;top:${ly}px${cst}">${badge}${e.label?rich(e.label,true):'<span class="muted">dann</span>'}</div>`}
   }
   let condSvg='';
   if(showCond){
@@ -889,7 +946,7 @@ function renderEdges(){
       const valid=m2.valid,hi=hiIds.has(e.id)||hiIds.has(e.ifEdge),mk=hi?'arCondHi':'arCond';
       const tip=condFullTip(e);
       condSvg+=`<path class="cond-arc${valid?'':' off'}${hi?' hi':''}" data-cond="${e.id}" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#${mk})"/>`;
-      lab+=`<div class="cond-pill${valid?'':' off'}${hi?' hi':''}" data-cond="${e.id}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px" title="${esc(tip)}">${valid?'⇒':'⊘'}</div>`;
+      lab+=`<div class="cond-pill${valid?'':' off'}${hi?' hi':''}" data-cond="${e.id}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px" title="${esc(tip)}">${valid?'':'⊘ '}${ruleTag(e)}</div>`;
     }
   }
   const defs=[...usedCols].map(c=>`<marker id="ar_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('');
@@ -906,7 +963,7 @@ function renderLegend(){
   if(!coll){
     if(ts.length)h+=`<div class="lg-sep">Typen</div>`+ts.map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('');
     if(ls.length)h+=`<div class="lg-sep">Beziehungen</div>`+ls.map(l=>`<div class="lg lg-rel${hiddenRels.has(l)?' off':''}" data-r="${esc(l)}" title="Ein-/Ausblenden" style="--c:${relColor(l)}"><i></i>${l?rich(l,true):'<span class="muted">ohne Beschriftung</span>'}</div>`).join('');
-    if(hasCond)h+=`<div class="lg-sep">Logik</div><div class="lg" data-lcond title="Wenn–Dann-Bögen ein-/ausblenden"><i style="height:0;width:16px;border-top:2px dashed #b85d19;background:none"></i>⇒ Wenn–Dann</div>`;
+    if(hasCond)h+=`<div class="lg-sep">Logik</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #c8691e55;background:none"></i><span class="rb w">wenn</span> Bedingung</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #23845a55;background:none"></i><span class="rb d">dann</span> Folge</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><span class="rno" style="margin:0">R1</span> Regel-Nr.</div>`;
     if(hid)h+=`<div class="lg-all" data-lall>Alle einblenden</div>`}
   $('#legend').innerHTML=h;$('#legend').classList.toggle('coll',coll);
 }
@@ -1457,7 +1514,7 @@ function nodeInsp(n){
   const li=(e,o,arrow)=>{if(!o)return'';
     const v=arrow==='←'?incView(e):{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false};
     const triggers=P.edges.filter(x=>x.ifEdge===e.id);
-    const badge=triggers.length?`<span class="cond-tag" title="Voraussetzung für ${triggers.length} Wenn–Dann-Regel(n)">⇒ ${triggers.length} Regel${triggers.length>1?'n':''}</span>`:'';
+    const badge=triggers.length?triggers.map(r=>`<span class="rb w${edgeStatus(r).valid?'':' off'}" title="${esc(condFullTip(r))}">${ruleTag(r)} wenn</span>`).join(''):'';
     return `<li>${v.ar} <span class="lbl${v.inv?' inv':''}"${v.inv?` title="Rückwärts von „${esc(e.label)}“"`:''}>${rich(v.lbl,true)}</span> <a data-go="${o.id}">${rich(o.title,true)}</a> ${badge}<span class="c-right">${cardSel(e)}<button class="ghost" data-goe="${e.id}" title="Verbindung bearbeiten">✎</button><button class="ghost" data-dele="${e.id}" title="Verbindung löschen">×</button></span></li>`};
   const liE=e=>e.from===n.id?li(e,nodeById(e.to),'→'):li(e,nodeById(e.from),'←');
   let directHTML;
@@ -1467,8 +1524,13 @@ function nodeInsp(n){
       return `<li class="cgrp"><b>⧉ ${esc(c.name)}</b><span class="muted">${es.length}</span>
         <span class="cg-act"><button class="ghost" data-ishow="${c.id||''}" title="Im Graph zeigen">◎</button><button class="ghost" data-iren="${c.id||''}" title="Umbenennen">✎</button><button class="ghost" data-idel="${c.id||''}" title="Karte auflösen – ihre Verbindungen wandern zu „${esc(removeTarget(n,c.id))}“">⤺</button></span></li>`
         +(es.map(liE).join('')||'<li class="muted cg-empty">keine Verbindungen</li>')}).join('')}
+  const inThenR=rules.filter(r=>r.from===n.id||r.to===n.id);
+  const inIfR=rules.filter(r=>!inThenR.includes(r));
   const rulesHTML=rules.length
-    ?`<div class="sec-sub">Wenn–Dann-Regeln <span class="cnt-pill">${rules.length}</span></div><div class="rule-list">${rules.map(r=>renderRuleCard(r,n.id)).join('')}</div>`
+    ?`<div class="sec-sub">Wenn–Dann-Regeln <span class="cnt-pill">${rules.length}</span></div>
+      <div class="rule-help"><span class="rb w">wenn</span> = Bedingung, <span class="rb d">dann</span> = Folge. Die Nummer (R1, R2 …) ist im Graph, in der Tabelle und in der Minimap gleich.</div>
+      ${inThenR.length?`<div class="sec-sub"><span class="rb d">dann</span> Folgt aus einer Bedingung <span class="cnt-pill">${inThenR.length}</span></div><div class="rule-list">${inThenR.map(r=>renderRuleCard(r,n.id)).join('')}</div>`:''}
+      ${inIfR.length?`<div class="sec-sub"><span class="rb w">wenn</span> Ist Bedingung für <span class="cnt-pill">${inIfR.length}</span></div><div class="rule-list">${inIfR.map(r=>renderRuleCard(r,n.id)).join('')}</div>`:''}`
     :'';
   const listSection=(directHTML||rulesHTML)
     ?`${directHTML?`${rules.length?`<div class="sec-sub">Direkte Verbindungen <span class="cnt-pill">${out.length+inc.length}</span></div>`:''}<ul class="conns">${directHTML}</ul>`:''}${rulesHTML}`
@@ -1526,20 +1588,20 @@ function edgeInsp(e){
   const candEdges=P.edges.filter(x=>x.id!==e.id&&nodeById(x.from)&&nodeById(x.to)&&!wouldCycleCond(e.id,x.id));
   const localCand=candEdges.filter(x=>x.from===e.from||x.to===e.from||x.from===e.to||x.to===e.to);
   const otherCand=candEdges.filter(x=>!localCand.includes(x));
-  const optE=x=>`<option value="${x.id}"${e.ifEdge===x.id?' selected':''}>Wenn: ${esc(edgeText(x))}</option>`;
+  const optE=x=>`<option value="${x.id}"${e.ifEdge===x.id?' selected':''}>WENN ${esc(edgeText(x))}</option>`;
   const triggers=P.edges.filter(x=>x.ifEdge===e.id);
-  insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:${e.ifEdge?'#b85d19':'#3a4466'}">${e.ifEdge?'Wenn–Dann-Verbindung':'Verbindung'}</span>
+  insp.innerHTML=`<button class="ghost x" data-act="close">✕</button><span class="chip" style="--c:${e.ifEdge?'#23845a':triggers.length?'#c8691e':'#3a4466'}">${e.ifEdge?`DANN-Verbindung · ${ruleTag(e)}`:triggers.length?'WENN-Verbindung (Bedingung)':'Verbindung'}</span>
     <h2 style="font-size:19px"><a data-go="${a.id}" style="cursor:pointer">${rich(a.title,true)}</a> ${e.both?'↔':'→'} <a data-go="${b.id}" style="cursor:pointer">${rich(b.title,true)}</a></h2>
     <div class="fld"><label>Beziehung ${hint('Text, $LaTeX$ möglich · Klick zeigt vorhandene Beziehungen')}</label><input type="text" data-ef="label" data-sugg value="${esc(e.label||'')}" placeholder="z.B. ist ein"><datalist id="lblList">${labelList()}</datalist></div>
-    <div class="fld"><label>Bedingung (Wenn…) ${hint('Diese Verbindung ist eine Folge der gewählten Voraussetzungs-Kante.')}</label>
+    <div class="fld"><label>Diese Verbindung gilt nur, WENN … ${hint('Wähle die Bedingung: Diese Verbindung (DANN) gilt nur, wenn die gewählte Verbindung (WENN) besteht.')}</label>
       <select data-econd>
-        <option value="">Keine (gilt immer)</option>
+        <option value="">… immer (keine Bedingung)</option>
         ${localCand.length?`<optgroup label="Am gleichen Begriff">${localCand.map(optE).join('')}</optgroup>`:''}
         ${otherCand.length?`<optgroup label="Weitere Verbindungen">${otherCand.map(optE).join('')}</optgroup>`:''}
       </select>
       ${e.ifEdge?`<div style="margin-top:8px">${renderRuleCard(e,null)}</div>`:''}
     </div>
-    ${triggers.length?`<div class="fld"><label>Löst aus (Wenn–Dann-Regeln) <span class="cnt-pill">${triggers.length}</span></label><div class="rule-list">${triggers.map(te=>renderRuleCard(te,null)).join('')}</div></div>`:''}
+    ${triggers.length?`<div class="fld"><label>Ist Bedingung (WENN) für <span class="cnt-pill">${triggers.length}</span></label><div class="rule-list">${triggers.map(te=>renderRuleCard(te,null)).join('')}</div></div>`:''}
     ${dock}<div class="fld"><label>Rückwärts ${hint(`So liest es sich bei „${plain(b.title)}“. Gilt für alle Verbindungen „${e.label||''}“.`)}</label><input type="text" data-einv value="${esc(relInv(e.label))}" placeholder="z.B. hat Instanz, wird verwendet von" ${e.label?'':'disabled title="Erst eine Beziehung eintragen"'}>
       </div>
     <div class="fld"><label>Farbe ${hint(`Gilt für alle Verbindungen „${e.label||'ohne Beschriftung'}“`)}</label><div class="row"><input type="color" data-ec value="${relColor(e.label)}" style="width:52px;height:32px;border:1.5px solid var(--line);border-radius:4px;padding:2px;background:#fff"><button class="ghost" data-act="rcreset">Standardfarbe</button></div></div>
@@ -1616,17 +1678,17 @@ function initMiniMap(){
   const w=mm.querySelector('.mm-w'),svg=mm.querySelector('.mm-s'),data=_mm;
   const box=id=>{const el=w.querySelector(`[data-mid="${id}"]`);return{x:parseFloat(el.style.left),y:parseFloat(el.style.top),w:el.offsetWidth,h:el.offsetHeight}};
   const C=box(data.center);
-  const cols=[...new Set([...data.edges.map(e=>relColor(e.label)),'#b85d19','#6b7286'])];
+  const cols=[...new Set([...data.edges.map(e=>relColor(e.label)),'#5b6380','#6b7286'])];
   let s=`<defs>${cols.map(c=>`<marker id="mm_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('')}</defs>`;
   const showLbl=data.edges.length<=14;
   let labHtml='';
   for(const e of data.edges){
-    const st=edgeStatus(e),isCond=!!e.ifEdge,isOff=!st.valid;
-    if(!showLbl&&!isCond)continue;
-    const col=relColor(e.label),badge=isCond?`<span class="ctag">${st.valid?'⇒':'⊘'}</span>`:'';
+    const st=edgeStatus(e),isCond=!!e.ifEdge,isOff=!st.valid,isIf=rulesAsIf(e.id).length>0;
+    if(!showLbl&&!isCond&&!isIf)continue;
+    const col=relColor(e.label),badge=roleBadges(e);
     const lblText=e.label?rich(e.label,true):(isCond?'<span class="muted">dann</span>':'');
     if(!lblText&&!badge)continue;
-    labHtml+=`<div class="mm-l${isCond?' cond':''}${isOff?' off':''}" data-le="${e.id}" style="left:0;top:0;${col!==REL_DEFAULT?`color:${col};border-color:${col}55`:''}">${badge}${lblText}</div>`;
+    labHtml+=`<div class="mm-l${isCond?' cond':''}${isIf?' ifc':''}${isOff?' off':''}" data-le="${e.id}" style="left:0;top:0;${col!==REL_DEFAULT?`color:${col};border-color:${col}55`:''}">${badge}${lblText}</div>`;
   }
   svg.insertAdjacentHTML('afterend',labHtml);
   const setPos=(id,x,y)=>{const el=w.querySelector(`.mm-n[data-mid="${id}"]`);el.style.left=x+'px';el.style.top=y+'px'};
@@ -1653,8 +1715,12 @@ function initMiniMap(){
     const lx=rev?(p1.x+2*cx+p2.x)/4:(p1.x+p2.x)/2,ly=rev?(p1.y+2*cy+p2.y)/4:(p1.y+p2.y)/2;
     mids.set(e.id,{x:lx,y:ly,valid:st.valid});
     const col=relColor(e.label),mk=`url(#mm_${col.slice(1)})`;
-    const dash=isCond?' stroke-dasharray="5 3"':(isOff?' stroke-dasharray="3 3"':'');
+    const dash=isOff?' stroke-dasharray="3 3"':'';
     const op=isOff?' opacity="0.38"':'';
+    const isIfE=data.edges.some(x=>x.ifEdge===e.id);
+    if(isCond||isIfE){const hc=isOff?'#9aa0b0':isCond?'#23845a':'#c8691e';
+      s+=rev?`<path d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}" fill="none" stroke="${hc}" stroke-width="7" stroke-linecap="round" opacity=".22"/>`
+        :`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${hc}" stroke-width="7" stroke-linecap="round" opacity=".22"/>`}
     if(rev)s+=`<path d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"${dash}${op} marker-end="${mk}"${e.both?` marker-start="${mk}"`:''}/>`;
     else s+=`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${col}" stroke-width="1.6"${dash}${op} marker-end="${mk}"${e.both?` marker-start="${mk}"`:''}/>`;
     const le=w.querySelector(`.mm-l[data-le="${e.id}"]`);if(le){le.style.left=lx+'px';le.style.top=ly+'px'}
@@ -1669,9 +1735,9 @@ function initMiniMap(){
     const sx=m1.x+ux*12,sy=m1.y+uy*12,ex=m2.x-ux*15,ey=m2.y-uy*15;
     const qx=(sx+ex)/2+nx*bow,qy=(sy+ey)/2+ny*bow;
     const bx=(sx+2*qx+ex)/4,by=(sy+2*qy+ey)/4;
-    const valid=m2.valid,cCol=valid?'#b85d19':'#6b7286';
-    s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${cCol}" stroke-width="1.4" stroke-dasharray="3 2.5" opacity="${valid?.85:.45}" marker-end="url(#mm_${cCol.slice(1)})"/>`;
-    condBadges+=`<div class="mm-clbl${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px" title="${esc(condFullTip(e))}">${valid?'⇒':'⊘'}</div>`;
+    const valid=m2.valid,cCol=valid?'#5b6380':'#6b7286';
+    s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${cCol}" stroke-width="1.3" stroke-dasharray="2 2.5" opacity="${valid?.6:.4}" marker-end="url(#mm_${cCol.slice(1)})"/>`;
+    condBadges+=`<div class="mm-clbl${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px" title="${esc(condFullTip(e))}">${valid?'':'⊘ '}${ruleTag(e)}</div>`;
   }
   svg.innerHTML=s;
   if(condBadges)w.insertAdjacentHTML('beforeend',condBadges);
@@ -2061,14 +2127,14 @@ function renderTable(){
     const opts=selId=>[...P.nodes].sort((a,b)=>plain(a.title).localeCompare(plain(b.title),'de')).map(n=>`<option value="${n.id}"${n.id===selId?' selected':''}>${esc(plain(n.title))}</option>`).join('');
     const condOpts=e=>{
       const cands=P.edges.filter(x=>x.id!==e.id&&nodeById(x.from)&&nodeById(x.to)&&!wouldCycleCond(e.id,x.id));
-      return `<option value="">Keine</option>`+cands.map(x=>`<option value="${x.id}"${e.ifEdge===x.id?' selected':''}>Wenn: ${esc(edgeText(x))}</option>`).join('');
+      return `<option value="">Keine (gilt immer)</option>`+cands.map(x=>`<option value="${x.id}"${e.ifEdge===x.id?' selected':''}>WENN ${esc(edgeText(x))}</option>`).join('');
     };
     const cell=(e,k)=>{const a=nodeById(e.from),b=nodeById(e.to),st=edgeStatus(e);
       if(k==='from')return `<td class="ec" data-edit><div class="ev"><a data-go="${a.id}">${rich(a.title,true)}</a></div><select data-ef2="from">${opts(e.from)}</select></td>`;
       if(k==='label')return `<td class="ec" data-edit><div class="ev">${e.label?`<span class="lbl">${rich(e.label,true)}</span>`:'<span class="muted">—</span>'}</div><input type="text" data-ef2="label" data-sugg value="${esc(e.label||'')}" placeholder="Beziehung…"></td>`;
       if(k==='both')return `<td><button class="ghost dirbtn${e.both?' on':''}" data-eboth title="Richtung umschalten">${e.both?'↔':'→'}</button></td>`;
       if(k==='to')return `<td class="ec" data-edit><div class="ev"><a data-go="${b.id}">${rich(b.title,true)}</a></div><select data-ef2="to">${opts(e.to)}</select></td>`;
-      if(k==='cond')return `<td><select data-econd2 style="max-width:210px;border:1px solid var(--line);background:#fff">${condOpts(e)}</select></td>`;
+      if(k==='cond')return `<td>${e.ifEdge&&edgeById(e.ifEdge)?`<span class="rno">${ruleTag(e)}</span><span class="rb d${st.valid?'':' off'}">dann</span><br>`:''}${roleBadges({id:e.id})}<select data-econd2 style="max-width:210px;border:1px solid var(--line);background:#fff;margin-top:3px">${condOpts(e)}</select></td>`;
       if(k==='read'){
         if(e.ifEdge&&edgeById(e.ifEdge))return `<td>${renderTableRule(e,null)}</td>`;
         return `<td class="tpv"${!st.valid?' style="opacity:.5"':''}><a data-go="${a.id}">${rich(a.title,true)}</a> <span class="lbl">${rich(e.label||'—',true)}</span> ${e.both?'↔':'→'} <a data-go="${b.id}">${rich(b.title,true)}</a></td>`;
@@ -2191,7 +2257,7 @@ function exportCSV(){
     ...P.nodes.map(n=>[n.title,typeOf(n.type).name,n.formula||'',n.desc||'',
       P.edges.filter(e=>e.from===n.id&&!e.ifEdge).map(e=>`${e.both?'↔':'→'} ${e.label||''} ${(nodeById(e.to)||{}).title||''}`.trim()).join('; '),
       P.edges.filter(e=>e.to===n.id&&!e.ifEdge).map(e=>{const v=incView(e);return `${v.ar} ${v.lbl} ${(nodeById(e.from)||{}).title||''}`.trim()}).join('; '),
-      rulesForNode(n.id).map(r=>`Wenn ${edgeText(edgeById(r.ifEdge))}, dann ${edgeText(r)}`).join('; ')])];
+      rulesForNode(n.id).map(r=>`${ruleTag(r)}: Wenn ${edgeText(edgeById(r.ifEdge))}, dann ${edgeText(r)}`).join('; ')])];
   else if(tableTab==='rels')rows=[['Von','Beziehung','Richtung','Nach','Bedingung (Wenn)','Status'],
     ...P.edges.map(e=>[(nodeById(e.from)||{}).title||'',e.label||'',e.both?'beide':'gerichtet',(nodeById(e.to)||{}).title||'',e.ifEdge?edgeText(edgeById(e.ifEdge)):'',edgeStatus(e).valid?'aktiv':'nicht erfüllt'])];
   else rows=[['Typ','Farbe','Knoten'],...P.types.map(t=>[t.name,t.color,P.nodes.filter(n=>n.type===t.id).length])];
@@ -2250,7 +2316,7 @@ function exportPDF(){
       const bx=(sx+2*qx+ex)/4,by=(sy+2*qy+ey)/4;
       const valid=m2.valid;
       svgConds+=`<path class="cond-arc${valid?'':' off'}" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#arCond)"/>`;
-      htmlLabels+=`<div class="cond-pill${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px">${valid?'⇒':'⊘'}</div>`;
+      htmlLabels+=`<div class="cond-pill${valid?'':' off'}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px">${valid?'':'⊘ '}${ruleTag(e)}</div>`;
     }
   }
   const defs=[...usedCols].map(c=>`<marker id="ar_${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`).join('')
