@@ -1007,7 +1007,7 @@ function renderLegend(){
   if(!coll){
     if(ts.length)h+=`<div class="lg-sep">Typen</div>`+ts.map(t=>`<div class="lg${hiddenTypes.has(t.id)?' off':''}" data-t="${t.id}" title="Ein-/Ausblenden" style="--c:${t.color}"><i></i>${esc(t.name)}</div>`).join('');
     if(ls.length)h+=`<div class="lg-sep">Beziehungen</div>`+ls.map(l=>`<div class="lg lg-rel${hiddenRels.has(l)?' off':''}" data-r="${esc(l)}" title="Ein-/Ausblenden" style="--c:${relColor(l)}"><i></i>${l?rich(l,true):'<span class="muted">ohne Beschriftung</span>'}</div>`).join('');
-    if(hasCond)h+=`<div class="lg-sep">Logik</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #c8691e55;background:none"></i><span class="rb w">wenn</span> Bedingung</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #23845a55;background:none"></i><span class="rb d">dann</span> Folge</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><span class="rno" style="margin:0">R1</span> Regel-Nr.</div>`;
+    if(hasCond)h+=`<div class="lg-sep">Logik</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #c8691e55;background:none"></i><span class="rb w">wenn</span> Bedingung</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><i style="height:0;width:16px;border-top:6px solid #23845a55;background:none"></i><span class="rb d">dann</span> Folge</div><div class="lg" data-lcond title="Wenn–Dann-Darstellung ein-/ausblenden"><span class="rno" style="margin:0">Name</span> Regel</div>`;
     if(hid)h+=`<div class="lg-all" data-lall>Alle einblenden</div>`}
   $('#legend').innerHTML=h;$('#legend').classList.toggle('coll',coll);
 }
@@ -1559,8 +1559,8 @@ function renderInsp(){
 function labelList(){return [...new Set(P.edges.map(e=>e.label).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('')}
 function nodeInsp(n){
   const t=typeOf(n.type);
-  const out=P.edges.filter(e=>e.from===n.id&&!e.rule);
-  const inc=P.edges.filter(e=>e.to===n.id&&!e.rule);
+  const out=P.edges.filter(e=>e.from===n.id&&!e.rule&&!rulesAsIf(e.id).length);
+  const inc=P.edges.filter(e=>e.to===n.id&&!e.rule&&!rulesAsIf(e.id).length);
   const rules=rulesForNode(n.id);
   const hasInst=(n.inst||[]).length>0;
   const cardSel=e=>{if(!hasInst)return'';const cur=endInst(e,n.id)||'';
@@ -1581,10 +1581,7 @@ function nodeInsp(n){
   const inThenR=rules.filter(r=>r.from===n.id||r.to===n.id);
   const inIfR=rules.filter(r=>!inThenR.includes(r));
   const rulesHTML=rules.length
-    ?`<div class="sec-sub">Wenn–Dann-Regeln <span class="cnt-pill">${rules.length}</span></div>
-      <div class="rule-help"><span class="rb w">wenn</span> = Bedingung, <span class="rb d">dann</span> = Folge. Die Nummer (R1, R2 …) ist im Graph, in der Tabelle und in der Minimap gleich.</div>
-      ${inThenR.length?`<div class="sec-sub"><span class="rb d">dann</span> Folgt aus einer Bedingung <span class="cnt-pill">${inThenR.length}</span></div><div class="rule-list">${inThenR.map(r=>renderRuleCard(r,n.id)).join('')}</div>`:''}
-      ${inIfR.length?`<div class="sec-sub"><span class="rb w">wenn</span> Ist Bedingung für <span class="cnt-pill">${inIfR.length}</span></div><div class="rule-list">${inIfR.map(r=>renderRuleCard(r,n.id)).join('')}</div>`:''}`
+    ?`<div class="sec-sub">Wenn–Dann-Verbindungen <span class="cnt-pill">${rules.length}</span></div><div class="rule-list">${rules.map(r=>renderRuleCard(r,n.id)).join("")}</div>`
     :'';
   const listSection=(directHTML||rulesHTML)
     ?`${directHTML?`${rules.length?`<div class="sec-sub">Direkte Verbindungen <span class="cnt-pill">${out.length+inc.length}</span></div>`:''}<ul class="conns">${directHTML}</ul>`:''}${rulesHTML}`
