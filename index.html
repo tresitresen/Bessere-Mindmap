@@ -2105,7 +2105,7 @@ $('#typesBtn').onclick=openTypes;$('#helpBtn').onclick=openHelp;
 ['formula','image','desc','cond'].forEach(k=>{const el=$('#t'+k[0].toUpperCase()+k.slice(1));el.onchange=()=>{P.opts[k]=el.checked;save();render(true)}});
 
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(P,null,2)],{type:'application/json'});
-  downloadFile(fileBase()+'.json',blob)};
+  {const d=new Date(),z=x=>String(x).padStart(2,'0');downloadFile(`${fileBase()} Bessere-Mindmap ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}-${z(d.getMinutes())}.json`,blob)}};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.nodes))throw new Error('Ungültiges Format');
   o.id='p_'+uid();o.updated=Date.now();o.types=o.types||DEFAULT_TYPES();o.images=o.images||{};o.edges=o.edges||[];o.view=o.view||{x:300,y:250,k:1};o.opts=Object.assign({formula:true,image:true,desc:false,cond:true},o.opts||{});
@@ -2348,29 +2348,70 @@ function wireTable(){
 }
 function exportCSV(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const T=id=>plain((nodeById(id)||{}).title||'?');
+  const isIfOnly=e=>!e.rule&&rulesAsIf(e.id).length>0;
+  const stTxt=e=>edgeStatus(e).valid?'aktiv':'inaktiv';
+  const ruleTxt=(r,nid)=>{const cs=condsOf(r);
+    return `${ruleTag(r)} [${stTxt(r)}]: `+cs.map((c,i)=>`${i?'UND':'WENN'} ${edgeText(c)}`).join(' ')+` DANN ${edgeText(r)}`+(nid?` | ${ruleSentence(r,nid)}`:'')};
   let rows;
-  if(tableTab==='nodes')rows=[['Begriff','Typ','Formeln','Beschreibung','Ausgehend','Eingehend','Wenn-Dann-Regeln'],
-    ...P.nodes.map(n=>[n.title,typeOf(n.type).name,n.formula||'',n.desc||'',
-      P.edges.filter(e=>e.from===n.id&&!e.rule).map(e=>`${e.both?'↔':'→'} ${e.label||''} ${(nodeById(e.to)||{}).title||''}`.trim()).join('; '),
-      P.edges.filter(e=>e.to===n.id&&!e.rule).map(e=>{const v=incView(e);return `${v.ar} ${v.lbl} ${(nodeById(e.from)||{}).title||''}`.trim()}).join('; '),
-      rulesForNode(n.id).map(r=>`${ruleTag(r)}: ${ruleSentence(r)}`).join('; ')])];
-  else if(tableTab==='rels')rows=[['Von','Beziehung','Richtung','Nach','Bedingung (Wenn)','Status'],
-    ...P.edges.map(e=>[(nodeById(e.from)||{}).title||'',e.label||'',e.both?'beide':'gerichtet',(nodeById(e.to)||{}).title||'',e.rule?ruleTag(e)+': '+condsOf(e).map(edgeText).join(' UND '):'',edgeStatus(e).valid?'aktiv':'nicht erfüllt'])];
+  if(tableTab==='nodes')rows=[['Begriff','Typ','Formeln','Beschreibung','Direkte Verbindungen (ausgehend)','Direkte Verbindungen (eingehend)','Wenn-Dann-Regeln (Rolle)','Wenn-Dann-Regeln (Text)'],
+    ...P.nodes.map(n=>{const rs=rulesForNode(n.id);
+      const role=r=>{const inIf=condsOf(r).some(c=>c.from===n.id||c.to===n.id),inThen=r.from===n.id||r.to===n.id;
+        return `${ruleTag(r)}: ${inIf&&inThen?'WENN+DANN':inIf?'WENN (Bedingung)':'DANN (Folge)'}`};
+      return [plain(n.title),typeOf(n.type).name,n.formula||'',n.desc||'',
+      P.edges.filter(e=>e.from===n.id&&!e.rule&&!isIfOnly(e)).map(e=>`${e.both?'↔':'→'} ${e.label||'—'} ${T(e.to)}`).join('; '),
+      P.edges.filter(e=>e.to===n.id&&!e.rule&&!isIfOnly(e)).map(e=>{const v=incView(e);return `${v.ar} ${v.lbl} ${T(e.from)}`}).join('; '),
+      rs.map(role).join('; '),
+      rs.map(r=>ruleTxt(r,n.id)).join(' || ')]})];
+  else if(tableTab==='rels')rows=[['Von','Beziehung','Rückwärts','Richtung','Nach','Art','Regel','Wenn (Bedingungen)','Dann (Folge)','Status'],
+    ...P.edges.map(e=>{const asIf=rulesAsIf(e.id),inv=relInv(e.label);
+      const art=e.rule?(asIf.length?'DANN + WENN':'DANN (Folge)'):asIf.length?'WENN (nur Bedingung)':'direkt (immer)';
+      const regel=[...new Set([...(e.rule?[ruleTag(e)]:[]),...asIf.map(ruleTag)])].join(', ');
+      return [T(e.from),e.label||'',inv||'',e.both?'beide':'gerichtet',T(e.to),art,regel,
+        e.rule?condsOf(e).map(edgeText).join(' UND '):'',
+        asIf.length?asIf.map(r=>`${ruleTag(r)}: ${edgeText(r)}`).join('; '):(e.rule?edgeText(e):''),
+        e.rule?stTxt(e):'aktiv']})];
   else rows=[['Typ','Farbe','Knoten'],...P.types.map(t=>[t.name,t.color,P.nodes.filter(n=>n.type===t.id).length])];
+  if(tableTab!=='types'&&(P.rules||[]).length){
+    rows.push([],['Regeln'],['Regel','Wenn (alle Bedingungen)','Dann (Folgen)','Satz','Status']);
+    for(const R of P.rules){const us=ruleUsers(R.id);
+      rows.push([R.name,R.ifs.map(id=>edgeText(edgeById(id))).join(' UND '),us.map(edgeText).join('; '),us.map(u=>ruleSentence(u)).join(' '),us.length?us.map(stTxt).join(', '):'unbenutzt'])}
+  }
   const csv='\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n');
-  downloadFile(fileBase()+'_'+tableTab+'.csv',csv,'text/csv;charset=utf-8');toast('CSV gespeichert');
+  downloadFile(fileBase()+'_'+tableTab+'.csv',csv,'text/csv;charset=utf-8');
 }
 $('#vGraph').onclick=()=>setView('graph');
 $('#vTable').onclick=()=>setView('table');
 
 /* ============ Druck- & PDF-Dialog (eigene Vorschau mit Optionen) ============ */
 const PRINT_DEF={content:'graph',paper:'A4',orient:'auto',grid:true,legend:true,cond:true,formula:true,image:true,desc:false,header:true,tableKind:'nodes'};
-function downloadFile(name,content,type){
+async function downloadFile(name,content,type){
   const blob=content instanceof Blob?content:new Blob([content],{type:type||'application/octet-stream'});
+  const ext=(name.match(/\.[a-z0-9]+$/i)||['.txt'])[0];
+  // 1) Moderner „Speichern unter“-Dialog (Chrome/Edge, wenn die Seite direkt geöffnet ist)
+  if(window.showSaveFilePicker){
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext.slice(1).toUpperCase()+'-Datei',accept:{[blob.type.split(';')[0]||'application/octet-stream']:[ext]}}]});
+      const w=await h.createWritable();await w.write(blob);await w.close();toast('Gespeichert: '+name);return}
+    catch(err){if(err&&err.name==='AbortError')return;/* blockiert → weiter mit Fallback */}
+  }
+  // 2) Klassischer Download
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
-  try{a.click()}catch(err){window.open(url,'_blank')}
-  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000);
+  a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);
+  try{a.click()}catch(err){}
+  setTimeout(()=>a.remove(),1000);
+  // 3) Sicherheitsnetz, falls der Browser/die Vorschau Downloads blockiert
+  const txt=await blob.text();
+  modal(`<button class="ghost" data-dlx style="position:absolute;right:10px;top:10px">✕</button><h3>Datei speichern</h3>
+    <p class="muted">Falls nichts heruntergeladen wurde (z.B. in einer Vorschau, die Downloads blockiert):</p>
+    <div class="btns" style="justify-content:flex-start;flex-wrap:wrap">
+      <a class="btn primary" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 13px;border:1.5px solid var(--ink);border-radius:4px">⬇ ${esc(name)}</a>
+      <button data-dlcopy>Inhalt kopieren</button></div>
+    <textarea readonly style="width:100%;height:220px;margin-top:10px;font:11px var(--mono)">${esc(txt)}</textarea>
+    <p class="muted">Kopierten Inhalt in eine leere Textdatei einfügen und als <b>${esc(ext)}</b> speichern.</p>`);
+  const box=$('#modal .box');
+  box.querySelector('[data-dlx]').onclick=()=>{closeModal();URL.revokeObjectURL(url)};
+  box.querySelector('[data-dlcopy]').onclick=async()=>{const ta=box.querySelector('textarea');
+    try{await navigator.clipboard.writeText(txt)}catch(e){ta.select();document.execCommand('copy')}toast('Inhalt kopiert')};
 }
 const fileBase=()=>(P.name||'wissensgraph').replace(/[^\w\-äöüÄÖÜß]+/g,'_');
 function graphPrintHTML(o){
@@ -2519,7 +2560,7 @@ function openPrintDialog(preset){
     o[s.dataset.pk]=b.dataset.pv;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()}));
   box.querySelectorAll('[data-pc]').forEach(c=>c.onchange=()=>{o[c.dataset.pc]=c.checked;upd()});
   box.querySelector('[data-pprint]').onclick=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(err){toast('Drucken nicht möglich – nutze „Als HTML-Datei speichern“')}};
-  box.querySelector('[data-phtml]').onclick=()=>{downloadFile(fileBase()+'_druck.html',buildPrintDoc(o),'text/html;charset=utf-8');toast('HTML-Datei gespeichert – im Browser öffnen und drucken')};
+  box.querySelector('[data-phtml]').onclick=()=>{downloadFile(fileBase()+'_druck.html',buildPrintDoc(o),'text/html;charset=utf-8')};
   box.querySelector('[data-pclose]').onclick=closeModal;
   upd();
 }
