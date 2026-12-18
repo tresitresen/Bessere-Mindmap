@@ -74,7 +74,11 @@ path.cond-arc.hi,path.cond-arc:hover{stroke:var(--red);stroke-width:2.2;opacity:
 .nt{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.25}
 .nf{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);overflow-x:auto}
 .ni{margin-top:8px}
-.ni img{display:block;border:1px solid var(--line);border-radius:2px;pointer-events:none}
+.ni img{display:block;width:100%;border:1px solid var(--line);border-radius:2px;pointer-events:none}
+.ni.multi{display:grid;grid-template-columns:1fr 1fr;gap:4px}.ni.multi img{height:100%;object-fit:cover}
+.imglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:8px}.imgitem{position:relative}.imgbox .imgitem img{width:100%;margin:0}
+.imgbtns{position:absolute;right:2px;top:2px;display:flex;gap:2px}.imgbtns button{background:rgba(255,253,248,.92);padding:1px 6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.thumbs .thumb{max-width:64px}
 .nd{margin-top:7px;font-size:12.5px;line-height:1.45;color:#39405a;max-width:320px}
 .nd p{margin:.3em 0}
 .handle{position:absolute;right:-12px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--red);color:#fff;
@@ -527,7 +531,7 @@ img.thumb{display:block;border:1px solid var(--line);border-radius:3px;cursor:zo
 </div>
 <div id="modal" class="hidden"><div class="box"></div></div>
 <div id="toast"></div>
-<input type="file" id="imgFile" accept="image/*" hidden>
+<input type="file" id="imgFile" accept="image/*" multiple hidden>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hint=t=>`<span class="hint" tabindex="0" data-tip="${esc(t)}">?</span>`;
@@ -894,13 +898,16 @@ function fit(){
 }
 function viewCenter(){const r=stage.getBoundingClientRect();return toWorld(r.left+r.width/2-(insp.classList.contains('hidden')?0:200),r.top+r.height/2)}
 
+/* Mehrere Bilder pro Karte: n.img = erstes Bild (kompatibel), n.imgs = weitere */
+function imgsOf(n){return [n.img,...(n.imgs||[])].filter((x,i,a)=>x&&P.images[x]&&a.indexOf(x)===i)}
+function setImgs(n,ids){n.img=ids[0]||null;n.imgs=ids.slice(1);if(!n.imgs.length)delete n.imgs}
 function nodeHTML(n,inst){
   const t=typeOf(n.type),o=P.opts,k=(n.inst||[]).length;
   let h=`<div class="tab">${esc(t.name)}</div><div class="nt">${rich(n.title||'Ohne Titel',true)}</div>`;
   if(k){const cs=cardsOf(n),idx=cs.findIndex(c=>(c.id||null)===(inst?inst.id:null));
     h+=`<div class="ibadge" title="„${esc(plain(n.title))}“ ist auf ${k+1} Karten aufgeteilt – gleicher Begriff, jede Karte hat eigene Verbindungen">⧉ ${esc(cs[idx].name)}<small>${idx+1}/${k+1}</small></div>`}
   if(o.formula&&n.formula&&n.formula.trim())h+=`<div class="nf">${formulaBlock(n.formula)}</div>`;
-  if(o.image&&n.img&&P.images[n.img])h+=`<div class="ni"><img src="${P.images[n.img]}" style="width:${n.imgW||220}px" draggable="false" alt=""></div>`;
+  if(o.image&&imgsOf(n).length)h+=`<div class="ni${imgsOf(n).length>1?' multi':''}" style="width:${n.imgW||220}px">${imgsOf(n).map(id=>`<img src="${P.images[id]}" draggable="false" alt="">`).join('')}</div>`;
   if(o.desc&&n.desc)h+=`<div class="nd">${rich(n.desc)}</div>`;
   return h+`<div class="handle" title="Ziehen zum Verbinden">+</div>`;
 }
@@ -1229,7 +1236,7 @@ function loadImage(file){return new Promise((res,rej)=>{const fr=new FileReader(
 async function attachImage(file,node,at){
   if(!file||!/^image\//.test(file.type))return;
   const url=await loadImage(file);const id='img_'+uid();P.images[id]=url;
-  if(node){change(()=>{node.img=id;node.imgW=node.imgW||220},inspMode==='edit');if(inspMode==='edit')renderInsp();toast('Bild eingefügt')}
+  if(node){change(()=>{setImgs(node,[...imgsOf(node),id]);node.imgW=node.imgW||220},inspMode==='edit');if(inspMode==='edit')renderInsp();toast('Bild hinzugefügt ('+imgsOf(node).length+')')}
   else{const p=at||viewCenter();const n=addNode(p.x-110,p.y-60,{title:(file.name||'Bild').replace(/\.[a-z0-9]+$/i,''),img:id,imgW:240});select('node',n.id)}
 }
 document.addEventListener('paste',e=>{
@@ -1599,7 +1606,7 @@ function nodeInsp(n){
   if(inspMode==='view'){
     h+=`<span class="chip" style="--c:${t.color}">${esc(t.name)}</span><h2>${rich(n.title,true)}</h2>`;
     if(n.formula&&n.formula.trim())h+=`<div class="view-f">${formulaBlock(n.formula)}</div>`;
-    if(n.img&&P.images[n.img])h+=`<div class="view-img"><img src="${P.images[n.img]}" alt=""></div>`;
+    if(imgsOf(n).length)h+=`<div class="view-img">${imgsOf(n).map(id=>`<img src="${P.images[id]}" alt="">`).join('')}</div>`;
     h+=n.desc?`<div class="view-d">${rich(n.desc)}</div>`:'';
     const cv=P.opts.connView||'both';
     h+=`<div class="fld"><label style="display:flex;justify-content:space-between;align-items:center"><span>Verbindungen <span class="cnt-pill">${totalCount}</span></span><span style="display:flex;align-items:center;gap:4px"><button class="ghost" data-act="togglecond" style="padding:2px 6px;font-size:11px;text-transform:none;letter-spacing:0;color:#b85d19" title="Wenn–Dann-Beziehung hinzufügen">⇒ + Wenn–Dann</button><span class="seg sm cvseg">${[['map','Karte'],['list','Liste'],['both','Beides']].map(([k,l])=>`<button data-cv="${k}" class="${cv===k?'on':''}">${l}</button>`).join('')}</span></span></label>
@@ -1614,7 +1621,7 @@ function nodeInsp(n){
     h+=`<div class="fld"><label>Titel ${hint('$…$ für Formeln im Titel')}</label><input type="text" data-f="title" value="${esc(n.title)}"></div>
     <div class="fld"><label>Typ</label><div class="row"><select data-f="type">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost" data-act="types" title="Typen & Beziehungen verwalten">⚙</button></div></div>
     <div class="fld"><label>Formeln ${hint('LaTeX, eine Formel pro Zeile – ohne $-Zeichen')}</label><textarea class="code" data-f="formula" rows="3" placeholder="E = mc^2&#10;\int_a^b f(x)\,\mathrm{d}x">${esc(n.formula||'')}</textarea><div class="prev" data-p="formula">${n.formula?formulaBlock(n.formula):''}</div></div>
-    <div class="fld"><label>Bild ${hint('Bild hierher ziehen, ⌘V zum Einfügen oder klicken')}</label>${n.img&&P.images[n.img]?`<div class="imgbox"><img src="${P.images[n.img]}" alt=""><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">Ersetzen</button><button class="ghost" data-act="rmimg">Entfernen</button></div></div>`
+    <div class="fld"><label>Bilder ${hint('Mehrere Bilder möglich: hierher ziehen, ⌘V oder klicken · Pfeile ändern die Reihenfolge')}</label>${imgsOf(n).length?`<div class="imgbox"><div class="imglist">${imgsOf(n).map((id,i,a)=>`<div class="imgitem"><img src="${P.images[id]}" alt=""><div class="imgbtns">${i?`<button class="ghost" data-act="mvimg" data-i="${i}" data-d="-1" title="Nach vorne">◀</button>`:''}${i<a.length-1?`<button class="ghost" data-act="mvimg" data-i="${i}" data-d="1" title="Nach hinten">▶</button>`:''}<button class="ghost" data-act="rmimg" data-i="${i}" title="Bild entfernen">×</button></div></div>`).join('')}</div><div class="row"><span class="muted">Breite</span><input type="range" min="60" max="700" step="10" data-f="imgW" value="${n.imgW||220}" style="flex:1"><button class="ghost" data-act="pickimg">＋ Bild</button></div></div>`
       :`<div class="drop" data-act="pickimg">Bild hierher ziehen, <b>⌘V</b> zum Einfügen<br>oder klicken zum Auswählen</div>`}</div>
     <div class="fld"><label>Beschreibung ${hint('Markdown: **fett**, *kursiv*, - Liste, # Überschrift · Formeln: $inline$ oder $$abgesetzt$$ · Zeilenumbrüche bleiben erhalten')}</label><textarea data-f="desc" rows="6" placeholder="Beschreibung…">${esc(n.desc||'')}</textarea><div class="prev" data-p="desc">${rich(n.desc||'')}</div></div>
     <div class="fld"><label>Neue Verbindung</label><div class="row"><input type="text" id="newLbl" data-sugg placeholder="Beziehung" style="flex:1.2"><select id="newDir" title="Richtung" style="flex:0 0 52px"><option value="one">→</option><option value="both">↔</option></select><select id="newTo" style="flex:1">${others.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button data-act="addconn">+</button></div><datalist id="lblList">${labelList()}</datalist></div>
@@ -1928,7 +1935,8 @@ insp.addEventListener('click',e=>{
   if(act==='splittype'){const n=nodeById(sel.id);splitNodeBy(n,e=>nodeById(e.from===n.id?e.to:e.from).type,k=>typeOf(k).name)}
   if(act==='mergeinst'){const n=nodeById(sel.id);change(()=>{delete n.inst;delete n.cardName;P.edges.forEach(x=>{if(x.from===n.id)delete x.fi;if(x.to===n.id)delete x.ti})});toast('Alle Karten zusammengeführt')}
   if(act==='pickimg')$('#imgFile').click();
-  if(act==='rmimg')change(()=>{nodeById(sel.id).img=null});
+  if(act==='rmimg')change(()=>{const n=nodeById(sel.id),l=imgsOf(n);l.splice(+a.dataset.i||0,1);setImgs(n,l)});
+  if(act==='mvimg')change(()=>{const n=nodeById(sel.id),l=imgsOf(n),i=+a.dataset.i,j=i+(+a.dataset.d);if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];setImgs(n,l)});
   if(act==='addconn'){const to=$('#newTo').value,lbl=$('#newLbl').value.trim(),both=$('#newDir').value==='both';if(!to)return;
     change(()=>P.edges.push({id:'e_'+uid(),from:sel.id,to,label:lbl,both}))}
   if(act==='one'||act==='both')change(()=>{edgeById(sel.id).both=act==='both'});
@@ -1936,7 +1944,7 @@ insp.addEventListener('click',e=>{
   if(act==='rev'){const ed=edgeById(sel.id);change(()=>{[ed.from,ed.to]=[ed.to,ed.from];[ed.fi,ed.ti]=[ed.ti,ed.fi]})}
   if(act==='dele'){deleteSel()}
 });
-$('#imgFile').onchange=e=>{const f=e.target.files[0];if(f&&sel&&sel.kind==='node')attachImage(f,nodeById(sel.id));e.target.value=''};
+$('#imgFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!(sel&&sel.kind==='node'))return;for(const f of fs)await attachImage(f,nodeById(sel.id))};
 
 window.detailOn=false;
 function setView(mode){
@@ -2190,7 +2198,7 @@ function renderTable(){
       if(k==='title')return `<td class="ec" data-edit><div class="ev tt-title">${rich(n.title,true)}</div><input type="text" data-nf="title" value="${esc(n.title)}"></td>`;
       if(k==='type')return `<td class="ec" data-edit><div class="ev"><span class="typetag" style="--c:${t.color}">${esc(t.name)}</span></div><select data-nf="type" style="--c:${t.color}">${P.types.map(x=>`<option value="${x.id}"${x.id===n.type?' selected':''}>${esc(x.name)}</option>`).join('')}</select></td>`;
       if(k==='formula')return `<td class="c-formula"><div class="tf" data-open="edit" title="Klicken zum Bearbeiten">${n.formula?formulaBlock(n.formula):'<span class="muted">+ Formel</span>'}</div></td>`;
-      if(k==='img')return `<td>${n.img&&P.images[n.img]?`<img class="thumb" data-zoom src="${P.images[n.img]}" alt="">`:'<button class="ghost" data-nimg>+ Bild</button>'}</td>`;
+      if(k==='img')return `<td>${imgsOf(n).length?`<div class="thumbs">${imgsOf(n).map(id=>`<img class="thumb" data-zoom src="${P.images[id]}" alt="">`).join('')}<button class="ghost" data-nimg title="Weiteres Bild">＋</button></div>`:'<button class="ghost" data-nimg>+ Bild</button>'}</td>`;
       if(k==='desc')return `<td class="c-desc td" data-open="edit" style="cursor:pointer" title="Klicken zum Bearbeiten">${n.desc?rich(n.desc):'<span class="muted">—</span>'}</td>`;
       if(k==='out'||k==='inc'){
         const isOut=k==='out';
