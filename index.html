@@ -2155,7 +2155,7 @@ function showLightbox(src,title){
 function renderTable(){
   if(!tableOn)return;
   const q=$('#search').value.trim().toLowerCase();
-  const deg=new Map();P.nodes.forEach(n=>deg.set(n.id,0));P.edges.forEach(e=>{deg.set(e.from,(deg.get(e.from)||0)+1);deg.set(e.to,(deg.get(e.to)||0)+1)});
+  const deg=new Map();P.nodes.forEach(n=>deg.set(n.id,rulesForNode(n.id).length));P.edges.forEach(e=>{if(e.rule||rulesAsIf(e.id).length)return;deg.set(e.from,(deg.get(e.from)||0)+1);deg.set(e.to,(deg.get(e.to)||0)+1)});
   const cfg=colCfg(tableTab),meta=Object.fromEntries(COLS[tableTab].map(c=>[c[0],c])),visCols=cfg.order.filter(k=>cfg.vis.includes(k));
   const ths=visCols.map(k=>{const [,lbl,s]=meta[k];
     return `<th draggable="true" data-col="${k}" class="${s?'s':''}${sortBy.col===k?' on':''}"><span class="grip" title="Ziehen zum Sortieren der Spalten">⋮⋮</span>${lbl}${sortBy.col===k?(sortBy.dir>0?' ↑':' ↓'):''}</th>`}).join('')+'<th></th>';
@@ -2189,7 +2189,7 @@ function renderTable(){
       if(k==='desc')return `<td class="c-desc td" data-open="edit" style="cursor:pointer" title="Klicken zum Bearbeiten">${n.desc?rich(n.desc):'<span class="muted">—</span>'}</td>`;
       if(k==='out'||k==='inc'){
         const isOut=k==='out';
-        const es=P.edges.filter(e=>(isOut?e.from:e.to)===n.id&&!e.rule);
+        const es=P.edges.filter(e=>(isOut?e.from:e.to)===n.id&&!e.rule&&!rulesAsIf(e.id).length);
         const rs=rulesForNode(n.id).filter(r=>{const o=r.from===n.id||condsOf(r).some(c=>c.from===n.id);return isOut?o:!o});
         const direct=es.map(e=>{const o=nodeById(isOut?e.to:e.from);if(!o)return'';
           const v=isOut?{ar:e.both?'↔':'→',lbl:e.label||'—',inv:false}:incView(e);
